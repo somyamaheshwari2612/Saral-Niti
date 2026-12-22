@@ -437,25 +437,41 @@ def count_schemes():
 # ══════════════════════════════════════════════════
 #  SLIDING-WINDOW RATE LIMITER (PROTECTS GEMINI 15 RPM QUOTA)
 # ══════════════════════════════════════════════════
-def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", global_limit=13, client_limit=5, window_sec=60):
+def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", global_limit=13, client_limit=5, window_sec=60, daily_limit=None):
     """
     Thread-safe & multi-worker safe sliding-window rate limiter powered by SQLite in WAL mode.
-    Guarantees that global calls to Gemini stay <= 13 RPM across the entire server,
-    with a per-IP fair-use cap of 5 RPM to prevent starvation.
+    Enforces a global server-wide RPM ceiling, a per-IP fair-use RPM cap,
+    and an optional rolling 24-hour global RPD ceiling (daily_limit).
 
     Returns:
         tuple: (allowed: bool, retry_after_seconds: int, reason: str)
     """
     now = time.time()
     cutoff = now - window_sec
+    day_cutoff = now - 86400
     con = get_db_connection()
     cur = con.cursor()
 
     try:
-        # 1. Clean up entries older than 2 minutes to keep table compact
-        cur.execute("DELETE FROM api_rate_limits WHERE timestamp < ?", (now - 120,))
+        # 1. Clean up entries older than 24 hours so rolling daily caps stay accurate
+        cur.execute("DELETE FROM api_rate_limits WHERE timestamp < ?", (day_cutoff,))
 
-        # 2. Check Global Server-Wide Ceiling (13 RPM across all clients combined)
+        # 2. Check Optional Global Rolling 24-Hour Ceiling (RPD)
+        if daily_limit is not None:
+            cur.execute(
+                "SELECT COUNT(*), MIN(timestamp) FROM api_rate_limits WHERE endpoint_group = ? AND timestamp >= ?",
+                (endpoint_group, day_cutoff)
+            )
+            d_row = cur.fetchone()
+            daily_count = d_row[0] if d_row else 0
+            oldest_daily = d_row[1] if d_row else None
+
+            if daily_count >= daily_limit:
+                retry_after = max(1, int(oldest_daily + 86400 - now)) if oldest_daily else 86400
+                con.commit()
+                return False, retry_after, "daily_limit_reached"
+
+        # 3. Check Global Server-Wide Per-Window Ceiling (RPM)
         cur.execute(
             "SELECT COUNT(*), MIN(timestamp) FROM api_rate_limits WHERE endpoint_group = ? AND timestamp >= ?",
             (endpoint_group, cutoff)
@@ -469,7 +485,7 @@ def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", g
             con.commit()
             return False, retry_after, "global_limit_reached"
 
-        # 3. Check Per-Client Fair Use Ceiling (5 RPM per client IP)
+        # 4. Check Per-Client Fair Use Ceiling
         cur.execute(
             "SELECT COUNT(*), MIN(timestamp) FROM api_rate_limits WHERE endpoint_group = ? AND client_ip = ? AND timestamp >= ?",
             (endpoint_group, client_ip, cutoff)
@@ -483,7 +499,7 @@ def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", g
             con.commit()
             return False, retry_after, "client_limit_reached"
 
-        # 4. Slot granted — record timestamp and commit atomically
+        # 5. Slot granted — record timestamp and commit atomically
         cur.execute(
             "INSERT INTO api_rate_limits (endpoint_group, client_ip, timestamp) VALUES (?, ?, ?)",
             (endpoint_group, client_ip, now)

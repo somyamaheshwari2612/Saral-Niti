@@ -1143,20 +1143,29 @@ def test_voice_query_normalizer_and_endpoints():
     assert s_mr["beneficiary"] in ("girl_student", "daughter")
     assert s_mr["category"] == "education" 
 
-    # 4. Test 18 RPM Concurrency Guard on Groq Voice Endpoints
+    # 4. Test 9 RPM / 100 RPD Concurrency Guard on Groq Voice Endpoints
     from database import acquire_rate_limit_slot, reset_rate_limits
     reset_rate_limits("groq_whisper_test")
     granted = 0
-    for i in range(18):
-        ok, _, _ = acquire_rate_limit_slot("groq_whisper_test", client_ip=f"10.0.0.{i}", global_limit=18, client_limit=8, window_sec=60)
+    for i in range(9):
+        ok, _, _ = acquire_rate_limit_slot("groq_whisper_test", client_ip=f"10.0.0.{i}", global_limit=9, client_limit=5, window_sec=60, daily_limit=100)
         if ok:
             granted += 1
-    assert granted == 18, f"Expected 18 slots granted, got {granted}"
-    # 19th request must be rejected under 18 RPM concurrency ceiling
-    rejected_ok, retry_after, reason = acquire_rate_limit_slot("groq_whisper_test", client_ip="10.0.0.99", global_limit=18, client_limit=8, window_sec=60)
-    assert not rejected_ok, "19th request must be rejected under 18 RPM ceiling"
+    assert granted == 9, f"Expected 9 slots granted, got {granted}"
+    # 10th request must be rejected under 9 RPM concurrency ceiling
+    rejected_ok, retry_after, reason = acquire_rate_limit_slot("groq_whisper_test", client_ip="10.0.0.99", global_limit=9, client_limit=5, window_sec=60, daily_limit=100)
+    assert not rejected_ok, "10th request must be rejected under 9 RPM ceiling"
     assert reason == "global_limit_reached"
     reset_rate_limits("groq_whisper_test")
+
+    # 4b. Test daily_limit (RPD) enforcement
+    reset_rate_limits("groq_rpd_test")
+    for i in range(3):
+        ok, _, _ = acquire_rate_limit_slot("groq_rpd_test", client_ip=f"10.0.1.{i}", global_limit=9, client_limit=5, window_sec=60, daily_limit=3)
+        assert ok, f"Expected daily slot {i+1} granted"
+    rpd_ok, _, rpd_reason = acquire_rate_limit_slot("groq_rpd_test", client_ip="10.0.1.99", global_limit=9, client_limit=5, window_sec=60, daily_limit=3)
+    assert not rpd_ok and rpd_reason == "daily_limit_reached", f"Expected daily_limit_reached, got {rpd_ok}, {rpd_reason}"
+    reset_rate_limits("groq_rpd_test")
 
     # 5. Test Audio Payload Validation
     res_short = c.post('/api/voice/transcribe', data={"file": (io.BytesIO(b"short"), "test.webm")})

@@ -427,16 +427,22 @@ def classify_and_estimate_benefit(benefits_text):
 
 def call_gemini_household_synthesis(roster_summary, metrics, client_ip):
     # Strictly prioritize GEMINI_API_KEY_SP per user directive to avoid load on primary key
-    api_key = os.getenv("GEMINI_API_KEY_SP") or os.getenv("GEMINI_API_KEY")
+    sp_key = os.getenv("GEMINI_API_KEY_SP")
+    api_key = sp_key or os.getenv("GEMINI_API_KEY")
     if not api_key:
         return generate_rule_based_household_plan(metrics)
 
-    allowed, _, _ = acquire_rate_limit_slot("gemini_household", client_ip, global_limit=13, client_limit=5, window_sec=60)
+    # Share gemini_ai bucket when falling back to primary key so combined calls stay <= 13 RPM / 500 RPD
+    rate_group = "gemini_household" if sp_key else "gemini_ai"
+    allowed, _, _ = acquire_rate_limit_slot(rate_group, client_ip, global_limit=13, client_limit=5, window_sec=60, daily_limit=500)
     if not allowed:
         return generate_rule_based_household_plan(metrics)
 
-    model_name = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip().lower().replace(" ", "-")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    primary_model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip().lower().replace(" ", "-")
+    fallback_model = "gemini-3.1-flash-lite"
+    models_to_try = [primary_model]
+    if primary_model != fallback_model:
+        models_to_try.append(fallback_model)
     headers = {"Content-Type": "application/json"}
 
     prompt = f"""You are Saral Niti Sahayak, India's leading public welfare advisor.
@@ -464,17 +470,22 @@ INSTRUCTIONS:
         "generationConfig": {"temperature": 0.2, "maxOutputTokens": 600}
     }
 
-    try:
-        res = requests.post(url, headers=headers, json=payload, timeout=12)
-        if res.status_code == 200:
-            data = res.json()
-            candidates = data.get("candidates", [])
-            if candidates and "content" in candidates[0]:
-                parts = candidates[0]["content"].get("parts", [])
-                if parts and "text" in parts[0]:
-                    return parts[0]["text"].strip()
-    except Exception:
-        pass
+    for idx, model_name in enumerate(models_to_try):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            res = requests.post(url, headers=headers, json=payload, timeout=12)
+            if res.status_code == 200:
+                data = res.json()
+                candidates = data.get("candidates", [])
+                if candidates and "content" in candidates[0]:
+                    parts = candidates[0]["content"].get("parts", [])
+                    if parts and "text" in parts[0]:
+                        return parts[0]["text"].strip()
+            if res.status_code in (429, 503) and idx < len(models_to_try) - 1:
+                continue
+            break
+        except Exception:
+            break
 
     return generate_rule_based_household_plan(metrics)
 

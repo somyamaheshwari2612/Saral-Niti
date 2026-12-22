@@ -34,14 +34,19 @@ def get_model_name():
     model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     return model.lower().replace(" ", "-")
 
+GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite"
+
 def call_gemini(prompt):
-    """Generate content directly with Google Gemini REST API using requests (no extra SDK needed)"""
+    """Generate content directly with Google Gemini REST API (fallback to gemini-3.1-flash-lite on 429/503)"""
     api_key = get_api_key()
     if not api_key:
         return None, "Error: GEMINI_API_KEY is not configured in backend/.env"
 
-    model_name = get_model_name()
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+    primary_model = get_model_name()
+    models_to_try = [primary_model]
+    if primary_model != GEMINI_FALLBACK_MODEL:
+        models_to_try.append(GEMINI_FALLBACK_MODEL)
+
     headers = {"Content-Type": "application/json"}
     payload = {
         "contents": [{
@@ -51,19 +56,25 @@ def call_gemini(prompt):
             "temperature": 0.2
         }
     }
-    try:
-        res = requests.post(url, headers=headers, json=payload, timeout=20)
-        if res.status_code == 200:
-            data = res.json()
-            candidates = data.get("candidates", [])
-            if candidates and "content" in candidates[0]:
-                parts = candidates[0]["content"].get("parts", [])
-                if parts and "text" in parts[0]:
-                    return parts[0]["text"], None
-        err_data = res.json().get("error", {})
-        return None, f"Error from Gemini API: {err_data.get('message', res.text)}"
-    except Exception as e:
-        return None, f"Error connecting to Gemini API: {str(e)}"
+    last_error = None
+    for idx, model_name in enumerate(models_to_try):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            res = requests.post(url, headers=headers, json=payload, timeout=20)
+            if res.status_code == 200:
+                data = res.json()
+                candidates = data.get("candidates", [])
+                if candidates and "content" in candidates[0]:
+                    parts = candidates[0]["content"].get("parts", [])
+                    if parts and "text" in parts[0]:
+                        return parts[0]["text"], None
+            if res.status_code in (429, 503) and idx < len(models_to_try) - 1:
+                continue
+            err_data = res.json().get("error", {}) if res.headers.get("content-type", "").startswith("application/json") else {}
+            last_error = f"Error from Gemini API ({model_name}, HTTP {res.status_code}): {err_data.get('message', res.text)}"
+        except Exception as e:
+            last_error = f"Error connecting to Gemini API: {str(e)}"
+    return None, last_error or "Error from Gemini API"
 
 
 def parse_verdict(text):
@@ -176,7 +187,7 @@ def api_detect_url():
 
     # Rate Limit Check: 13 RPM Global Pool / 5 RPM per IP
     client_ip = get_client_ip()
-    allowed, retry_after, _ = acquire_rate_limit_slot("gemini_ai", client_ip, global_limit=13, client_limit=5, window_sec=60)
+    allowed, retry_after, _ = acquire_rate_limit_slot("gemini_ai", client_ip, global_limit=13, client_limit=5, window_sec=60, daily_limit=500)
     if not allowed:
         res = jsonify({
             "error": f"AI service busy. Global rate limit of 13 requests/minute reached to protect API quota. Please try again in {retry_after} seconds.",
@@ -236,7 +247,7 @@ def api_detect_file():
 
         # Rate Limit Check: 13 RPM Global Pool / 5 RPM per IP
         client_ip = get_client_ip()
-        allowed, retry_after, _ = acquire_rate_limit_slot("gemini_ai", client_ip, global_limit=13, client_limit=5, window_sec=60)
+        allowed, retry_after, _ = acquire_rate_limit_slot("gemini_ai", client_ip, global_limit=13, client_limit=5, window_sec=60, daily_limit=500)
         if not allowed:
             res = jsonify({
                 "error": f"AI service busy. Global rate limit of 13 requests/minute reached to protect API quota. Please try again in {retry_after} seconds.",

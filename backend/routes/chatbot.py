@@ -433,36 +433,48 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
         }
     }
 
-    try:
-        res = requests.post(
-            url,
-            headers={"Content-Type": "application/json"},
-            json=payload,
-            timeout=8
-        )
-        if res.status_code == 200:
-            res_json = res.json()
-            cand = res_json.get("candidates", [{}])[0]
-            parts = cand.get("content", {}).get("parts", [{}])
-            if parts and parts[0].get("text"):
-                return parts[0].get("text").strip()
+    primary_model = get_model_name()
+    fallback_model = "gemini-3.1-flash-lite"
+    models_to_try = [primary_model]
+    if primary_model != fallback_model:
+        models_to_try.append(fallback_model)
 
-        # Fallback to combined prompt if model rejects systemInstruction
-        combined_prompt = f"{system_instructions}\n\nCITIZEN MESSAGE: {user_message}\n\nASSISTANT RESPONSE:"
-        res_fb = requests.post(
-            url,
-            headers={"Content-Type": "application/json"},
-            json={
-                "contents": [{"parts": [{"text": combined_prompt}]}],
-                "generationConfig": {"temperature": 0.25, "maxOutputTokens": 350}
-            },
-            timeout=8
-        )
-        if res_fb.status_code == 200:
-            res_json = res_fb.json()
-            return res_json.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
-    except Exception:
-        pass
+    for idx, model_name in enumerate(models_to_try):
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+        try:
+            res = requests.post(
+                url,
+                headers={"Content-Type": "application/json"},
+                json=payload,
+                timeout=8
+            )
+            if res.status_code == 200:
+                res_json = res.json()
+                cand = res_json.get("candidates", [{}])[0]
+                parts = cand.get("content", {}).get("parts", [{}])
+                if parts and parts[0].get("text"):
+                    return parts[0].get("text").strip()
+            if res.status_code in (429, 503) and idx < len(models_to_try) - 1:
+                continue
+
+            # Fallback to combined prompt if model rejects systemInstruction
+            combined_prompt = f"{system_instructions}\n\nCITIZEN MESSAGE: {user_message}\n\nASSISTANT RESPONSE:"
+            res_fb = requests.post(
+                url,
+                headers={"Content-Type": "application/json"},
+                json={
+                    "contents": [{"parts": [{"text": combined_prompt}]}],
+                    "generationConfig": {"temperature": 0.25, "maxOutputTokens": 350}
+                },
+                timeout=8
+            )
+            if res_fb.status_code == 200:
+                res_json = res_fb.json()
+                return res_json.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "").strip()
+            if res_fb.status_code in (429, 503) and idx < len(models_to_try) - 1:
+                continue
+        except Exception:
+            break
 
     return None
 
@@ -721,7 +733,8 @@ def chatbot_reply():
             client_ip=client_ip,
             global_limit=13,
             client_limit=5,
-            window_sec=60
+            window_sec=60,
+            daily_limit=500
         )
 
         llm_reply = None
