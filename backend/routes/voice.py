@@ -14,8 +14,8 @@ from database import get_schemes_collection, scheme_to_dict, acquire_rate_limit_
 voice_bp = Blueprint("voice", __name__)
 
 # Concurrency & Rate Limiting Constants
-GROQ_RPM_CEILING = 9      # Shared 9 RPM ceiling across all Groq Whisper models (buffer below 10 RPM)
-GROQ_RPD_CEILING = 100    # Shared 100 RPD daily ceiling across all Groq Whisper models
+GROQ_RPM_CEILING = 9      # Individual 9 RPM ceiling per Groq Whisper model (buffer below 10 RPM)
+GROQ_RPD_CEILING = 100    # Individual 100 RPD daily ceiling per Groq Whisper model
 CLIENT_RPM_CEILING = 5    # Fair-use per client IP to prevent single-user starvation
 WINDOW_SECONDS = 60       # 60-second sliding rate limiting window
 
@@ -327,9 +327,9 @@ def extract_dynamic_search_schema(raw_text):
 def transcribe_audio_groq(audio_file_bytes, client_ip="127.0.0.1", filename="audio.webm", content_type="audio/webm"):
     """
     Tier 1 & Tier 2 cascading speech-to-text with Groq.
-    Enforces a strict shared 9 RPM / 100 RPD ceiling across both Whisper models.
-    Tier 1: whisper-large-v3-turbo (fastest)
-    Tier 2: whisper-large-v3 (failover fallback)
+    Enforces an individual 9 RPM / 100 RPD ceiling per Whisper model.
+    Tier 1: whisper-large-v3-turbo (fastest, 9 RPM / 100 RPD)
+    Tier 2: whisper-large-v3 (failover fallback, 9 RPM / 100 RPD)
     """
     groq_api_key = os.getenv("GROQ_API_KEY")
     if not groq_api_key:
@@ -346,14 +346,14 @@ def transcribe_audio_groq(audio_file_bytes, client_ip="127.0.0.1", filename="aud
     )
 
     models_to_try = [
-        ("whisper-large-v3-turbo", "groq_whisper", 1),
-        ("whisper-large-v3", "groq_whisper", 2)
+        ("whisper-large-v3-turbo", "groq_whisper_turbo", 1),
+        ("whisper-large-v3", "groq_whisper_large", 2)
     ]
     last_error = None
     rate_limit_hits = []
 
     for model_name, rate_group, tier_num in models_to_try:
-        # Shared rate limiter ceiling: 9 RPM & 100 RPD globally, 5 RPM per IP
+        # Individual rate limiter ceiling per model: 9 RPM & 100 RPD globally, 5 RPM per IP
         allowed, retry_after, reason = acquire_rate_limit_slot(
             endpoint_group=rate_group,
             client_ip=client_ip,
@@ -365,8 +365,8 @@ def transcribe_audio_groq(audio_file_bytes, client_ip="127.0.0.1", filename="aud
 
         if not allowed:
             rate_limit_hits.append(f"{model_name} rate limit reached ({reason}, retry in {retry_after}s)")
-            # Shared Groq budget exhausted — fall back to browser speech recognition
-            break
+            # This model's bucket is full — cascade to the next Whisper model!
+            continue
 
         try:
             files = {
@@ -397,11 +397,11 @@ def transcribe_audio_groq(audio_file_bytes, client_ip="127.0.0.1", filename="aud
             last_error = str(e)
             continue
 
-    # Both tiers are either rate-limited (9 RPM / 100 RPD) or unavailable
+    # Both tiers are either rate-limited (9 RPM / 100 RPD each) or unavailable
     return None, {
         "status": "fallback",
         "fallback_to_browser": True,
-        "message": "Cloud speech engines are at peak capacity (9 RPM / 100 RPD guard). Switching to browser speech recognition.",
+        "message": "Cloud speech engines are at peak capacity (9 RPM / 100 RPD per model). Switching to browser speech recognition.",
         "details": last_error or "; ".join(rate_limit_hits)
     }
 
