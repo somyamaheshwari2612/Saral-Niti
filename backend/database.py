@@ -7,6 +7,7 @@ import json
 import sqlite3
 import threading
 import time
+import requests
 from dotenv import load_dotenv
 
 base_dir = os.path.dirname(os.path.abspath(__file__))
@@ -27,23 +28,122 @@ if not DATA_DIR:
 DB_PATH = os.getenv("SQLITE_DB_PATH", os.path.join(DATA_DIR, "schemes.db"))
 JSON_PATH = os.path.join(DATA_DIR, "schemes.json")
 
+# On Vercel, data/schemes.db is not tracked in git — seed into writable /tmp if missing
+if bool(os.getenv("VERCEL")) and not os.getenv("SQLITE_DB_PATH") and not os.path.exists(DB_PATH):
+    DB_PATH = os.path.join("/tmp", "schemes.db")
+
 # Thread-local storage for SQLite connections
 _local = threading.local()
 
 
+def _is_readonly_mode():
+    """True when SQLITE_READONLY=1 or on Vercel using a pre-built bundled DB outside /tmp."""
+    if os.getenv("SQLITE_READONLY") == "1":
+        return True
+    return bool(os.getenv("VERCEL")) and not DB_PATH.startswith("/tmp")
+
+
 def get_db_connection():
-    """Returns a thread-local SQLite connection with high-concurrency WAL mode and busy timeout."""
+    """Returns a thread-local SQLite connection (read-only URI on Vercel; WAL mode locally)."""
     con = getattr(_local, "con", None)
     if con is None:
-        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-        # 20-second busy timeout to prevent 'database is locked' errors under concurrent multi-client requests
-        con = sqlite3.connect(DB_PATH, timeout=20.0, check_same_thread=False)
-        con.row_factory = sqlite3.Row
-        con.execute("PRAGMA journal_mode=WAL")
-        con.execute("PRAGMA busy_timeout = 20000")
-        con.execute("PRAGMA synchronous = NORMAL")
+        if _is_readonly_mode():
+            # Vercel's deployed bundle is read-only; open schemes.db read-only without WAL sidecars
+            ro_uri = f"file:{DB_PATH}?mode=ro"
+            con = sqlite3.connect(ro_uri, uri=True, timeout=20.0, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+        else:
+            os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+            # 20-second busy timeout to prevent 'database is locked' errors under concurrent multi-client requests
+            con = sqlite3.connect(DB_PATH, timeout=20.0, check_same_thread=False)
+            con.row_factory = sqlite3.Row
+            con.execute("PRAGMA journal_mode=WAL")
+            con.execute("PRAGMA busy_timeout = 20000")
+            con.execute("PRAGMA synchronous = NORMAL")
         _local.con = con
     return con
+
+
+def _get_ratelimit_db_connection():
+    """Returns SQLite connection for rate limits (uses /tmp on read-only Vercel if Upstash is unset)."""
+    if not _is_readonly_mode():
+        return get_db_connection()
+    rl_con = getattr(_local, "rl_con", None)
+    if rl_con is None:
+        rl_path = os.path.join("/tmp", "saral_niti_rate_limits.db")
+        rl_con = sqlite3.connect(rl_path, timeout=20.0, check_same_thread=False)
+        rl_con.row_factory = sqlite3.Row
+        rl_con.execute("""
+            CREATE TABLE IF NOT EXISTS api_rate_limits (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                endpoint_group TEXT NOT NULL,
+                client_ip TEXT NOT NULL,
+                timestamp REAL NOT NULL
+            )
+        """)
+        rl_con.execute("CREATE INDEX IF NOT EXISTS idx_rl_group_time ON api_rate_limits(endpoint_group, timestamp)")
+        rl_con.commit()
+        _local.rl_con = rl_con
+    return rl_con
+
+
+def _acquire_upstash_rate_limit(endpoint_group, client_ip, global_limit, client_limit, window_sec, daily_limit):
+    """
+    Global distributed rate limiter via Upstash Redis REST /pipeline.
+    Uses fixed windows (INCR + EXPIRE). Fails closed on Upstash errors so
+    Gemini/Groq stay protected and callers fall back gracefully.
+    """
+    url = (os.getenv("UPSTASH_REDIS_REST_URL") or "").rstrip("/")
+    token = os.getenv("UPSTASH_REDIS_REST_TOKEN") or ""
+    if not url or not token:
+        return None
+
+    now = int(time.time())
+    win_bucket = now // window_sec
+    day_bucket = now // 86400
+
+    keys = [
+        f"rl:{endpoint_group}:g:{win_bucket}",
+        f"rl:{endpoint_group}:ip:{client_ip}:w:{win_bucket}",
+    ]
+    pipeline = [
+        ["INCR", keys[0]],
+        ["EXPIRE", keys[0], window_sec + 5],
+        ["INCR", keys[1]],
+        ["EXPIRE", keys[1], window_sec + 5],
+    ]
+    if daily_limit is not None:
+        day_key = f"rl:{endpoint_group}:d:{day_bucket}"
+        pipeline.append(["INCR", day_key])
+        pipeline.append(["EXPIRE", day_key, 86400 + 60])
+
+    try:
+        res = requests.post(
+            f"{url}/pipeline",
+            headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+            json=pipeline,
+            timeout=3,
+        )
+        if res.status_code != 200:
+            return False, 60, "rate_limiter_unavailable"
+        results = res.json()
+        global_count = int(results[0].get("result", 0))
+        client_count = int(results[2].get("result", 0))
+        daily_count = int(results[4].get("result", 0)) if daily_limit is not None else 0
+
+        if daily_limit is not None and daily_count > daily_limit:
+            retry_after = max(1, 86400 - (now % 86400))
+            return False, retry_after, "daily_limit_reached"
+        if global_count > global_limit:
+            retry_after = max(1, window_sec - (now % window_sec))
+            return False, retry_after, "global_limit_reached"
+        if client_count > client_limit:
+            retry_after = max(1, window_sec - (now % window_sec))
+            return False, retry_after, "client_limit_reached"
+        return True, 0, "ok"
+    except Exception:
+        # Fail closed cleanly so downstream AI APIs remain protected
+        return False, 60, "rate_limiter_unavailable"
 
 
 def row_to_dict(row):
@@ -439,17 +539,24 @@ def count_schemes():
 # ══════════════════════════════════════════════════
 def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", global_limit=13, client_limit=5, window_sec=60, daily_limit=None):
     """
-    Thread-safe & multi-worker safe sliding-window rate limiter powered by SQLite in WAL mode.
-    Enforces a global server-wide RPM ceiling, a per-IP fair-use RPM cap,
-    and an optional rolling 24-hour global RPD ceiling (daily_limit).
+    Thread-safe & multi-worker safe sliding-window rate limiter.
+    Uses Upstash Redis REST API globally when configured (recommended on Vercel);
+    otherwise falls back to SQLite (WAL locally, /tmp on read-only Vercel).
 
     Returns:
         tuple: (allowed: bool, retry_after_seconds: int, reason: str)
     """
+    # 0. Use Upstash Redis REST API when configured (true global limits across serverless instances)
+    upstash_result = _acquire_upstash_rate_limit(
+        endpoint_group, client_ip, global_limit, client_limit, window_sec, daily_limit
+    )
+    if upstash_result is not None:
+        return upstash_result
+
     now = time.time()
     cutoff = now - window_sec
     day_cutoff = now - 86400
-    con = get_db_connection()
+    con = _get_ratelimit_db_connection()
     cur = con.cursor()
 
     try:
@@ -514,7 +621,7 @@ def acquire_rate_limit_slot(endpoint_group="gemini_ai", client_ip="127.0.0.1", g
 def reset_rate_limits(endpoint_group="gemini_ai"):
     """Resets rate limit records (used by unit tests and admin maintenance)."""
     try:
-        con = get_db_connection()
+        con = _get_ratelimit_db_connection()
         cur = con.cursor()
         if endpoint_group:
             cur.execute("DELETE FROM api_rate_limits WHERE endpoint_group = ?", (endpoint_group,))

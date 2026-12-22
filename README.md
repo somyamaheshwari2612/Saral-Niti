@@ -56,12 +56,12 @@ India provides thousands of central and state government welfare schemes — yet
 | 🎯 **Personalized Eligibility Calculator** | Multi-factor questionnaire assessing citizen profile with transparent reasons and zero hallucinations |
 | 🛡️ **Last-Mile Pre-Flight Audit** | Proactive diagnostic engine preventing departmental failure traps (Aadhaar-NPCI bank mapping, passbook spelling discrepancies, expired certificates, statutory tax exclusions) |
 | 🛡️ **Scam & Fake Scheme Detector** | URL and PDF/document validator powered by Google Gemini (`gemini-3.5-flash-lite`) |
-| 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with 18 RPM concurrency guard & anti-hallucination query normalizer |
+| 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with individual **9 RPM / 100 RPD** guards per Groq model & anti-hallucination query normalizer |
 | 👨‍👩‍👧‍👦 **Household Persona Vault & Matrix** | Multi-member parallel discovery (`SaralFamilyVault`) calculating combined annual DBT cash support, health cover, and consolidated master document checklists |
 | 📑 **Citizen Welfare Passbook** | Official CSC & Jan Seva Kendra format A4 printable dossiers with QR reference codes, verification checklists, and anti-bribery advisories |
 | 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js`), App Shell caching, and rural Gram Panchayat offline mode for scheme browsing & Citizen Passbooks |
 | 🌙 **Theme & Accessibility** | Dark mode with persistent session state and zero flash of unstyled content (FOUC) |
-| 🚀 **Decoupled Deployment** | Pure static client ready for **Vercel**; lightweight Python REST backend ready for **Render** |
+| 🚀 **All-in-One Vercel Deployment** | Static frontend + Flask Python serverless API (`/api/index.py`) on a single Vercel domain with read-only SQLite FTS5 & Upstash Redis rate limiting (Render blueprint still included as legacy option) |
 
 ---
 
@@ -98,46 +98,44 @@ Saral Niti consolidates all civic and governmental datasets into a unified direc
 ## 🛠️ Tech Stack
 
 * **Frontend**: HTML5, Modular CSS3, Vanilla JavaScript (ES6+), Web Speech API (`SpeechRecognition` & `speechSynthesis`)
-* **Backend**: Python 3.11+, Flask, Flask-CORS, Gunicorn, Requests, PDFPlumber
-* **Database & Search**: SQLite3 with FTS5 Full-Text Search (zero cloud DB dependencies, sub-millisecond queries)
-* **AI & Grounding**: Google Gemini REST API (`gemini-3.5-flash-lite`)
-* **Hosting**:
-  * **Frontend**: Vercel (`frontend/vercel.json`)
-  * **Backend**: Render (`render.yaml`)
+* **Backend**: Python 3.11+, Flask, Flask-CORS, Requests, PDFPlumber (Gunicorn optional for Render)
+* **Database & Search**: SQLite3 with FTS5 Full-Text Search (17.2 MB, opened read-only `?mode=ro` on Vercel, sub-millisecond queries)
+* **Rate Limiting**: Upstash Redis REST API (free tier: 500k commands/mo, global RPM/RPD across serverless instances) with local SQLite fallback for dev & unit tests
+* **AI & Grounding**: Google Gemini REST API (`gemini-3.5-flash-lite` with automatic `gemini-3.1-flash-lite` fallback on `429`/`503`; **13 RPM / 500 RPD**) + Groq Whisper STT (individual **9 RPM / 100 RPD** per model; Cloudflare Workers AI noted as backup)
+* **Hosting**: **Vercel** all-in-one (`vercel.json` + `api/index.py` + `frontend/`) — <1s cold starts, zero CORS split. Legacy Render config (`render.yaml`) remains in repo.
 
 ---
 
 ## 🌐 Architecture & Deployment
 
-Saral Niti is cleanly decoupled into two independent deployment units:
+Saral Niti runs **all-in-one on Vercel** so the static frontend and Flask `/api/*` endpoints share one domain (zero CORS setup and <1s cold starts instead of Render's ~50s sleep):
 
 ```
-+------------------------------------+          +------------------------------------+
-|         FRONTEND (Vercel)          |          |          BACKEND (Render)          |
-|  - Static HTML, CSS, Vanilla JS    |  HTTPS   |  - Flask REST API                  |
-|  - Web Speech ASR & TTS            | -------> |  - SQLite FTS5 Engine (4,847 rows) |
-|  - vercel.json rewrite routing     |          |  - Gemini 3.5 Flash Lite RAG       |
-+------------------------------------+          +------------------------------------+
++----------------------------------------------------------------------+
+|                          VERCEL (Single Domain)                      |
+|  - /           -> Static frontend/ (HTML, CSS, JS, PWA sw.js)        |
+|  - /api/*      -> api/index.py (Flask WSGI Python Serverless)        |
+|  - Search DB   -> /tmp/schemes.db (auto-seeded from data/schemes.json) |
+|  - Rate Limits -> Upstash Redis REST API (global RPM / RPD caps)     |
++----------------------------------------------------------------------+
 ```
 
-### Deploy Frontend on Vercel
-1. In Vercel, import the repository and select **`frontend`** as the Root Directory.
-2. Under Environment Variables (or in `frontend/index.html` `<meta name="backend-api" content="...">`), specify your Render backend URL:
-   ```
-   SARAL_API_BASE=https://your-backend.onrender.com
-   ```
-3. Deploy! Vercel handles global edge CDN delivery and routing via `vercel.json`.
+### Deploy All-in-One on Vercel (Recommended)
+1. Import the repository into Vercel with **Root Directory = `.` (repo root)** so `vercel.json`, `api/index.py`, `backend/`, `frontend/`, and `data/schemes.json` are all included.
+2. Create a free Redis database at **[Upstash Console](https://console.upstash.com/)** (no credit card required; 500k commands/mo free).
+3. Add these **Environment Variables** in **Vercel → Project Settings → Environment Variables**:
+   * `GEMINI_API_KEY`: Primary Google Gemini API key
+   * `GEMINI_API_KEY_SP`: *(Optional)* Secondary Gemini key for Household Synthesis (if omitted, shares `GEMINI_API_KEY`'s 13 RPM / 500 RPD bucket)
+   * `GEMINI_MODEL`: `gemini-3.5-flash-lite` *(auto-falls back to `gemini-3.1-flash-lite` on `429`/`503`)*
+   * `GROQ_API_KEY`: Groq API key for Whisper STT *(individual 9 RPM / 100 RPD per model)*
+   * `UPSTASH_REDIS_REST_URL`: Your Upstash Redis REST URL
+   * `UPSTASH_REDIS_REST_TOKEN`: Your Upstash Redis REST token
+4. Deploy! Vercel serves `frontend/` via its global edge CDN and routes `/api/*` to `api/index.py`.
 
-### Deploy Backend on Render
-1. In Render, select **New > Blueprint** and link your repository (or create a Web Service using `render.yaml`).
-2. Set Root Directory to **`backend`**.
-3. Environment variables:
-   * `PYTHON_VERSION`: `3.11.9`
-   * `GEMINI_MODEL`: `gemini-3.5-flash-lite`
-   * `GEMINI_API_KEY`: Primary Google Gemini API Key
-   * `GEMINI_API_KEY_SP`: Secondary Gemini Key for Household AI Synthesis (load isolation)
-   * `GROQ_API_KEY`: Groq API Key for Whisper Speech-to-Text (4,000 queries/day)
-4. Render runs `pip install -r requirements.txt && python scripts/seed_db.py` to auto-seed SQLite FTS5 in ~0.25 seconds, then launches via `gunicorn app:app`.
+> **Rate-Limit Edge Case:** If Upstash Redis is ever unreachable or exhausted, `acquire_rate_limit_slot()` **fails closed** cleanly so Gemini/Groq remain protected and the app falls back to its offline rulebook chatbot & browser Web Speech API. If Upstash env vars are omitted on Vercel, rate limits fall back to per-instance `/tmp/saral_niti_rate_limits.db`.
+
+### Legacy Option: Render Backend (`render.yaml`)
+The existing `render.yaml` Blueprint is kept if you ever prefer a persistent server. Set Root Directory to **`backend`** and configure the same env vars above (Upstash Redis is optional on a single-instance Render server).
 
 ---
 
@@ -166,7 +164,7 @@ Saral-Niti/
 │   ├── static/                # Monolithic assets (CSS, JS)
 │   ├── templates/             # Jinja2 templates (Schemes explorer, Modals)
 │   ├── tests/
-│   │   └── test_api.py        # Comprehensive test suite (44 unit tests, 100% passing)
+│   │   └── test_api.py        # Comprehensive test suite (49 unit tests, 100% passing)
 │   ├── app.py                 # Flask REST application entry point
 │   ├── database.py            # SQLite FTS5 thread-local database manager
 │   └── requirements.txt       # Production dependencies (pure Flask, no MongoDB)
