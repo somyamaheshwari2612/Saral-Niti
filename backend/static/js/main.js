@@ -268,17 +268,165 @@ function formatCardBenefit(benefits, maxLen = 95) {
   return cut.replace(/[,;:.!?\-–\s]+$/, '') + '...';
 }
 
+const CATEGORY_LABELS_HI = {
+  agriculture: 'खेती-किसानी',
+  health: 'इलाज व स्वास्थ्य',
+  education: 'पढ़ाई व छात्रवृत्ति',
+  housing: 'आवास व मकान',
+  employment: 'रोज़गार व नौकरी',
+  women: 'महिला कल्याण',
+  financial: 'आर्थिक मदद',
+  elderly: 'बुज़ुर्ग व पेंशन',
+  youth: 'युवा व हुनर',
+  disability: 'दिव्यांग सहायता',
+  general: 'सामान्य'
+};
+
+// Pre-translated Saral Bhasha (plain, everyday Hindi) for flagship & starter schemes
+const FLAGSHIP_SCHEMES_HI = {
+  'pm kisan samman nidhi': {
+    title: 'पीएम किसान सम्मान निधि',
+    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
+    desc: 'छोटे और सीमांत किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 की सीधी आर्थिक मदद (₹2,000 की 3 किस्तों में)।',
+    benefits: 'हर साल ₹6,000 सीधे बैंक खाते में (₹2,000 × 3 किस्त)'
+  },
+  'pradhan mantri kisan samman nidhi': {
+    title: 'पीएम किसान सम्मान निधि',
+    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
+    desc: 'छोटे और सीमांत किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 की सीधी आर्थिक मदद।',
+    benefits: 'हर साल ₹6,000 सीधे बैंक खाते में (₹2,000 × 3 किस्त)'
+  },
+  'pm awas yojana urban': {
+    title: 'पीएम आवास योजना (शहरी)',
+    ministry: 'आवास एवं शहरी कार्य मंत्रालय',
+    desc: 'शहरी गरीब व मध्यम परिवारों को पक्का घर खरीदने या बनाने के लिए होम लोन ब्याज पर सब्सिडी।',
+    benefits: 'होम लोन पर ₹2.67 लाख तक ब्याज में छूट (सब्सिडी)'
+  },
+  'pradhan mantri awas yojana - urban': {
+    title: 'पीएम आवास योजना (शहरी)',
+    ministry: 'आवास एवं शहरी कार्य मंत्रालय',
+    desc: 'शहरी परिवारों को पक्का घर खरीदने या बनाने के लिए होम लोन ब्याज पर सब्सिडी।',
+    benefits: 'होम लोन पर ₹2.67 लाख तक ब्याज में छूट'
+  },
+  'pradhan mantri awas yojana gramin': {
+    title: 'पीएम आवास योजना (ग्रामीण)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव के बेघर या कच्चे मकान वाले परिवारों को पक्का घर बनाने के लिए सीधी आर्थिक सहायता।',
+    benefits: 'मैदानी इलाकों में ₹1.20 लाख और पहाड़ी इलाकों में ₹1.30 लाख'
+  },
+  'beti bachao beti padhao': {
+    title: 'बेटी बचाओ बेटी पढ़ाओ',
+    ministry: 'महिला एवं बाल विकास मंत्रालय',
+    desc: 'बेटियों की शिक्षा, सुरक्षा और सम्मान को बढ़ावा देने के लिए केंद्र सरकार की प्रमुख योजना।',
+    benefits: 'बेटियों की पढ़ाई, जागरूकता व आर्थिक प्रोत्साहन सहायता'
+  },
+  'ayushman bharat pm-jay': {
+    title: 'आयुष्मान भारत (PM-JAY)',
+    ministry: 'स्वास्थ्य एवं परिवार कल्याण मंत्रालय',
+    desc: 'जरूरतमंद परिवारों को सरकारी व पैनल वाले प्राइवेट अस्पतालों में ₹5 लाख तक मुफ़्त इलाज की सुविधा।',
+    benefits: 'हर परिवार को हर साल ₹5 लाख तक मुफ़्त अस्पताल इलाज'
+  },
+  'pm mudra yojana': {
+    title: 'पीएम मुद्रा योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'छोटा काम या व्यापार शुरू करने व बढ़ाने के लिए बिना गारंटी ₹10 लाख तक का आसान लोन।',
+    benefits: 'बिना गारंटी लोन: शिशु ₹50 हजार, किशोर ₹5 लाख, तरुण ₹10 लाख'
+  },
+  'national scholarship portal': {
+    title: 'राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'स्कूल और कॉलेज के छात्रों के लिए केंद्र व राज्य की सभी छात्रवृत्तियों हेतु एक ही पोर्टल।',
+    benefits: 'हर साल ₹1,000 से ₹20,000+ तक की छात्रवृत्ति सीधे खाते में'
+  },
+  'sukanya samriddhi yojana': {
+    title: 'सुकन्या समृद्धि योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'बेटी की पढ़ाई और भविष्य की बचत के लिए उच्च ब्याज और टैक्स छूट वाली सुरक्षित सरकारी योजना।',
+    benefits: 'उच्च वार्षिक ब्याज दर और धारा 80C में टैक्स छूट'
+  },
+  'atal pension yojana': {
+    title: 'अटल पेंशन योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'असंगठित क्षेत्र के कामगारों के लिए बुढ़ापे में हर महीने निश्चित सरकारी पेंशन योजना।',
+    benefits: '60 साल बाद ₹1,000 से ₹5,000 हर महीने गारंटीड पेंशन'
+  },
+  'pm rozgar protsahan yojana': {
+    title: 'पीएम रोज़गार प्रोत्साहन योजना',
+    ministry: 'श्रम एवं रोज़गार मंत्रालय',
+    desc: 'नई नौकरी देने वाली कंपनियों के लिए सरकार 3 साल तक नियोक्ता का EPF हिस्सा खुद जमा करती है।',
+    benefits: 'नए कर्मचारियों के लिए 3 साल तक 12% EPF सरकार की ओर से'
+  },
+  'stand up india': {
+    title: 'स्टैंड अप इंडिया योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'SC/ST और महिला उद्यमियों को नया व्यापार शुरू करने के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन।',
+    benefits: 'नए उद्यम के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन'
+  },
+  'pm ujjwala yojana': {
+    title: 'पीएम उज्ज्वला योजना',
+    ministry: 'पेट्रोलियम एवं प्राकृतिक गैस मंत्रालय',
+    desc: 'गरीब परिवार की महिलाओं को धुएं से मुक्ति के लिए मुफ़्त रसोई गैस (LPG) कनेक्शन।',
+    benefits: 'मुफ़्त LPG कनेक्शन, पहला सिलेंडर और गैस चूल्हा'
+  },
+  'swachh bharat mission': {
+    title: 'स्वच्छ भारत मिशन',
+    ministry: 'जल शक्ति मंत्रालय',
+    desc: 'गांव के परिवारों को घर में पक्का शौचालय बनाने के लिए सीधी आर्थिक मदद।',
+    benefits: 'शौचालय निर्माण के लिए ₹12,000 की सीधी सहायता'
+  },
+  'indira gandhi national old age pension': {
+    title: 'इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: '60 वर्ष या अधिक उम्र के जरूरतमंद (BPL) बुज़ुर्गों को हर महीने सरकारी पेंशन।',
+    benefits: 'हर महीने सीधी बैंक खाते में वृद्धावस्था पेंशन'
+  },
+  'indira gandhi national widow pension scheme': {
+    title: 'इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: '40–79 वर्ष की जरूरतमंद (BPL) विधवा महिलाओं को हर महीने आर्थिक सहायता पेंशन।',
+    benefits: 'हर महीने सीधी बैंक खाते में विधवा पेंशन'
+  },
+  'pm kisan maan dhan yojana': {
+    title: 'पीएम किसान मानधन योजना',
+    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
+    desc: 'छोटे और सीमांत किसानों के लिए 60 साल की उम्र के बाद हर महीने पेंशन योजना।',
+    benefits: '60 साल बाद ₹3,000 हर महीने निश्चित पेंशन'
+  }
+};
+
+function getLocalizedSchemeFields(s, isHi) {
+  if (!isHi || !s) {
+    return {
+      title: s?.title || '',
+      ministry: s?.ministry || '',
+      desc: s?.description || '',
+      benefits: s?.benefits || ''
+    };
+  }
+  const key = String(s.title || '').trim().toLowerCase();
+  const hi = FLAGSHIP_SCHEMES_HI[key];
+  return {
+    title: s.title_hi || hi?.title || s.title || '',
+    ministry: s.ministry_hi || hi?.ministry || s.ministry || '',
+    desc: s.description_hi || hi?.desc || s.description || '',
+    benefits: s.benefits_hi || hi?.benefits || s.benefits || ''
+  };
+}
+
 function formatSchemeCardHTML(s, idx) {
   const icon = CATEGORY_ICONS[s.category] || '🏛';
+  const rawCatKey = String(s.category || 'general').toLowerCase();
   const safeCat = escapeHtml(s.category || 'general');
-  const safeTitle = escapeHtml(s.title || '');
-  const shortDesc = formatCardSnippet(s.description, 110);
-  const safeDesc = escapeHtml(shortDesc);
-  const shortBenefit = formatCardBenefit(s.benefits, 95);
-  const safeBenefits = escapeHtml(shortBenefit);
-  const safeMinistry = escapeHtml(s.ministry || '');
-  const safeUrl = sanitizeUrl(s.application_url);
   const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi');
+  const loc = getLocalizedSchemeFields(s, isHi);
+  const safeTitle = escapeHtml(loc.title);
+  const shortDesc = formatCardSnippet(loc.desc, 110);
+  const safeDesc = escapeHtml(shortDesc);
+  const shortBenefit = formatCardBenefit(loc.benefits, 95);
+  const safeBenefits = escapeHtml(shortBenefit);
+  const safeMinistry = escapeHtml(loc.ministry);
+  const safeUrl = sanitizeUrl(s.application_url);
+  const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
   const applyLabel = isHi ? 'आवेदन करें' : 'Apply';
   const activeDotTitle = isHi ? 'सक्रिय योजना' : 'Active Scheme';
 
@@ -287,14 +435,14 @@ function formatSchemeCardHTML(s, idx) {
       <div>
         <div class="card-top">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="category-badge cat-${safeCat}">${icon} ${safeCat}</span>
+            <span class="category-badge cat-${safeCat}">${icon} ${catLabel}</span>
             <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सरल सारांश' : 'Simple Summary'}</span>
           </div>
           <div class="active-dot" title="${activeDotTitle}"></div>
         </div>
         <div class="card-title">${safeTitle}</div>
-        <div class="card-desc" title="${escapeHtml(s.description || '')}">${safeDesc}</div>
-        <div class="card-benefit" title="${escapeHtml(s.benefits || '')}">
+        <div class="card-desc" title="${escapeHtml(loc.desc || '')}">${safeDesc}</div>
+        <div class="card-benefit" title="${escapeHtml(loc.benefits || '')}">
           <i class="fa-solid fa-gift" style="margin-right:4px;"></i> ${safeBenefits}
         </div>
       </div>
@@ -478,7 +626,7 @@ function loadNextBatch() {
   }
 }
 
-function setupAutoScrollObserver() { return; // Disabled infinite auto-scroll trap
+function setupAutoScrollObserver() {
   if (autoScrollObserver) {
     autoScrollObserver.disconnect();
   }
@@ -491,10 +639,10 @@ function setupAutoScrollObserver() { return; // Disabled infinite auto-scroll tr
 
   if (!hasMore) return;
 
-  // Seamless trigger on the 20th scheme of the currently rendered batch
-  // When 24 cards are rendered, card at index 19 is the 20th scheme (cards.length - 5 = 19).
-  // When 48 cards are rendered, card at index 43 is the 20th scheme of the second batch (cards.length - 5 = 43).
-  const targetIndex = Math.max(0, cards.length - 5);
+  // Seamless trigger on the 18th scheme of the currently rendered 24-card batch
+  // When 24 cards are rendered, index 17 is the 18th scheme (cards.length - 7 = 17).
+  // When 48 cards are rendered, index 41 is the 18th scheme of the second batch (cards.length - 7 = 41).
+  const targetIndex = Math.max(0, cards.length - 7);
   const targetCard = cards[targetIndex];
 
   if (!targetCard) return;
@@ -556,6 +704,11 @@ function updateScrollStatus() {
     if (btnSpan) {
       btnSpan.textContent = isHi ? 'और योजनाएं देखें' : 'Load More Schemes';
     }
+  }
+
+  // Re-arm seamless infinite scroll trigger on the 18th scheme of the latest batch
+  if (hasMore) {
+    setupAutoScrollObserver();
   }
 }
 

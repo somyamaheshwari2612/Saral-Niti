@@ -61,8 +61,8 @@
   font-size: clamp(2.2rem, 4.8vw, 3.6rem);
   font-weight: 800;
   color: #FFFFFF;
-  line-height: 1.18;
-  letter-spacing: -0.03em;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
   margin-bottom: 18px;
   animation: heroRise 0.55s ease-out backwards;
   animation-delay: 0.05s;
@@ -70,9 +70,13 @@
 
 .highlight-text {
   background: linear-gradient(135deg, #FF9E4A 0%, #FF6B00 100%);
+  background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   display: inline-block;
+  line-height: 1.32;
+  padding: 0.16em 0 0.1em;
+  margin: -0.16em 0 -0.1em;
 }
 
 .hero-subtitle {

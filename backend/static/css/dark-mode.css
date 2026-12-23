@@ -711,3 +711,124 @@ html.dark-mode .card-saral-badge {
   border-color: rgba(255, 107, 0, 0.35);
   color: #FFA559;
 }
+
+/* ── WAVE 3: ADVANCED FILTER DRAWER, MOBILE MENU & CHATBOT CONTRAST ── */
+html.dark-mode .adv-filter-drawer {
+  background: #0F172A;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+html.dark-mode .adv-filter-header {
+  border-bottom-color: #1E293B;
+}
+html.dark-mode .adv-filter-title {
+  color: #F8FAFC;
+}
+html.dark-mode .adv-filter-subtitle {
+  color: #94A3B8;
+}
+html.dark-mode .drawer-close-btn {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+html.dark-mode .filter-card {
+  background: #111827;
+  border-color: #334155;
+}
+html.dark-mode .filter-card-header,
+html.dark-mode .filter-card-header h4,
+html.dark-mode .filter-card-header span {
+  color: #F8FAFC;
+}
+html.dark-mode .filter-card label {
+  color: #CBD5E1;
+}
+html.dark-mode .filter-card select,
+html.dark-mode .filter-card input[type="text"],
+html.dark-mode .filter-card input[type="number"] {
+  background: #1E293B;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+
+/* Mobile hamburger dropdown in dark mode */
+@media (max-width: 820px) {
+  html.dark-mode .nav-links {
+    background: rgba(15, 23, 42, 0.98);
+    border-bottom: 1px solid #334155;
+  }
+  html.dark-mode .nav-links .nav-link {
+    color: #F1F5F9;
+  }
+}
+
+/* Chatbot inline cards, mic button, quick chips & persona bar */
+html.dark-mode .chat-persona-bar {
+  background: #0F172A;
+  border-bottom-color: #1E293B;
+}
+html.dark-mode .chat-persona-label {
+  color: #CBD5E1;
+}
+html.dark-mode .chat-persona-chip {
+  background: #1E293B;
+  border-color: #475569;
+  color: #E2E8F0;
+}
+html.dark-mode .chat-scheme-card {
+  background: #1E293B;
+  border-color: #334155;
+}
+html.dark-mode .chat-scheme-title {
+  color: #F8FAFC;
+}
+html.dark-mode .chat-scheme-benefit {
+  color: #CBD5E1;
+}
+html.dark-mode .chat-scheme-btn {
+  background: rgba(255, 107, 0, 0.16);
+  border-color: rgba(255, 107, 0, 0.35);
+  color: #FDBA74;
+}
+html.dark-mode .chat-scheme-btn:hover {
+  background: #FF6B00;
+  color: #FFFFFF;
+}
+html.dark-mode .chat-mic-btn {
+  background: #1E293B;
+  border-color: #475569;
+  color: #E2E8F0;
+}
+html.dark-mode .chat-mic-btn:hover {
+  background: #334155;
+  color: #FFFFFF;
+}
+html.dark-mode .chat-quick-tags .quick-chip {
+  background: #1E293B;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+html.dark-mode .chat-quick-tags .quick-chip:hover {
+  background: rgba(255, 107, 0, 0.2);
+  border-color: #FF6B00;
+  color: #FDBA74;
+}
+html.dark-mode .chat-footer {
+  background: #0F172A;
+  border-top-color: #1E293B;
+}
+html.dark-mode .chat-footer input {
+  background: #1E293B;
+  border-color: #475569;
+  color: #F8FAFC;
+}
+html.dark-mode .bot-msg {
+  background: #1E293B;
+  border-color: #334155;
+  color: #F1F5F9;
+}
+html.dark-mode .chat-body {
+  background: #0B132B;
+}
+

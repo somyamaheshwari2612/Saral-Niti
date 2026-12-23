@@ -48,7 +48,7 @@
         </button>
       </li>
       <li>
-        <div class="dark-toggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode">
+        <div class="dark-toggle" onclick="toggleDarkMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDarkMode();}" role="button" tabindex="0" aria-label="Toggle Dark or Light Mode" title="Toggle Dark/Light Mode">
           <i class="fa-solid fa-moon" id="darkIcon"></i>
           <div class="toggle-switch">
             <div class="toggle-ball"></div>

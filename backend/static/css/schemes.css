@@ -108,6 +108,9 @@
 }
 
 .reset-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   background: transparent;
   border: 1px solid var(--border);
   border-radius: var(--radius-full);

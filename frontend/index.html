@@ -101,7 +101,7 @@
         </button>
       </li>
       <li>
-        <div class="dark-toggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode">
+        <div class="dark-toggle" onclick="toggleDarkMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDarkMode();}" role="button" tabindex="0" aria-label="Toggle Dark or Light Mode" title="Toggle Dark/Light Mode">
           <i class="fa-solid fa-moon" id="darkIcon"></i>
           <div class="toggle-switch">
             <div class="toggle-ball"></div>
@@ -1449,7 +1449,7 @@
 
   <script src="./js/i18n.js?v=1.3"></script>
   <script src="./js/family_vault.js?v=1.3"></script>
-  <script src="./js/main.js?v=1.4"></script>
+  <script src="./js/main.js?v=1.7"></script>
   <script src="./js/chatbot.js?v=1.4"></script>
 
 </body>
