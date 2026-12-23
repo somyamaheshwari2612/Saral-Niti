@@ -2,6 +2,7 @@
    SARAL NITI — Modern Base Design Tokens
    ══════════════════════════════════════════ */
 :root {
+  color-scheme: light;
   /* Brand Tricolor Palette */
   --saffron: #FF6B00;
   --saffron-hover: #E65A00;

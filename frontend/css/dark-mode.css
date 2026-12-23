@@ -867,3 +867,23 @@ html.dark-mode .passbook-doc-item label { color: #E2E8F0; }
 html.dark-mode .passbook-empty { background: #1E293B; color: #94A3B8; }
 html.dark-mode #langBetaBanner { background: rgba(245, 158, 11, 0.14) !important; color: #FCD34D !important; border-bottom-color: rgba(245, 158, 11, 0.3) !important; }
 
+/* Native theme-aware <select> dropdown menus across Light & Dark Mode */
+html.dark-mode {
+  color-scheme: dark;
+}
+html.dark-mode select {
+  background-color: #1E293B;
+  color: #F1F5F9;
+  border-color: #475569;
+}
+html.dark-mode select option,
+html.dark-mode select optgroup {
+  background-color: #0F172A;
+  color: #F1F5F9;
+}
+html:not(.dark-mode) select option,
+html:not(.dark-mode) select optgroup {
+  background-color: #FFFFFF;
+  color: #0F172A;
+}
+
