@@ -49,7 +49,7 @@
   {
     "title": "PM Awas Yojana Urban",
     "slug": "pm-awas-yojana-urban",
-    "description": "Affordable housing for urban poor through credit-linked subsidy on home loans.",
+    "description": "Helps eligible city families buy, build, or improve a permanent (pucca) house with government support.",
     "category": "housing",
     "level": "central",
     "tags": [
@@ -74,7 +74,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Interest subsidy up to Rs.2.67 lakh on home loans",
+    "benefits": "Home-loan interest subsidy or housing support per active government guidelines (check portal)",
     "application_url": "https://pmaymis.gov.in",
     "source": "myscheme",
     "source_url": "https://pmaymis.gov.in",
@@ -186,7 +186,7 @@
   {
     "title": "PM Mudra Yojana",
     "slug": "pm-mudra-yojana",
-    "description": "Provides loans up to Rs.10 lakh to non-corporate, non-farm small and micro enterprises.",
+    "description": "Easy loans up to ₹10 lakh to start or grow a small shop, home business, or workshop — no property guarantee needed.",
     "category": "employment",
     "level": "central",
     "tags": [
@@ -215,8 +215,8 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Collateral-free loans: Shishu up to Rs.50k, Kishor up to Rs.5L, Tarun up to Rs.10L",
-    "application_url": "https://mudra.org.in",
+    "benefits": "No-collateral loans: Shishu (up to ₹50,000), Kishore (₹50,000–₹5 lakh), Tarun (₹5–₹10 lakh)",
+    "application_url": "https://www.mudra.org.in",
     "source": "myscheme",
     "source_url": "https://mudra.org.in",
     "documents_required": [
@@ -285,7 +285,7 @@
   {
     "title": "Sukanya Samriddhi Yojana",
     "slug": "sukanya-samriddhi-yojana",
-    "description": "Small savings scheme for girl child providing high interest rate and tax benefits.",
+    "description": "Safe long-term government savings account for a daughter's education and future, with tax-free returns.",
     "category": "women",
     "level": "central",
     "tags": [
@@ -310,7 +310,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "8.2% interest rate per year, tax exemption under Section 80C",
+    "benefits": "Government-notified interest rate (revised quarterly — check official portal) with tax-free maturity",
     "application_url": "https://www.indiapost.gov.in",
     "source": "myscheme",
     "source_url": "https://www.indiapost.gov.in",
@@ -421,14 +421,14 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Labour & Employment",
     "launched_year": 2016,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:22:30.548263+00:00",
     "updated_at": "2026-11-03T14:22:30.548263+00:00"
   },
   {
     "title": "Stand Up India",
     "slug": "stand-up-india",
-    "description": "Facilitates bank loans between Rs.10 lakh to Rs.1 crore to SC/ST and women entrepreneurs.",
+    "description": "Bank loans from ₹10 lakh to ₹1 crore to help SC/ST and women entrepreneurs start a brand-new business.",
     "category": "financial",
     "level": "central",
     "tags": [
@@ -456,7 +456,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Bank loan from Rs.10 lakh to Rs.1 crore for greenfield enterprises",
+    "benefits": "Bank loans of ₹10 lakh to ₹1 crore to start a new business (manufacturing, trade, or services)",
     "application_url": "https://www.standupmitra.in",
     "source": "myscheme",
     "source_url": "https://www.standupmitra.in",
@@ -709,7 +709,7 @@
   {
     "title": "Mahatma Gandhi National Rural Employment Guarantee Act",
     "slug": "mgnrega",
-    "description": "An employment scheme by the MoRD, providing provide at least 100 days of guaranteed wage employment in a financial year to every rural household whose adult members volunteer to do unskilled work. Any Indian citizen above the age of 18 years and residing in a rural area can apply to this scheme.",
+    "description": "Guarantees at least 100 days of paid manual work every year to rural households who apply for work.",
     "category": "employment",
     "level": "central",
     "tags": [
@@ -735,8 +735,8 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "- The applicant receives guaranteed employment within 15 days from the date of application. | - Work is to be provided within a radius of 5 kilometers of the applicant’s residence if possible, and in any case within the Block. If the applicant lives more than 5 km away from the worksite, he/she will be entitled to a travel and subsistence allowance (10% of the minimum wage). | - Wages are paid within a week, or fifteen days at most. Men and Women are paid equally. | - Shade, drinking water, and first-aid are provided at every worksite. | Exclusive measures for the promotion of the participation of the disabled persons: | - Identification of suitable works | - Mobilization of disabled persons by focussing on awareness and special provisions | - Specifically identified works for disabled persons in the case of large GPs | - Preference to appoint as mates and as workers for providing drinking water, to manage crèches, etc., at the worksites | - Adoption of tools and equipment/facilities at workplaces | - Treating persons with disabilities with respect | - Special drive to ensure 100 days of employment to such households | - Provide a special job card of a distinct color | Specific attention and provisions for Senior Citizens: | - Exclusive senior citizen groups may be formed and special works which require lesser physical effort are identified and allotted to these groups. | Specific attention and provisions for Internally Displaced Persons: | - A special job card to be provided will be valid till these families are displaced and will lose its validity as soon as they return to their original place of residence.",
-    "application_url": "https://www.myscheme.gov.in",
+    "benefits": "At least 100 days of paid work per year within 5 km of home, paid directly to bank account",
+    "application_url": "https://nrega.nic.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/mgnrega",
     "documents_required": [
@@ -895,8 +895,8 @@
   {
     "title": "Pradhan Mantri Gram Sadak Yojana",
     "slug": "pm-gram-sadak-yojana",
-    "description": "Provides all-weather road connectivity to unconnected rural habitations across India.",
-    "category": "employment",
+    "description": "Builds durable, all-weather roads connecting remote villages to towns, schools, markets, and hospitals.",
+    "category": "housing",
     "level": "central",
     "tags": [
       "rural road",
@@ -920,7 +920,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "All-weather road connectivity to rural areas",
+    "benefits": "All-weather rural road connectivity for unconnected habitations",
     "application_url": "https://pmgsy.nic.in",
     "source": "myscheme",
     "source_url": "https://pmgsy.nic.in",
@@ -939,9 +939,9 @@
     "updated_at": "2026-11-03T14:22:30.549074+00:00"
   },
   {
-    "title": "Sarva Shiksha Abhiyan",
+    "title": "Samagra Shiksha Abhiyan (formerly Sarva Shiksha Abhiyan)",
     "slug": "sarva-shiksha-abhiyan",
-    "description": "Universal elementary education programme to provide quality education to children aged 6-14 years.",
+    "description": "Free school education for all children from pre-school to Class 12, merging earlier school schemes under one program.",
     "category": "education",
     "level": "central",
     "tags": [
@@ -968,7 +968,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Free and compulsory elementary education",
+    "benefits": "Free textbooks, uniforms, school infrastructure, and quality education support",
     "application_url": "https://samagra.education.gov.in",
     "source": "myscheme",
     "source_url": "https://samagra.education.gov.in",
@@ -987,9 +987,9 @@
     "updated_at": "2026-11-03T14:22:30.549123+00:00"
   },
   {
-    "title": "Mid Day Meal Scheme",
+    "title": "PM POSHAN (Mid Day Meal Scheme)",
     "slug": "mid-day-meal-scheme",
-    "description": "Provides free lunch to school children to improve nutritional status and boost school attendance.",
+    "description": "Free cooked lunch every school day for children studying in government and government-aided schools.",
     "category": "education",
     "level": "central",
     "tags": [
@@ -1017,8 +1017,8 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Free nutritious mid-day meal in government schools",
-    "application_url": "https://mdm.nic.in",
+    "benefits": "Free daily nutritious meal in school to support health and attendance",
+    "application_url": "https://pmposhan.education.gov.in",
     "source": "myscheme",
     "source_url": "https://mdm.nic.in",
     "documents_required": [
@@ -54512,7 +54512,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Government of India",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:59:23.997170+00:00",
     "updated_at": "2026-11-03T14:59:23.997170+00:00"
   },
@@ -71205,7 +71205,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry Of Agriculture and Farmers Welfare",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:59:24.252687+00:00",
     "updated_at": "2026-11-03T14:59:24.252687+00:00"
   },
@@ -72307,8 +72307,8 @@
   {
     "title": "Pradhan Mantri Gram Sadak Yojana",
     "slug": "pmgsy",
-    "description": "With the objective of providing rural connectivity, the Government of India launched the Pradhan Mantri Gram Sadak Yojana (referred to as PMGSY-I hereinafter) on 25th December 2000 to provide all-weather access to eligible unconnected habitations.",
-    "category": "financial",
+    "description": "Builds durable, all-weather roads connecting remote villages to towns, schools, markets, and hospitals.",
+    "category": "housing",
     "level": "central",
     "tags": [
       "road",
@@ -72330,8 +72330,8 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Refer to official scheme portal for complete benefit guidelines.",
-    "application_url": "https://www.myscheme.gov.in",
+    "benefits": "All-weather rural road connectivity for unconnected habitations",
+    "application_url": "https://pmgsy.nic.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/pmgsy",
     "documents_required": [
@@ -72343,7 +72343,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry Of Rural Development",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:59:24.272954+00:00",
     "updated_at": "2026-11-03T14:59:24.272954+00:00"
   },
@@ -72830,7 +72830,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry Of Finance",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:59:24.570850+00:00",
     "updated_at": "2026-11-03T14:59:24.570850+00:00"
   },
@@ -93067,7 +93067,7 @@
   {
     "title": "Sukanya Samriddhi Yojana",
     "slug": "ssy",
-    "description": "The Sukanya Samriddhi Yojana (SSY) is a small deposit scheme by the Ministry of Finance exclusively for a girl child. SSY was launched by the Hon'ble Prime Minister on 22nd January 2015 as a part of the Beti Bachao Beti Padhao campaign. The scheme is meant to meet the education and marriage expenses of a girl child. Notified by the Government of India on 14th December 2014, this scheme encourages parents to build a fund for the future education and marriage expenses of their female child. One can apply for SSY through Post Offices or through the branches of Public Sector Banks and three Private Sector Banks viz. HDFC Bank, Axis Bank, and ICICI Bank. The account can be opened by a parent or legal guardian of the girl child. The girl child must be below the age of 10 years. Only one account is allowed for a girl child. A family can open only two SSY accounts. The Minimum Investment is ₹250 per annum; The Maximum Investment is ₹1,50,000 per annum. The Maturity Period is 21 years. For the period 01.04.2023 to 30.06.2023, the Rate of Interest is 8.0%. The principal amount deposited, interest earned during the entire tenure, and maturity",
+    "description": "Safe long-term government savings account for a daughter's education and future, with tax-free returns.",
     "category": "education",
     "level": "central",
     "tags": [
@@ -93093,8 +93093,8 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "are tax-exempt. The principal amount is deductible under section 80C up to ₹1,50,0 • 00. Since the inception of the scheme, around 2.73 crore accounts have been opened under the scheme, having nearly ₹ 1.19 Lakh Crore deposits. BenefitsThe Minimum Investment is ₹250 per annum; The Maximum Investment is ₹1,50,000 per annum. The Maturity Period is 21 years. At present, SSY has several tax benefits and the highest rate of interest among all the Small Savings Schemes i.e. 8.0% (for the period 01.04.2023 to 30.06.2023).The principal amount deposited, interest earned during the entire tenure, and maturity benefits are tax-exempt under Section 80C.The account can be transferred anywhere in India from one post office/Bank to another. Interest payment even after maturity if the account is not closed. A premature withdrawal of up to 50% of investment is allowed after the child gains the age of 18 years even if she is not getting married.",
-    "application_url": "https://www.myscheme.gov.in/schemes/ssy",
+    "benefits": "Government-notified interest rate (revised quarterly — check official portal) with tax-free maturity",
+    "application_url": "https://www.indiapost.gov.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/ssy",
     "documents_required": [
@@ -93105,7 +93105,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Finance",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:51:26.421775+00:00",
     "updated_at": "2026-11-03T14:51:26.421775+00:00"
   },
