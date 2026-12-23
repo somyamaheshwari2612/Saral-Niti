@@ -1,11 +1,11 @@
 /**
- * Saral Niti - Progressive Web App Service Worker (v1.1)
+ * Saral Niti — Progressive Web App Service Worker (v1.1)
  * Provides offline shell caching, stale-while-revalidate API caching,
  * and village/gram-panchayat offline resilience.
  */
 
-const CACHE_VERSION = 'saral-niti-v3.0';
-const DATA_CACHE_NAME = 'saral-niti-data-v3.0';
+const CACHE_VERSION = 'saral-niti-v3.1';
+const DATA_CACHE_NAME = 'saral-niti-data-v3.1';
 
 const STATIC_SHELL_ASSETS = [
   '/',

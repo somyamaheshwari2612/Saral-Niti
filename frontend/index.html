@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-QY0NLP9X1P"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-QY0NLP9X1P"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
 
-  gtag('config', 'G-QY0NLP9X1P');
-</script>
+    gtag('config', 'G-QY0NLP9X1P');
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- PWA & Mobile App Meta Tags -->
@@ -26,25 +27,27 @@
   <meta name="backend-api" content="">
   <title>Saral Niti - Government Scheme Discovery & Citizen Passbook</title>
   <script>
-    (function() {
+    (function () {
       try {
         if (localStorage.getItem('darkMode') === 'on') {
           document.documentElement.classList.add('dark-mode');
         }
-      } catch (e) {}
+      } catch (e) { }
     })();
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="./css/main.css?v=2.0">
 </head>
+
 <body id="base">
 
   <!-- ══════════════ OFFLINE STATUS BANNER ══════════════ -->
   <div id="offlineBanner" class="offline-banner" style="display:none;" role="status" aria-live="polite">
     <div class="offline-banner-content">
       <span class="offline-dot"></span>
-      <span id="offlineBannerText" data-i18n="offline_banner_text">📡 Offline Mode Active (Gram Panchayat Cache) - Browsing cached schemes & Welfare Passbook.</span>
+      <span id="offlineBannerText" data-i18n="offline_banner_text">📡 Offline Mode Active (Gram Panchayat Cache) -
+        Browsing cached schemes & Welfare Passbook.</span>
       <button class="offline-retry-btn" onclick="retryConnection()" title="Retry network connection">
         <i class="fa-solid fa-rotate-right"></i> <span data-i18n="offline_banner_retry">Check Connection</span>
       </button>
@@ -124,7 +127,9 @@
   </nav>
 </header>
 
-  <div id="langBetaBanner" style="display:none;background:#FFFBEB;color:#92400E;border-bottom:1px solid #FDE68A;padding:7px 16px;font-size:12.5px;font-weight:600;text-align:center;" role="status">
+  <div id="langBetaBanner"
+    style="display:none;background:#FFFBEB;color:#92400E;border-bottom:1px solid #FDE68A;padding:7px 16px;font-size:12.5px;font-weight:600;text-align:center;"
+    role="status">
     <span id="langBetaText"></span>
   </div>
   
@@ -181,11 +186,10 @@
 
       <!-- TRENDING CHIPS -->
       <div class="trending-searches">
-        <span class="trending-label"><i class="fa-solid fa-fire"></i> <span data-i18n="popular_label">Popular:</span></span>
+        <span class="trending-label"><i class="fa-solid fa-fire"></i> <span data-i18n="popular_label">Most Searched:</span></span>
         <button class="trend-chip" onclick="quickSearch('farmer')"><i class="fa-solid fa-seedling"></i> <span data-i18n="chip_kisan">PM Kisan</span></button>
         <button class="trend-chip" onclick="quickSearch('ayushman')"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="chip_ayushman">Ayushman Bharat</span></button>
         <button class="trend-chip" onclick="quickSearch('scholarship')"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="chip_scholarships">Scholarships</span></button>
-        <button class="trend-chip" onclick="quickSearch('women')"><i class="fa-solid fa-person-dress"></i> <span data-i18n="chip_women">Women Welfare</span></button>
         <button class="trend-chip" onclick="quickSearch('housing')"><i class="fa-solid fa-house"></i> <span data-i18n="chip_housing">Awas Yojana</span></button>
       </div>
     </div>
@@ -1510,11 +1514,13 @@
 
 
   <!-- ══════════════ STANDALONE CITIZEN PASSBOOK DRAWER ══════════════ -->
-  <div id="passbookOverlay" class="passbook-overlay" onclick="closePassbookDrawer(event)" style="display:none;" role="dialog" aria-modal="true" aria-label="Citizen Passbook">
+  <div id="passbookOverlay" class="passbook-overlay" onclick="closePassbookDrawer(event)" style="display:none;"
+    role="dialog" aria-modal="true" aria-label="Citizen Passbook">
     <aside class="passbook-drawer" onclick="event.stopPropagation()">
       <div class="passbook-header">
         <div>
-          <h3 class="passbook-title"><i class="fa-solid fa-bookmark"></i> <span data-i18n="passbook_title">My Citizen Passbook</span></h3>
+          <h3 class="passbook-title"><i class="fa-solid fa-bookmark"></i> <span data-i18n="passbook_title">My Citizen
+              Passbook</span></h3>
           <p class="passbook-sub" data-i18n="passbook_sub">Saved schemes &amp; combined document checklist</p>
         </div>
         <button type="button" class="passbook-close" onclick="closePassbookDrawer()" aria-label="Close passbook">
@@ -1523,7 +1529,8 @@
       </div>
       <div class="passbook-body">
         <div class="passbook-actions-row">
-          <button type="button" class="passbook-action-btn primary" onclick="closePassbookDrawer(); openEligibilityModal();">
+          <button type="button" class="passbook-action-btn primary"
+            onclick="closePassbookDrawer(); openEligibilityModal();">
             <i class="fa-solid fa-users"></i> <span data-i18n="passbook_family_btn">Family Eligibility</span>
           </button>
           <button type="button" class="passbook-action-btn" id="passbookPrintBtn" onclick="window.print()" disabled>
@@ -1548,4 +1555,5 @@
   <script src="./js/chatbot.js?v=1.7"></script>
 
 </body>
+
 </html>

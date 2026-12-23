@@ -655,7 +655,14 @@ function formatSchemeCardHTML(s, idx) {
   const safeUrl = sanitizeUrl(s.application_url);
   const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
   const rawTitleLower = String(s.title || '').toLowerCase();
-  const isNoFormProgram = rawTitleLower.includes('samagra shiksha') || rawTitleLower.includes('pm poshan');
+  const isNoFormProgram = (
+    rawTitleLower.includes('samagra shiksha') ||
+    rawTitleLower.includes('pm poshan') ||
+    rawTitleLower.includes('jal jeevan mission') ||
+    rawTitleLower.includes('national health mission') ||
+    rawTitleLower.includes('poshan abhiyaan') ||
+    rawTitleLower.includes('one nation one ration card')
+  );
   const applyLabel = isNoFormProgram
     ? (isHi ? 'जानकारी देखें' : 'View Details')
     : (isHi ? 'फ़ॉर्म भरें' : 'Apply');

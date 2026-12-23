@@ -10,7 +10,7 @@ const I18N_TRANSLATIONS = {
     portal_name: "Saral",
     portal_sub: "Govt Scheme Guide",
     nav_home: "Home",
-    nav_browse: "Browse Schemes",
+    nav_browse: "Browse",
     nav_eligibility: "Check If You Qualify",
     nav_about: "About",
     nav_scam: "Spot Fake Schemes",
@@ -54,7 +54,7 @@ const I18N_TRANSLATIONS = {
     cat_financial: "Financial",
     cat_elderly: "Elderly",
     cat_youth: "Youth",
-    cat_disability: "Disability Help",
+    cat_disability: "Disability",
 
     // Filter Controls
     btn_adv_filters: "More Filters",
@@ -184,7 +184,7 @@ const I18N_TRANSLATIONS = {
     portal_name: "सरल",
     portal_sub: "सरकारी योजना गाइड",
     nav_home: "होम",
-    nav_browse: "सभी योजनाएं",
+    nav_browse: "योजनाएं",
     nav_eligibility: "क्या मुझे मिलेगा?",
     nav_about: "हमारे बारे में",
     nav_scam: "ठगी से बचें",
@@ -656,7 +656,7 @@ function setLanguage(lang) {
     localStorage.setItem('saral_language', lang);
     // Sync chatbot preferred reply language when user changes the main site language
     localStorage.setItem('saral_chat_lang', SITE_TO_CHAT_LANG[lang] || 'auto');
-  } catch (e) {}
+  } catch (e) { }
 
   document.documentElement.setAttribute('lang', lang);
   updateLangBetaBanner(lang);

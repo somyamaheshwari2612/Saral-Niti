@@ -260,15 +260,40 @@
 .passbook-doc-item label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--slate-700); cursor: pointer; }
 .passbook-empty { font-size: 13px; color: var(--slate-500); padding: 12px; background: var(--slate-50); border-radius: 10px; }
 
-/* Keep full single-line navbar comfortable on 1280px laptops */
-@media (max-width: 1320px) and (min-width: 821px) {
+/* Keep full single-line navbar comfortable on 1280px-1366px laptops */
+@media (max-width: 1366px) and (min-width: 1121px) {
   .nav-container { padding: 0 14px; gap: 10px; }
-  .nav-links { gap: 0.65rem; }
+  .nav-links { gap: 0.6rem; }
   .nav-link, .nav-detector-btn, .nav-passbook-btn { font-size: 12.5px; }
   .nav-eligibility-btn { font-size: 12px; padding: 7px 12px; }
   .nav-detector-btn, .nav-passbook-btn { padding: 5px 8px; }
   .nav-lang-wrap { padding: 4px 7px; }
-  .nav-lang-select { font-size: 12px; }
+  .nav-lang-select { font-size: 12px; max-width: 98px; }
+}
+
+/* Collapse into mobile menu before horizontal clipping happens */
+@media (max-width: 1120px) {
+  .hamburger {
+    display: flex;
+  }
+  .nav-links {
+    display: none;
+    flex-direction: column;
+    position: absolute;
+    top: 71px;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(20px);
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-lg);
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .nav-links.open {
+    display: flex;
+  }
 }
 
 /* ── NAV LINKS ── */
