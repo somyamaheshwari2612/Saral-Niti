@@ -106,6 +106,22 @@ html.dark-mode .adv-filter-toggle-btn:hover {
   color: #FFFFFF;
 }
 
+html.dark-mode .quick-state-select {
+  background: #1E293B;
+  border-color: #475569;
+  color: #F1F5F9;
+}
+
+html.dark-mode .nav-detector-btn {
+  color: #CBD5E1;
+  border-color: #334155;
+}
+html.dark-mode .nav-detector-btn:hover {
+  background: #1E293B;
+  color: #FFFFFF;
+  border-color: #64748B;
+}
+
 html.dark-mode .quick-pill {
   background: #111827;
   border-color: #334155;

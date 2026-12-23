@@ -36,7 +36,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="./css/main.css?v=1.7">
+  <link rel="stylesheet" href="./css/main.css?v=1.8">
 </head>
 <body id="base">
 
@@ -82,22 +82,15 @@
       </li>
       <li><a href="#Contact" class="nav-link" data-i18n="nav_about">About</a></li>
       <li>
-        <button class="nav-detector-btn" onclick="openDetector()">
+        <button class="nav-detector-btn" onclick="openDetector()" type="button">
           <i class="fa-solid fa-shield-halved"></i>
           <span data-i18n="nav_scam">Scam Detector</span>
-          <span class="ai-pill">AI</span>
         </button>
       </li>
       <li>
         <button class="nav-lang-btn" onclick="toggleLanguage()" id="langToggleBtn" type="button" title="Switch Language / भाषा बदलें">
           <i class="fa-solid fa-language"></i>
           <span id="langToggleText">हिन्दी</span>
-        </button>
-      </li>
-      <li>
-        <button id="pwaInstallBtn" class="nav-pwa-btn" style="display:none;" onclick="triggerPWAInstall()" title="Install Saral Niti App on your phone/desktop">
-          <i class="fa-solid fa-mobile-screen-button"></i>
-          <span data-i18n="nav_install">Install App</span>
         </button>
       </li>
       <li>
@@ -209,20 +202,23 @@
         </div>
         <div>
           <div class="stat-number">100%</div>
-          <div class="stat-title" data-i18n="stat_official_free">Official & Free</div>
+          <div class="stat-title" data-i18n="stat_official_free">Free &amp; Ad-Free</div>
         </div>
       </div>
 
       <div class="stat-card">
         <div class="stat-icon-wrap purple">
-          <i class="fa-solid fa-robot"></i>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
         </div>
         <div>
-          <div class="stat-number">AI</div>
-          <div class="stat-title" data-i18n="stat_ai_fraud">Safe & Verified</div>
+          <div class="stat-number">Direct</div>
+          <div class="stat-title" data-i18n="stat_ai_fraud">Official .gov.in Links</div>
         </div>
       </div>
     </div>
+    <p class="hero-independent-note" data-i18n="hero_independent_note" style="margin-top:16px;font-size:12px;color:#94A3B8;text-align:center;">
+      Independent civic discovery tool curated from public data. Always confirm final eligibility on the linked .gov.in portal.
+    </p>
   </div>
 </section>
 
@@ -285,6 +281,32 @@
         <span data-i18n="btn_adv_filters">Advanced Filters</span>
         <span class="filter-count-badge" id="advFilterCountBadge" style="display:none;">0</span>
       </button>
+
+      <!-- Visible Above-the-Fold State Filter -->
+      <select id="quickStateSelect" class="quick-state-select" aria-label="Filter by State or UT" onchange="handleQuickStateFilter(this.value)">
+        <option value="">All India (Central + State)</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Assam">Assam</option>
+        <option value="Bihar">Bihar</option>
+        <option value="Chhattisgarh">Chhattisgarh</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Haryana">Haryana</option>
+        <option value="Himachal Pradesh">Himachal Pradesh</option>
+        <option value="Jharkhand">Jharkhand</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Kerala">Kerala</option>
+        <option value="Madhya Pradesh">Madhya Pradesh</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Odisha">Odisha</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Rajasthan">Rajasthan</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Telangana">Telangana</option>
+        <option value="Uttar Pradesh">Uttar Pradesh</option>
+        <option value="Uttarakhand">Uttarakhand</option>
+        <option value="West Bengal">West Bengal</option>
+      </select>
 
       <!-- Quick Benefit Filter Pills -->
       <div class="quick-benefit-pills">
@@ -735,6 +757,10 @@
           <i class="fa-brands fa-github"></i>
           <span data-i18n="footer_github">View on GitHub</span>
         </a>
+        <button id="pwaInstallBtn" class="nav-pwa-btn" style="display:none;margin-top:10px;" onclick="triggerPWAInstall()" type="button" title="Install Saral Niti App on your phone/desktop">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span data-i18n="nav_install">Install App</span>
+        </button>
       </div>
    
       <!-- Quick Navigation -->
@@ -1447,9 +1473,9 @@
 </div>
 
 
-  <script src="./js/i18n.js?v=1.7"></script>
+  <script src="./js/i18n.js?v=1.8"></script>
   <script src="./js/family_vault.js?v=1.3"></script>
-  <script src="./js/main.js?v=1.9"></script>
+  <script src="./js/main.js?v=2.0"></script>
   <script src="./js/chatbot.js?v=1.6"></script>
 
 </body>

@@ -449,6 +449,25 @@
   min-width: 0;
 }
 
+.quick-state-select {
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--slate-700);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  max-width: 100%;
+  transition: border-color var(--transition-fast);
+}
+.quick-state-select:hover,
+.quick-state-select:focus {
+  border-color: var(--saffron);
+  outline: none;
+}
+
 .adv-filter-toggle-btn {
   display: inline-flex;
   align-items: center;

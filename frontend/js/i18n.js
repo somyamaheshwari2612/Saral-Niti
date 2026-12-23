@@ -36,8 +36,9 @@ const I18N_TRANSLATIONS = {
     // Metric Stats
     stat_active_schemes: "Active Schemes",
     stat_target_sectors: "Key Sectors",
-    stat_official_free: "Official & Free",
-    stat_ai_fraud: "Safe & Verified",
+    stat_official_free: "Free & Ad-Free",
+    stat_ai_fraud: "Direct .gov.in Links",
+    hero_independent_note: "Independent civic discovery tool curated from public data. Always confirm final eligibility on the linked .gov.in portal.",
 
     // Scheme Directory Headings & Categories
     sec_category_directory: "Category Directory",
@@ -74,7 +75,7 @@ const I18N_TRANSLATIONS = {
     card_apply: "Apply",
     card_active_title: "Active Scheme",
     card_details: "View Details",
-    modal_verified: "Verified Scheme",
+    modal_verified: "Public Snapshot",
     modal_sec_about: "About this Scheme",
     modal_sec_benefits: "Key Benefits",
     modal_sec_eligibility: "Eligibility Criteria",
@@ -97,7 +98,7 @@ const I18N_TRANSLATIONS = {
     elig_no_income_cap: "No income cap",
     modal_level_state: "State Government",
     modal_level_central: "Central Government",
-    modal_verified_prefix: "Verified Data",
+    modal_verified_prefix: "Snapshot Data",
 
     // Step 2: 3 Golden Questions & Plain Language Simplifier
     modal_tab_saral: "Plain Summary (Simple Words)",
@@ -190,8 +191,9 @@ const I18N_TRANSLATIONS = {
     // Metric Stats
     stat_active_schemes: "सक्रिय योजनाएं",
     stat_target_sectors: "प्रमुख श्रेणियां",
-    stat_official_free: "सरकारी व निःशुल्क",
-    stat_ai_fraud: "सुरक्षित व प्रमाणित",
+    stat_official_free: "मुफ़्त व बिना विज्ञापन",
+    stat_ai_fraud: "सीधे .gov.in लिंक",
+    hero_independent_note: "सार्वजनिक डेटा पर आधारित स्वतंत्र सहायता मंच। अंतिम नियम व पात्रता हमेशा संबंधित सरकारी वेबसाइट (.gov.in) पर जांचें।",
 
     // Scheme Directory Headings & Categories
     sec_category_directory: "योजना श्रेणियां",
@@ -228,7 +230,7 @@ const I18N_TRANSLATIONS = {
     card_apply: "आवेदन करें",
     card_active_title: "सक्रिय योजना",
     card_details: "पूरी जानकारी देखें",
-    modal_verified: "सत्यापित योजना",
+    modal_verified: "सार्वजनिक डेटा",
     modal_sec_about: "योजना के बारे में",
     modal_sec_benefits: "ज़रूरी लाभ व फ़ायदे",
     modal_sec_eligibility: "पात्रता (किसे मिलेगा लाभ)",
@@ -251,7 +253,7 @@ const I18N_TRANSLATIONS = {
     elig_no_income_cap: "आय की कोई सीमा नहीं",
     modal_level_state: "राज्य सरकार",
     modal_level_central: "केंद्र सरकार",
-    modal_verified_prefix: "सत्यापित जानकारी",
+    modal_verified_prefix: "डेटा स्नैपशॉट",
 
     // Step 2: 3 Golden Questions & Plain Language Simplifier
     modal_tab_saral: "सरल सारांश (आसान भाषा)",

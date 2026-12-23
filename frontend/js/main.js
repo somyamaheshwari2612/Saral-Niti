@@ -712,6 +712,30 @@ function updateScrollStatus() {
   }
 }
 
+function handleQuickStateFilter(stateVal) {
+  const drawerState = document.getElementById('filterState');
+  if (drawerState) drawerState.value = stateVal;
+  if (typeof applyMultiDimFilters === 'function') {
+    applyMultiDimFilters();
+  } else if (typeof executeAdvancedFilter === 'function') {
+    executeAdvancedFilter();
+  } else {
+    const url = stateVal
+      ? `${SCHEMES_API}/api/filter?state=${encodeURIComponent(stateVal)}&limit=100`
+      : `${SCHEMES_API}/api/schemes?page=1&limit=${PAGE_SIZE}`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (stateVal) {
+          renderSchemes(data.schemes || []);
+        } else {
+          loadSchemes(1, false);
+        }
+      })
+      .catch(() => {});
+  }
+}
+
 function loadMoreSchemes() {
   loadNextBatch();
 }

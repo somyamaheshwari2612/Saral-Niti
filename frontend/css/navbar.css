@@ -131,24 +131,25 @@
 .nav-detector-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);
-  color: white;
-  font-size: 13px;
+  gap: 6px;
+  background: transparent;
+  color: var(--slate-600);
+  font-size: 13.5px;
   font-weight: 600;
   font-family: var(--font-sans);
-  padding: 8px 16px;
+  padding: 6px 10px;
   border-radius: var(--radius-full);
-  border: none;
+  border: 1px solid var(--border);
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(67, 56, 202, 0.28);
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
 }
 
 .nav-detector-btn:hover {
-  background: linear-gradient(135deg, #312E81 0%, #4F46E5 100%);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(67, 56, 202, 0.38);
+  background: var(--slate-50);
+  color: var(--navy);
+  border-color: var(--slate-400);
 }
 
 .nav-detector-btn:active {
