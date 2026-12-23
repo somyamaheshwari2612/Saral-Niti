@@ -4,8 +4,8 @@
  * and village/gram-panchayat offline resilience.
  */
 
-const CACHE_VERSION = 'saral-niti-v1.5';
-const DATA_CACHE_NAME = 'saral-niti-data-v1.5';
+const CACHE_VERSION = 'saral-niti-v1.6';
+const DATA_CACHE_NAME = 'saral-niti-data-v1.6';
 
 const STATIC_SHELL_ASSETS = [
   '/',
