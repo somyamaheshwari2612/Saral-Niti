@@ -30,9 +30,9 @@
         <ul>
           <li><a href="#base" data-i18n="footer_link_home">Home Portal</a></li>
           <li><a href="#schemes" data-i18n="footer_link_browse">Browse All Schemes</a></li>
-          <li><a href="#" onclick="openEligibilityModal(); return false;" data-i18n="footer_link_eligibility">Check Eligibility</a></li>
-          <li><a href="#" onclick="openDetector(); return false;" data-i18n="footer_link_scam">AI Scam Verifier</a></li>
-          <li><a href="javascript:void(0)" onclick="toggleChat()" data-i18n="footer_link_chat">Chat with Assistant</a></li>
+          <li><button type="button" class="footer-action-link" onclick="openEligibilityModal()" data-i18n="footer_link_eligibility" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Check Eligibility</button></li>
+          <li><button type="button" class="footer-action-link" onclick="openDetector()" data-i18n="footer_link_scam" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">AI Scam Verifier</button></li>
+          <li><button type="button" class="footer-action-link" onclick="if(typeof initChatbot==='function')initChatbot();if(typeof toggleChat==='function')toggleChat();" data-i18n="footer_link_chat" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Chat with Assistant</button></li>
         </ul>
       </div>
    

@@ -36,7 +36,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="./css/main.css?v=1.8">
+  <link rel="stylesheet" href="./css/main.css?v=2.0">
 </head>
 <body id="base">
 
@@ -163,9 +163,6 @@
       <!-- TRENDING CHIPS -->
       <div class="trending-searches">
         <span class="trending-label"><i class="fa-solid fa-fire"></i> <span data-i18n="popular_label">Popular:</span></span>
-        <button class="trend-chip trend-chip-highlight" onclick="openEligibilityModal()">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> <strong data-i18n="chip_eligibility">Check Eligibility</strong>
-        </button>
         <button class="trend-chip" onclick="quickSearch('farmer')"><i class="fa-solid fa-seedling"></i> <span data-i18n="chip_kisan">PM Kisan</span></button>
         <button class="trend-chip" onclick="quickSearch('ayushman')"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="chip_ayushman">Ayushman Bharat</span></button>
         <button class="trend-chip" onclick="quickSearch('scholarship')"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="chip_scholarships">Scholarships</span></button>
@@ -282,14 +279,15 @@
         <span class="filter-count-badge" id="advFilterCountBadge" style="display:none;">0</span>
       </button>
 
-      <!-- Visible Above-the-Fold State Filter -->
+      <!-- Visible Above-the-Fold State Filter (All 28 States + 8 UTs) -->
       <select id="quickStateSelect" class="quick-state-select" aria-label="Filter by State or UT" onchange="handleQuickStateFilter(this.value)">
         <option value="">All India (Central + State)</option>
         <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
         <option value="Assam">Assam</option>
         <option value="Bihar">Bihar</option>
         <option value="Chhattisgarh">Chhattisgarh</option>
-        <option value="Delhi">Delhi</option>
+        <option value="Goa">Goa</option>
         <option value="Gujarat">Gujarat</option>
         <option value="Haryana">Haryana</option>
         <option value="Himachal Pradesh">Himachal Pradesh</option>
@@ -298,14 +296,28 @@
         <option value="Kerala">Kerala</option>
         <option value="Madhya Pradesh">Madhya Pradesh</option>
         <option value="Maharashtra">Maharashtra</option>
+        <option value="Manipur">Manipur</option>
+        <option value="Meghalaya">Meghalaya</option>
+        <option value="Mizoram">Mizoram</option>
+        <option value="Nagaland">Nagaland</option>
         <option value="Odisha">Odisha</option>
         <option value="Punjab">Punjab</option>
         <option value="Rajasthan">Rajasthan</option>
+        <option value="Sikkim">Sikkim</option>
         <option value="Tamil Nadu">Tamil Nadu</option>
         <option value="Telangana">Telangana</option>
+        <option value="Tripura">Tripura</option>
         <option value="Uttar Pradesh">Uttar Pradesh</option>
         <option value="Uttarakhand">Uttarakhand</option>
         <option value="West Bengal">West Bengal</option>
+        <option value="Andaman and Nicobar Islands">Andaman &amp; Nicobar Islands</option>
+        <option value="Chandigarh">Chandigarh</option>
+        <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra &amp; Nagar Haveli and Daman &amp; Diu</option>
+        <option value="Delhi">Delhi (NCT)</option>
+        <option value="Jammu and Kashmir">Jammu &amp; Kashmir</option>
+        <option value="Ladakh">Ladakh</option>
+        <option value="Lakshadweep">Lakshadweep</option>
+        <option value="Puducherry">Puducherry</option>
       </select>
 
       <!-- Quick Benefit Filter Pills -->
@@ -769,9 +781,9 @@
         <ul>
           <li><a href="#base" data-i18n="footer_link_home">Home Portal</a></li>
           <li><a href="#schemes" data-i18n="footer_link_browse">Browse All Schemes</a></li>
-          <li><a href="#" onclick="openEligibilityModal(); return false;" data-i18n="footer_link_eligibility">Check Eligibility</a></li>
-          <li><a href="#" onclick="openDetector(); return false;" data-i18n="footer_link_scam">AI Scam Verifier</a></li>
-          <li><a href="javascript:void(0)" onclick="toggleChat()" data-i18n="footer_link_chat">Chat with Assistant</a></li>
+          <li><button type="button" class="footer-action-link" onclick="openEligibilityModal()" data-i18n="footer_link_eligibility" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Check Eligibility</button></li>
+          <li><button type="button" class="footer-action-link" onclick="openDetector()" data-i18n="footer_link_scam" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">AI Scam Verifier</button></li>
+          <li><button type="button" class="footer-action-link" onclick="if(typeof initChatbot==='function')initChatbot();if(typeof toggleChat==='function')toggleChat();" data-i18n="footer_link_chat" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Chat with Assistant</button></li>
         </ul>
       </div>
    
@@ -1475,7 +1487,7 @@
 
   <script src="./js/i18n.js?v=1.8"></script>
   <script src="./js/family_vault.js?v=1.3"></script>
-  <script src="./js/main.js?v=2.0"></script>
+  <script src="./js/main.js?v=2.1"></script>
   <script src="./js/chatbot.js?v=1.7"></script>
 
 </body>

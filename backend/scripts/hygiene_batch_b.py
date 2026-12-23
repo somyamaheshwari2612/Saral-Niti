@@ -19,8 +19,10 @@ from database import get_db_connection
 # Duplicate or closed schemes to mark inactive (is_active = 0)
 DEACTIVATE_TITLES_AND_URLS = [
     ("PM Rozgar Protsahan Yojana", None),                 # Closed to new registrations
+    ("Beti Bachao Beti Padhao", None),                    # Awareness campaign — NO individual cash form
+    ("Pradhan Mantri Gram Sadak Yojana", None),           # Macro rural roads infrastructure — not citizen-applicable
+    ("Digital India Programme", None),                    # Umbrella infrastructure programme — not citizen-applicable
     ("Pradhan Mantri Kisan Samman Nidhi", "myscheme"),    # Duplicate of id 4848 (pmkisan.gov.in)
-    ("Pradhan Mantri Gram Sadak Yojana", "myscheme"),     # Duplicate of id 4867 (pmgsy.nic.in)
     ("Pradhan Mantri Mudra Yojana", "myscheme"),          # Duplicate of id 4852 (mudra.org.in)
     ("Mid Day Meals Scheme", "myscheme"),                 # Duplicate of PM POSHAN (id 4869)
     ("Sukanya Samriddhi Yojana", "myscheme"),             # Duplicate of id 4854 (indiapost.gov.in)
@@ -84,6 +86,22 @@ UPDATES = [
             "description": "Helps eligible city families buy, build, or improve a permanent (pucca) house with government support.",
             "benefits": "Home-loan interest subsidy or housing support per active government guidelines (check portal)",
             "application_url": "https://pmaymis.gov.in",
+        },
+    },
+    {
+        "match_titles": ["Pradhan Mantri Matru Vandana Yojana", "PM Matru Vandana Yojana"],
+        "set": {
+            "description": "Maternity cash support for pregnant and lactating mothers for their first child, and for a second child if she is a girl (under PMMVY 2.0).",
+            "benefits": "₹5,000 for the first child and ₹6,000 for a second child if it is a girl (paid directly to bank account)",
+            "application_url": "https://pmmvy.wcd.gov.in",
+        },
+    },
+    {
+        "match_titles": ["Indira Gandhi National Old Age Pension"],
+        "set": {
+            "description": "Monthly pension support for senior citizens aged 60+ belonging to BPL households across India.",
+            "benefits": "Central share ₹200–₹500/month plus state government top-up (total amount varies by state)",
+            "application_url": "https://nsap.nic.in",
         },
     },
     {

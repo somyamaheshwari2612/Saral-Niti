@@ -674,9 +674,9 @@ function updateScrollStatus() {
 
   if (count) {
     if (isHi) {
-      count.innerHTML = `प्रदर्शित: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> प्रमाणित योजनाएं`;
+      count.innerHTML = `प्रदर्शित: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> सार्वजनिक योजनाएं`;
     } else {
-      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> verified schemes`;
+      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> catalogued schemes`;
     }
   }
 

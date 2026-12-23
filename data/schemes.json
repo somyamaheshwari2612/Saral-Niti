@@ -134,7 +134,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Women & Child Development",
     "launched_year": 2015,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:22:30.547992+00:00",
     "updated_at": "2026-11-03T14:22:30.547992+00:00"
   },
@@ -840,7 +840,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Electronics & IT",
     "launched_year": 2015,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:22:30.548915+00:00",
     "updated_at": "2026-11-03T14:22:30.548915+00:00"
   },
@@ -934,7 +934,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Rural Development",
     "launched_year": 2000,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:22:30.549074+00:00",
     "updated_at": "2026-11-03T14:22:30.549074+00:00"
   },
@@ -1038,7 +1038,7 @@
   {
     "title": "Pradhan Mantri Matru Vandana Yojana",
     "slug": "pm-matru-vandana-yojana",
-    "description": "Maternity benefit programme providing cash incentives to pregnant and lactating women for first live birth.",
+    "description": "Maternity cash support for pregnant and lactating mothers for their first child, and for a second child if she is a girl (under PMMVY 2.0).",
     "category": "women",
     "level": "central",
     "tags": [
@@ -1064,7 +1064,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Rs.5000 cash incentive for first live birth in 3 installments",
+    "benefits": "₹5,000 for the first child and ₹6,000 for a second child if it is a girl (paid directly to bank account)",
     "application_url": "https://pmmvy.wcd.gov.in",
     "source": "myscheme",
     "source_url": "https://pmmvy.wcd.gov.in",
@@ -1085,7 +1085,7 @@
   {
     "title": "Indira Gandhi National Old Age Pension",
     "slug": "indira-gandhi-national-old-age-pension",
-    "description": "Provides monthly pension to destitute elderly persons aged 60 years and above from below poverty line.",
+    "description": "Monthly pension support for senior citizens aged 60+ belonging to BPL households across India.",
     "category": "elderly",
     "level": "central",
     "tags": [
@@ -1111,7 +1111,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Rs.200-500 per month pension for BPL elderly",
+    "benefits": "Central share ₹200–₹500/month plus state government top-up (total amount varies by state)",
     "application_url": "https://nsap.nic.in",
     "source": "myscheme",
     "source_url": "https://nsap.nic.in",
@@ -10263,7 +10263,7 @@
     "last_verified_at": "2026-03-01",
     "ministry": "Ministry of Women and Child Development",
     "launched_year": null,
-    "is_active": true,
+    "is_active": false,
     "created_at": "2026-11-03T14:51:25.561597+00:00",
     "updated_at": "2026-11-03T14:51:25.561597+00:00"
   },
@@ -72737,7 +72737,7 @@
   {
     "title": "Pradhan Mantri Matru Vandana Yojana",
     "slug": "pmmvy",
-    "description": "The scheme is to provide maternity benefits to women belonging to socially and economically disadvantaged sections of society. For first child the maternity benefit of ₹5,000 is provided in two instalments under PMMVY and second child, it is ₹6,000 is to be provided subject to second child is girl.",
+    "description": "Maternity cash support for pregnant and lactating mothers for their first child, and for a second child if she is a girl (under PMMVY 2.0).",
     "category": "women",
     "level": "central",
     "tags": [
@@ -72763,8 +72763,8 @@
       "is_student": false,
       "is_differently_abled": true
     },
-    "benefits": "The cash incentives is provided in two instalments for the first child as per the schedule provided in | table below: | - Scheme Condition for First Child | Instalment ConditionsAmount (in Rs.)First InstalmentOn registration of pregnancy and at least one Antenatal checkup within six months from last menstrual period date at the Anganwadi Centre or approved Health facilities may be identified by the respective administering State/UT. 3,000/-Second InstalmentChildbirth is registered. The child has received all due vaccines till the age of 14 weeks as admissible under the Universal Immunization Programme of Ministry of Health and Family Welfare.2,000/- | - Scheme Condition for Second Child (if it is a girl child) | Single InstalmentOn registration of pregnancy and at least one Ante-Natal Check-up (ANC) within six months from LMP at the Anganwadi Centre (AWC) approved Health facilities may be identified by the respective administering State/UT. The girl child birth shall be registered under this Scheme. The girl child has received all due vaccines till the girl child attains age of fourteen weeks from the date of birth as admissible under the Universal Immunization Programme of Ministry of Health and Family Welfare.6,000/-In case of miscarriage/still birth, the beneficiary would be treated as fresh beneficiary in event of any | future pregnancy.",
-    "application_url": "https://www.myscheme.gov.in",
+    "benefits": "₹5,000 for the first child and ₹6,000 for a second child if it is a girl (paid directly to bank account)",
+    "application_url": "https://pmmvy.wcd.gov.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/pmmvy",
     "documents_required": [

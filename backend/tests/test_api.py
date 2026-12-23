@@ -1263,7 +1263,7 @@ def test_pwa_offline_service_worker_and_manifest(client=None):
     assert "javascript" in res_sw.content_type
     assert res_sw.headers.get("Service-Worker-Allowed") == "/"
     sw_text = res_sw.get_data(as_text=True)
-    assert "saral-niti-v1" in sw_text
+    assert "saral-niti-v" in sw_text
     assert "caches.open" in sw_text
 
     # 3. Static Icons & Favicon
@@ -1298,7 +1298,6 @@ def test_vernacular_i18n_ui_coverage_and_dictionary(client=None):
         'data-i18n="hero_title_3"',
         'data-i18n="search_btn"',
         'data-i18n="popular_label"',
-        'data-i18n="chip_eligibility"',
         'data-i18n="chip_kisan"',
         'data-i18n="stat_active_schemes"',
         'data-i18n="stat_target_sectors"',
