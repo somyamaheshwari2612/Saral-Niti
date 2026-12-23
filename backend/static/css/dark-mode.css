@@ -841,7 +841,7 @@ html.dark-mode .filter-card input[type="number"] {
 /* Mobile hamburger dropdown in dark mode */
 @media (max-width: 1120px) {
   html.dark-mode .nav-links {
-    background: rgba(15, 23, 42, 0.98);
+    background: #0F172A;
     border-bottom: 1px solid #334155;
   }
 
