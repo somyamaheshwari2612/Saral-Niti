@@ -2018,6 +2018,10 @@ function classifyResult(text, verdict) {
 //  PERSONALIZATION / ELIGIBILITY CHECKER
 // ══════════════════════════════════════════════════
 let currentEligRecommendations = [];
+let currentEligRenderedCount = 0;
+const ELIG_PAGE_SIZE = 24;
+let lastEligTargetTag = null;
+let lastEligTargetTagHtml = '';
 
 function openEligibilityModal() {
   const overlay = document.getElementById('eligibilityOverlay');
@@ -2282,7 +2286,7 @@ async function handleEligibilitySubmit(e) {
     resultsWrap.style.display = 'block';
     const personaPrefix = data.persona_label ? ` for ${escapeHtml(data.persona_label)}` : (data.target_subject && data.target_subject !== 'Myself' ? ` for ${escapeHtml(data.target_subject)}` : '');
     resultsTitle.textContent = `Found ${currentEligRecommendations.length} Matching Schemes${personaPrefix}`;
-    resultsSub.textContent = `Evaluated against ${data.total_evaluated} official welfare initiatives.`;
+    resultsSub.textContent = `Pre-filtered to ${data.total_evaluated} candidate schemes matching your state, age, gender & income.`;
 
     if (currentEligRecommendations.length === 0) {
       resultsList.innerHTML = `
@@ -2303,7 +2307,35 @@ async function handleEligibilitySubmit(e) {
       persona_label: data.persona_label || activePersona?.label || 'Myself'
     };
 
-    resultsList.innerHTML = currentEligRecommendations.map((rec, idx) => {
+    lastEligTargetTag = targetTag;
+    lastEligTargetTagHtml = targetTagHtml;
+    currentEligRenderedCount = 0;
+    resultsList.innerHTML = '';
+    renderEligBatch(false);
+    resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (err) {
+    alert('Network error while connecting to recommendation engine.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> <span>Find Eligible Schemes</span>`;
+  }
+}
+
+function renderEligBatch(append = false) {
+  const resultsList = document.getElementById('eligResultsList');
+  if (!resultsList) return;
+  const existingBtn = document.getElementById('eligLoadMoreBtn');
+  if (existingBtn) existingBtn.remove();
+
+  const targetTag = lastEligTargetTag;
+  const targetTagHtml = lastEligTargetTagHtml;
+  const start = append ? currentEligRenderedCount : 0;
+  const end = Math.min(start + ELIG_PAGE_SIZE, currentEligRecommendations.length);
+  const batch = currentEligRecommendations.slice(start, end);
+
+  const batchHtml = batch.map((rec, offset) => {
+      const idx = start + offset;
       const s = rec.scheme;
       s._target_persona = targetTag;
       const isEligible = rec.status === 'eligible';
@@ -2390,13 +2422,23 @@ async function handleEligibilitySubmit(e) {
       `;
     }).join('');
 
-    resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (append) {
+    resultsList.insertAdjacentHTML('beforeend', batchHtml);
+  } else {
+    resultsList.innerHTML = batchHtml;
+  }
+  currentEligRenderedCount = end;
 
-  } catch (err) {
-    alert('Network error while connecting to recommendation engine.');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> <span>Find Eligible Schemes</span>`;
+  if (currentEligRenderedCount < currentEligRecommendations.length) {
+    const remaining = currentEligRecommendations.length - currentEligRenderedCount;
+    const nextCount = Math.min(ELIG_PAGE_SIZE, remaining);
+    const loadMoreHtml = `
+      <div id="eligLoadMoreBtn" style="text-align:center;padding:16px 0;">
+        <button type="button" class="elig-load-more-btn" onclick="renderEligBatch(true)" style="padding:10px 22px;border-radius:9999px;border:1.5px solid var(--saffron,#FF6B00);background:var(--saffron-pale,#FFF4ED);color:#C2410C;font-weight:700;cursor:pointer;">
+          Show ${nextCount} More (${remaining} remaining)
+        </button>
+      </div>`;
+    resultsList.insertAdjacentHTML('beforeend', loadMoreHtml);
   }
 }
 

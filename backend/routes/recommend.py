@@ -147,15 +147,19 @@ def evaluate_eligibility(scheme, profile):
         except (ValueError, TypeError):
             pass
 
-    # 5. Caste / Social Category Check
+    # 5. Caste / Social Category Check (JSON + explicit title/desc restrictions)
     citizen_caste = (profile.get("caste") or profile.get("social_category") or "").strip().lower()
     scheme_caste = eligibility.get("caste", []) or []
+    title_lower = (scheme.get("title") or "").lower()
+    caste_hard_mismatch = False
+
     if isinstance(scheme_caste, list) and scheme_caste and citizen_caste and citizen_caste != "all":
         scheme_caste_lower = [c.lower() for c in scheme_caste]
         all_categories = {"general", "obc", "sc", "st"}
         is_universal_caste = "all" in scheme_caste_lower or all_categories.issubset(set(scheme_caste_lower))
         if not is_universal_caste:
             if citizen_caste not in scheme_caste_lower:
+                caste_hard_mismatch = True
                 if is_third_person:
                     unmet.append(f"Reserved category: Available exclusively for {', '.join(scheme_caste).upper()} ({subj} is {citizen_caste.upper()}).")
                 else:
@@ -165,6 +169,28 @@ def evaluate_eligibility(scheme, profile):
                     reasons.append(f"Affirmative welfare: Targeted for {poss} {citizen_caste.upper()} category.")
                 else:
                     reasons.append(f"Affirmative welfare: Targeted for {citizen_caste.upper()} citizens.")
+
+    # Catch SC/ST/OBC/Minority-exclusive titles even when eligibility.caste JSON is blank/universal
+    if not caste_hard_mismatch and citizen_caste and citizen_caste not in ("all", ""):
+        is_sc_st_only_title = (
+            "shreshta" in title_lower
+            or bool(re.search(r'\bfor\s+(?:sc/st|sc\s*&\s*st|scheduled\s+caste|scheduled\s+tribe|sc\s+students?|st\s+students?)\b', title_lower))
+            or "scheme for sc/st" in title_lower
+            or "for sc " in title_lower
+            or "for st " in title_lower
+        )
+        is_obc_only_title = bool(re.search(r'\bfor\s+obc\s+(?:students?|candidates?|beneficiaries)\b', title_lower))
+        is_minority_only_title = bool(re.search(r'\bfor\s+minorities?\b|\bfor\s+minority\s+(?:students?|communities?)\b', title_lower))
+
+        if is_sc_st_only_title and citizen_caste not in ("sc", "st"):
+            caste_hard_mismatch = True
+            unmet.append(f"Reserved category: Scheme title specifies SC/ST beneficiaries only (profile is {citizen_caste.upper()}).")
+        elif is_obc_only_title and citizen_caste != "obc":
+            caste_hard_mismatch = True
+            unmet.append(f"Reserved category: Scheme is targeted for OBC beneficiaries only (profile is {citizen_caste.upper()}).")
+        elif is_minority_only_title and citizen_caste != "minority":
+            caste_hard_mismatch = True
+            unmet.append(f"Reserved category: Scheme is targeted for Minority communities only (profile is {citizen_caste.upper()}).")
 
     # 6. Occupation / Student Check
     citizen_occ = (profile.get("occupation") or "").strip().lower()
@@ -235,8 +261,16 @@ def evaluate_eligibility(scheme, profile):
 
     # 8. Socio-Economic Status (Ration Card, Housing, Land)
     ration_card = (profile.get("ration_card") or "").strip().lower()
+    ration_hard_mismatch = False
+    is_ration_restricted = any(k in title_lower or k in desc_blob for k in [
+        "garib kalyan anna", "antyodaya anna", "aay card", "phh card",
+        "ration card holder", "priority household", "bpl ration card", "bpl families only"
+    ])
     if ration_card in ("bpl", "aay", "phh") and any(k in desc_blob for k in ["bpl", "ration card", "antyodaya", "priority household"]):
         reasons.append(f"Aligned with {ration_card.upper()} food security & welfare status.")
+    elif ration_card in ("none", "apl") and is_ration_restricted:
+        ration_hard_mismatch = True
+        unmet.append(f"Ration card required: Restricted to BPL / Antyodaya / PHH ration card holders (profile has '{ration_card.upper()}').")
 
     housing = (profile.get("housing_status") or "").strip().lower()
     if housing in ("homeless", "kutcha") and any(k in desc_blob for k in ["housing", "shelter", "kutcha", "pm awas"]):
@@ -246,9 +280,12 @@ def evaluate_eligibility(scheme, profile):
     if land in ("landless", "marginal", "small") and any(k in desc_blob for k in ["landless", "marginal farmer", "small farmer", "kisan"]):
         reasons.append(f"Targeted support for {land.capitalize()} agricultural holdings.")
 
-    # Scoring & Status Determination
+    # Scoring & Status Determination (strict exclusions for hard category/ration mismatches)
     total_checks = len(reasons) + len(unmet)
-    if total_checks == 0:
+    if caste_hard_mismatch or ration_hard_mismatch:
+        score = max(10, 40 - (len(unmet) - 1) * 15)
+        status = "ineligible"
+    elif total_checks == 0:
         score = 80
         status = "eligible"
     elif len(unmet) == 0:

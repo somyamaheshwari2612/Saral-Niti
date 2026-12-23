@@ -4,8 +4,8 @@
  * and village/gram-panchayat offline resilience.
  */
 
-const CACHE_VERSION = 'saral-niti-v1.1';
-const DATA_CACHE_NAME = 'saral-niti-data-v1.1';
+const CACHE_VERSION = 'saral-niti-v1.3';
+const DATA_CACHE_NAME = 'saral-niti-data-v1.3';
 
 const STATIC_SHELL_ASSETS = [
   '/',
@@ -19,6 +19,8 @@ const STATIC_SHELL_ASSETS = [
   '/static/css/modals.css',
   '/static/css/footer.css',
   '/static/css/dark-mode.css',
+  '/static/js/i18n.js',
+  '/static/js/starter_schemes.js',
   '/static/js/family_vault.js',
   '/static/js/main.js',
   '/static/js/chatbot.js',
@@ -39,6 +41,8 @@ const STATIC_SHELL_ASSETS = [
   './css/modals.css',
   './css/footer.css',
   './css/dark-mode.css',
+  './js/i18n.js',
+  './js/starter_schemes.js',
   './js/family_vault.js',
   './js/main.js',
   './js/chatbot.js',
@@ -165,26 +169,22 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 4. Static assets (CSS, JS, Fonts, Images) -> Cache-first with network refresh
+  // 4. Static assets (CSS, JS, Fonts, Images) -> Network-first with offline cache fallback
+  // Ensures updates ship immediately while keeping Gram Panchayat offline mode intact
   event.respondWith(
-    caches.match(req).then((cachedRes) => {
-      if (cachedRes) {
-        // Asynchronously revalidate in background if online
-        fetch(req).then((freshRes) => {
-          if (freshRes.ok) {
-            caches.open(CACHE_VERSION).then((c) => c.put(req, freshRes));
-          }
-        }).catch(() => {});
-        return cachedRes;
-      }
-      return fetch(req).then((networkRes) => {
+    fetch(req)
+      .then((networkRes) => {
         if (networkRes.ok && (req.url.startsWith('http') || req.url.startsWith('/'))) {
           const copy = networkRes.clone();
           caches.open(CACHE_VERSION).then((c) => c.put(req, copy));
         }
         return networkRes;
-      });
-    })
+      })
+      .catch(async () => {
+        const cachedRes = await caches.match(req);
+        if (cachedRes) return cachedRes;
+        return new Response('Offline resource unavailable', { status: 503 });
+      })
   );
 });
 

@@ -748,7 +748,7 @@ def test_chatbot_rate_limit_graceful_fallback(client=None):
     c = client or get_test_client()
 
     for i in range(13):
-        res = c.post('/api/chatbot', json={'message': 'hello'}, headers={'X-Forwarded-For': f'10.0.0.{i+1}'})
+        res = c.post('/api/chatbot', json={'message': 'schemes for farmers'}, headers={'X-Forwarded-For': f'10.0.0.{i+1}'})
         assert res.status_code == 200
 
     res14 = c.post('/api/chatbot', json={'message': 'farmer'}, headers={'X-Forwarded-For': '10.0.0.99'})

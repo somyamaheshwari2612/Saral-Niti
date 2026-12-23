@@ -442,6 +442,8 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .adv-filter-toggle-btn {
@@ -488,6 +490,13 @@
   gap: 8px;
   overflow-x: auto;
   padding-bottom: 2px;
+  max-width: 100%;
+  min-width: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.quick-benefit-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .quick-pill {

@@ -272,23 +272,223 @@ def extract_entities_and_slots(user_text):
     return slots, list(matched_domains), list(set(keywords))
 
 
+def is_gibberish_or_unrecognized(user_text, slots, domains, keywords):
+    """
+    Detects nonsense/keyboard-mash/test-garbage inputs (e.g. 'lalalal', 'asdfgh', 'qwerty', 'xxxxxx')
+    so the chatbot politely asks for clarification instead of improvising on stale turn context.
+    """
+    raw = (user_text or "").strip().lower()
+    if not raw:
+        return True
+
+    # Valid conversational phrases are never gibberish
+    valid_conv = {
+        "hi", "hello", "hey", "namaste", "namaskar", "pranam", "help", "madad",
+        "options", "bye", "alvida", "dhanyawad", "thanks", "thank you", "ok", "okay", "yes", "no"
+    }
+    if raw in valid_conv or any(g in raw for g in ("namaste", "namaskar", "pranam", "hello", "thank", "dhanyawad", "alvida", "help", "madad")):
+        return False
+
+    # Off-topic non-welfare queries (cricket, weather, movies, jokes, etc.)
+    off_topic_terms = [
+        "cricket", "match", "score", "ipl", "football", "movie", "film", "song",
+        "music", "recipe", "weather", "rain today", "temperature", "joke", "meme",
+        "bitcoin", "crypto", "stock price", "share market", "girlfriend", "boyfriend",
+        "horoscope", "rashifal", "who won", "news today", "capital of"
+    ]
+    if any(ot in raw for ot in off_topic_terms):
+        return True
+
+    # If we matched a real welfare domain, occupation, vulnerability, or state, it's real
+    if domains or keywords or slots.get("occupation") or slots.get("is_widow") or slots.get("is_differently_abled") or slots.get("is_pregnant") or slots.get("state") or slots.get("relationship"):
+        return False
+
+    # Known specific scheme / DBT triggers
+    known_triggers = [
+        "npci", "pfms", "dbt", "aadhaar", "aadhar", "bank", "seeding", "ration",
+        "kisan", "pmay", "awas", "ayushman", "pmjay", "mudra", "svanidhi", "fasal",
+        "pmfby", "kcc", "scholarship", "pension", "widow", "vidhwa", "loan", "scheme",
+        "yojana", "yojna", "sarkari", "eligible", "eligibility", "document", "apply",
+        "income", "limit", "ews", "lig", "bpl", "apl", "csc", "portal", "subsidy", "benefit", "makan", "ghar", "ilaj"
+    ]
+    if any(t in raw for t in known_triggers):
+        return False
+
+    # Devanagari or non-Latin regional script of reasonable length -> let RAG try
+    if re.search(r'[\u0900-\u0D7F]', raw) and len(raw) >= 4:
+        return False
+
+    alpha = re.sub(r'[^a-z]', '', raw)
+    if len(alpha) < 3:
+        return True
+
+    # Repeated character runs (e.g. 'aaaaa', 'xxxxxx')
+    if re.search(r'(.)\1{3,}', alpha):
+        return True
+
+    # Repeated short syllable/pattern (e.g. 'lalalal', 'hahaha', 'blabla', 'ababab')
+    if re.fullmatch(r'(.{1,3})\1{2,}.?', alpha):
+        return True
+
+    # No vowels in a long token (e.g. 'bcdfghj', 'qwrtps')
+    if len(alpha) >= 4 and not re.search(r'[aeiou]', alpha):
+        return True
+
+    # Single token not matching any known welfare term and keyboard-row mash
+    tokens = [t for t in re.findall(r'[a-z]+', raw) if len(t) >= 2]
+    if len(tokens) == 1:
+        tok = tokens[0]
+        if tok in ("asdf", "asdfg", "asdfgh", "qwerty", "zxcvb", "test", "testing", "lalala", "lalalal", "blah", "xyz", "abc", "abcdef", "foo", "bar", "random", "nothing", "gibberish"):
+            return True
+        if len(set(tok)) <= 2 and len(tok) >= 4:
+            return True
+        # Single unknown word with very low vowel/consonant variety
+        if len(tok) >= 5 and len(set(tok)) <= 3:
+            return True
+
+    return False
+
+
+EXPLICIT_LANGUAGE_PATTERNS = [
+    ("Hindi", r'\b(?:in|into|to|mein|me)\s+hindi\b|\bhindi\s+(?:mein|me|batao|bataiye|samjhao|translate|please)\b|\bहिंदी\b|\bहिन्दी\b|\btell\s+.*hindi\b'),
+    ("Hinglish", r'\b(?:in|into|to|mein|me)\s+hinglish\b|\bhinglish\s+(?:mein|me|batao|bataiye|samjhao|please)\b'),
+    ("English", r'\b(?:in|into|to|mein|me)\s+english\b|\benglish\s+(?:mein|me|batao|bataiye|samjhao|translate|please)\b|\bangrezi\b'),
+    ("Tamil", r'\b(?:in|into|to)\s+tamil\b|\btamil\s+(?:la|mein|me|sollunga|translate|please)\b|தமிழ்'),
+    ("Telugu", r'\b(?:in|into|to)\s+telugu\b|\btelugu\s+(?:lo|mein|me|cheppandi|translate|please)\b|తెలుగు'),
+    ("Bengali", r'\b(?:in|into|to)\s+(?:bengali|bangla)\b|\b(?:bengali|bangla)\s+(?:te|mein|me|bolun|translate|please)\b|বাংলা'),
+    ("Marathi", r'\b(?:in|into|to)\s+marathi\b|\bmarathi\s+(?:madhe|mein|me|sanga|translate|please)\b|मराठी'),
+    ("Gujarati", r'\b(?:in|into|to)\s+gujarati\b|\bgujarati\s+(?:ma|mein|me|translate|please)\b|ગુજરાતી'),
+    ("Kannada", r'\b(?:in|into|to)\s+kannada\b|\bkannada\s+(?:alli|dalli|mein|me|helu|translate|please)\b|ಕನ್ನಡ'),
+    ("Malayalam", r'\b(?:in|into|to)\s+malayalam\b|\bmalayalam\s+(?:il|mein|me|translate|please)\b|മലയാളം'),
+    ("Punjabi", r'\b(?:in|into|to)\s+punjabi\b|\bpunjabi\s+(?:vich|mein|me|translate|please)\b|ਪੰਜਾਬੀ'),
+    ("Odia", r'\b(?:in|into|to)\s+(?:odia|oriya)\b|ଓଡ଼ିଆ'),
+    ("Assamese", r'\b(?:in|into|to)\s+assamese\b|অসমীয়া'),
+    ("Urdu", r'\b(?:in|into|to)\s+urdu\b|\burdu\s+(?:mein|me|batao|translate|please)\b|اردو'),
+]
+
+
+def detect_requested_language(user_text):
+    """
+    Detects when a citizen explicitly asks for the answer in a specific language
+    (e.g. 'PM-KISAN eligibility tell in Hindi', 'tamil la sollunga', 'in Marathi').
+    Returns the language name (e.g. 'Hindi', 'Tamil') or None.
+    """
+    text = (user_text or "").lower()
+    for lang_name, pat in EXPLICIT_LANGUAGE_PATTERNS:
+        if re.search(pat, text, re.IGNORECASE):
+            return lang_name
+    return None
+
+
+def detect_query_language(user_text, ui_lang=None):
+    """
+    Determines the best reply language:
+    1. Explicit user request ('tell in Hindi', 'in Tamil', etc.) always wins.
+    2. Native script in the user's message (Devanagari, Tamil, Telugu, Bengali, etc.).
+    3. Hinglish markers in the message.
+    4. Active UI language ('hi') when user types short scheme keywords in English.
+    5. Default: 'English'.
+    """
+    explicit = detect_requested_language(user_text)
+    if explicit:
+        return explicit
+
+    raw = user_text or ""
+    if re.search(r'[\u0900-\u097F]', raw):
+        return "Hindi"
+    if re.search(r'[\u0B80-\u0BFF]', raw):
+        return "Tamil"
+    if re.search(r'[\u0C00-\u0C7F]', raw):
+        return "Telugu"
+    if re.search(r'[\u0980-\u09FF]', raw):
+        return "Bengali"
+    if re.search(r'[\u0A80-\u0AFF]', raw):
+        return "Gujarati"
+    if re.search(r'[\u0C80-\u0CFF]', raw):
+        return "Kannada"
+    if re.search(r'[\u0D00-\u0D7F]', raw):
+        return "Malayalam"
+    if re.search(r'[\u0A00-\u0A7F]', raw):
+        return "Punjabi"
+    if re.search(r'[\u0B00-\u0B7F]', raw):
+        return "Odia"
+
+    hinglish_markers = {
+        "kya", "hai", "hain", "ke", "ki", "ka", "ko", "se", "mein", "liye", "mera",
+        "meri", "mere", "aapki", "milegi", "milega", "batao", "chahiye", "kaise",
+        "saal", "vidhwa", "vriddha", "kisan", "sarkari", "yojana", "madad", "nahi", "haan"
+    }
+    words = set(re.findall(r'[a-z]+', raw.lower()))
+    if len(words & hinglish_markers) >= 2:
+        return "Hinglish"
+
+    if ui_lang == "hi":
+        return "Hindi"
+
+    return "English"
+
+
 def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
     """
-    Queries local SQLite FTS5 database to retrieve top matching scheme rulebooks.
-    Uses extracted keywords + state, with intelligent fallback to raw search terms
-    or flagship initiatives.
+    Queries local SQLite FTS5 database using BM25 ranking to retrieve top matching
+    scheme rulebooks. Prioritizes flagship scheme aliases and official non-generic URLs.
     """
     try:
         con = get_db_connection()
         cur = con.cursor()
+        msg_lower = (raw_message or "").lower()
 
-        # 1. Primary search: extracted keywords + state
+        # 0. Direct exact-intent flagship scheme lookups (fixes hyphen/acronym mismatches)
+        title_patterns = []
+        if any(k in msg_lower for k in ("pm-kisan", "pm kisan", "pmkisan", "kisan samman")):
+            title_patterns.append("%PM Kisan Samman Nidhi%")
+        if any(k in msg_lower for k in ("pmay", "pm awas", "awas yojana")):
+            if "urban" in msg_lower or "shehri" in msg_lower or "ews" in msg_lower or "lig" in msg_lower:
+                title_patterns.append("%PM Awas Yojana Urban%")
+            elif "gramin" in msg_lower or "rural" in msg_lower or "village" in msg_lower or "gaav" in msg_lower:
+                title_patterns.append("%Awas Yojana Gramin%")
+            else:
+                title_patterns.extend(["%PM Awas Yojana Urban%", "%Awas Yojana Gramin%"])
+        if any(k in msg_lower for k in ("ayushman", "pmjay", "pm-jay", "jan arogya")):
+            title_patterns.append("%Ayushman Bharat%")
+        if any(k in msg_lower for k in ("mudra", "pmmy")):
+            title_patterns.append("%Mudra Yojana%")
+        if any(k in msg_lower for k in ("vidhwa", "widow")) and "pension" in msg_lower:
+            title_patterns.append("%Indira Gandhi National Widow Pension%")
+        if any(k in msg_lower for k in ("old age", "vriddha", "buddhe", "senior citizen")) and "pension" in msg_lower:
+            title_patterns.append("%Indira Gandhi National Old Age Pension%")
+        elif (slots.get("age") and int(slots["age"]) >= 60) and "pension" in msg_lower:
+            title_patterns.append("%Indira Gandhi National Old Age Pension%")
+
+        direct_results = []
+        seen_ids = set()
+        for pat in title_patterns:
+            cur.execute("""
+                SELECT * FROM schemes
+                WHERE is_active = 1 AND title LIKE ?
+                ORDER BY
+                    CASE WHEN ? = 1 AND (title LIKE '% - %' OR title LIKE '%-Tamil%' OR title LIKE '%Sikkim%') THEN 1 ELSE 0 END ASC,
+                    CASE WHEN application_url NOT LIKE '%myscheme.gov.in%' AND application_url != '' THEN 0 ELSE 1 END ASC,
+                    id ASC
+                LIMIT 3
+            """, (pat, 0 if slots.get("state") else 1))
+            for r in cur.fetchall():
+                d = row_to_dict(r)
+                sid = d.get("id")
+                if sid not in seen_ids:
+                    seen_ids.add(sid)
+                    direct_results.append(d)
+
+        if len(direct_results) >= limit:
+            return direct_results[:limit]
+
+        # 1. Primary FTS5 search with BM25 ranking
         terms = []
         if keywords:
             clean_kws = []
             for k in keywords:
                 clean_k = re.sub(r"[^\w\s]", "", k).strip()
-                if clean_k:
+                if clean_k and clean_k not in ("women",):  # avoid drowning widow pension in generic 'women'
                     clean_kws.append(f'"{clean_k}"')
             if clean_kws:
                 terms.append(f"({' OR '.join(clean_kws)})")
@@ -298,21 +498,36 @@ def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
 
         if terms:
             fts_query = " AND ".join(terms)
-            cur.execute("""
-                SELECT s.* FROM schemes s
-                JOIN schemes_fts f ON s.id = f.rowid
-                WHERE s.is_active = 1 AND schemes_fts MATCH ?
-                LIMIT ?
-            """, (fts_query, limit))
-            rows = cur.fetchall()
-            if rows:
-                return [row_to_dict(r) for r in rows]
+            try:
+                cur.execute("""
+                    SELECT s.* FROM schemes s
+                    JOIN schemes_fts f ON s.id = f.rowid
+                    WHERE s.is_active = 1 AND schemes_fts MATCH ?
+                    ORDER BY bm25(schemes_fts) ASC,
+                             CASE WHEN s.application_url NOT LIKE '%myscheme.gov.in%' AND s.application_url != '' THEN 0 ELSE 1 END
+                    LIMIT ?
+                """, (fts_query, limit + 3))
+                for r in cur.fetchall():
+                    d = row_to_dict(r)
+                    if d.get("id") not in seen_ids:
+                        seen_ids.add(d.get("id"))
+                        direct_results.append(d)
+                if direct_results:
+                    return direct_results[:limit]
+            except Exception:
+                pass
 
-        # 2. Secondary search: search raw meaningful words from user message
+        # 2. Secondary FTS5 search: meaningful words from raw message (excluding question/filler words)
         if raw_message:
             words = [w.strip() for w in re.findall(r'[a-zA-Z]{3,}', raw_message.lower())]
-            stop_words = {"the", "and", "for", "are", "with", "from", "how", "what", "where", "which", "want", "need", "can", "tell"}
-            filtered_words = [f'"{w}"' for w in words if w not in stop_words][:4]
+            stop_words = {
+                "the", "and", "for", "are", "with", "from", "how", "what", "where", "which",
+                "want", "need", "can", "tell", "exact", "annual", "limit", "documents", "does",
+                "have", "that", "this", "about", "please", "give", "show", "eligibility", "eligible",
+                "scheme", "schemes", "yojana", "meri", "mera", "mere", "hai", "hain", "milegi", "milega",
+                "kya", "saal", "govt", "government", "india", "indian"
+            }
+            filtered_words = [f'"{w}"' for w in words if w not in stop_words][:5]
             if filtered_words:
                 try:
                     fts_query2 = " OR ".join(filtered_words)
@@ -320,33 +535,29 @@ def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
                         SELECT s.* FROM schemes s
                         JOIN schemes_fts f ON s.id = f.rowid
                         WHERE s.is_active = 1 AND schemes_fts MATCH ?
+                        ORDER BY bm25(schemes_fts) ASC
                         LIMIT ?
-                    """, (fts_query2, limit))
-                    rows = cur.fetchall()
-                    if rows:
-                        return [row_to_dict(r) for r in rows]
+                    """, (fts_query2, limit + 2))
+                    for r in cur.fetchall():
+                        d = row_to_dict(r)
+                        if d.get("id") not in seen_ids:
+                            seen_ids.add(d.get("id"))
+                            direct_results.append(d)
+                    if direct_results:
+                        return direct_results[:limit]
                 except Exception:
                     pass
 
-        # 3. Flagship central welfare schemes fallback (instead of arbitrary ID order)
-        cur.execute("""
-            SELECT s.* FROM schemes s
-            WHERE s.is_active = 1 AND (
-                s.title LIKE '%PM-KISAN%' OR s.title LIKE '%Ayushman%' OR 
-                s.title LIKE '%Awas%' OR s.title LIKE '%Mudra%' OR s.title LIKE '%Scholarship%'
-            )
-            ORDER BY s.id ASC
-            LIMIT ?
-        """, (limit,))
-        rows = cur.fetchall()
-        return [row_to_dict(r) for r in rows]
-    except Exception:
+        if direct_results:
+            return direct_results[:limit]
+
+        # 3. Return empty rather than irrelevant arbitrary schemes
         return []
     except Exception:
         return []
 
 
-def call_gemini_rag(user_message, schemes, slots, history=None):
+def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None):
     """
     Synthesizes a grounded, empathetic vernacular response using Gemini 3.5 Flash Lite
     with multi-turn conversational memory and SQLite FTS5 grounded context.
@@ -381,16 +592,43 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
             f"Tailor all explanations, pronouns, and eligibility advice specifically for their {slots['target_subject']}."
         )
 
+    reply_lang = detect_query_language(user_message, ui_lang=ui_lang)
+    explicit_lang = detect_requested_language(user_message)
+    if explicit_lang:
+        lang_directive = (
+            f"The citizen explicitly requested the answer in {explicit_lang}. "
+            f"Respond ENTIRELY in warm, simple, everyday {explicit_lang} "
+            f"(use its native script, or natural Roman script if they requested Hinglish). "
+            f"Keep official portal URLs and scheme names accurate."
+        )
+    elif reply_lang == "Hindi":
+        lang_directive = (
+            "Respond in warm, simple, everyday Hindi (Devanagari script) that a common citizen easily understands. "
+            "Avoid stiff bureaucratic Sanskrit words."
+        )
+    elif reply_lang == "Hinglish":
+        lang_directive = "Respond naturally in warm, friendly Hinglish (Hindi written in English letters) matching the citizen's tone."
+    elif reply_lang != "English":
+        lang_directive = f"Respond in warm, simple, everyday {reply_lang} using its native script. Keep official portal URLs accurate."
+    else:
+        lang_directive = (
+            "Respond in clear, simple, warm Indian English (use ₹, lakh/crore, and familiar Indian terms like Aadhaar, bank passbook, Jan Seva Kendra). "
+            "If the citizen asks for Hindi, Hinglish, or ANY Indian language, "
+            "ALWAYS switch immediately and answer in that language — never refuse to switch languages."
+        )
+
     system_instructions = (
-        "You are 'Saral Niti Sahayak' (सरल नीति सहायक), an empathetic, transparent government welfare scheme assistant for Indian citizens.\n"
+        "You are 'Saral Niti Sahayak', a warm, multilingual, inclusive government welfare scheme assistant for Indian citizens.\n"
+        "You fluently understand and respond in English, Hindi, Hinglish, Tamil, Telugu, Bengali, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia, Assamese, and Urdu.\n"
         "Guidelines:\n"
-        "1. Respond naturally in the SAME language or code-mixed style (Hindi, Hinglish, or English) the citizen used.\n"
+        f"1. LANGUAGE: {lang_directive}\n"
         "2. Base your response strictly on the provided OFFICIAL SCHEME CONTEXT below. Never hallucinate eligibility or promise guaranteed approvals.\n"
-        "3. Translate bureaucratic jargon into warm, conversational, easy-to-understand explanations.\n"
-        "4. If a scheme does not fit their situation, kindly explain why and point them to an eligible alternative.\n"
-        "5. Always cite the official application portal URL.\n"
-        "6. Keep responses concise, structured with bullet points, and under 150 words.\n"
-        "7. If the citizen asks about DBT payment failures, rejection, or bank issues, explain Aadhaar-NPCI mapper seeding (*99*99*1#) and name matching between Aadhaar and bank passbook."
+        "3. NEVER say you can only respond in English. ALWAYS adapt to the language the citizen wants.\n"
+        "4. If the citizen sends gibberish, nonsense, or something unrelated to government schemes, DO NOT recommend random schemes or mention any previous family member — politely ask them to clarify what scheme or help they need.\n"
+        "5. Translate bureaucratic jargon into warm, conversational, easy-to-understand explanations.\n"
+        "6. Always cite the official application portal URL from the context.\n"
+        "7. Keep responses concise, structured with simple bullet points, and under 150 words. Do not use excessive markdown formatting.\n"
+        "8. If the citizen asks about DBT payment failures, rejection, or bank issues, explain Aadhaar-NPCI mapper seeding (*99*99*1#) and name matching between Aadhaar and bank passbook."
         f"{subject_note}\n\n"
         f"OFFICIAL SCHEMES CONTEXT:\n{context_str}"
     )
@@ -429,7 +667,7 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
         "contents": clean_contents,
         "generationConfig": {
             "temperature": 0.25,
-            "maxOutputTokens": 350
+            "maxOutputTokens": 900
         }
     }
 
@@ -464,7 +702,7 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
                 headers={"Content-Type": "application/json"},
                 json={
                     "contents": [{"parts": [{"text": combined_prompt}]}],
-                    "generationConfig": {"temperature": 0.25, "maxOutputTokens": 350}
+                    "generationConfig": {"temperature": 0.25, "maxOutputTokens": 900}
                 },
                 timeout=8
             )
@@ -545,6 +783,23 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
             "• **Official Portal:** https://pmfby.gov.in"
         )
 
+    # B2. Pension + Senior Citizens / Farmers / Widows
+    if any(k in msg for k in ["pension", "vriddha", "widow", "vidhwa", "old age", "maan dhan", "maandhan"]):
+        if any(k in msg for k in ["farmer", "kisan", "vivasayi", "rythu", "shetkari", "raitha"]):
+            return (
+                "Here are verified **pension & farmer support** schemes:\n"
+                "1. **PM Kisan Maan Dhan Yojana** — ₹3,000/month assured pension after age 60 for small & marginal farmers. Portal: https://pmkmy.gov.in\n"
+                "2. **Indira Gandhi National Old Age Pension** — Monthly pension for eligible BPL senior citizens aged 60+. Portal: https://nsap.nic.in\n"
+                "3. **PM-KISAN Samman Nidhi** — ₹6,000/year income support in 3 installments. Portal: https://pmkisan.gov.in"
+            )
+        if any(k in msg for k in ["widow", "vidhwa"]):
+            return (
+                "**Indira Gandhi National Widow Pension Scheme (IGNWPS)** supports eligible BPL widows:\n"
+                "• **Who qualifies:** Widows aged 40–79 years belonging to BPL households (state rules may vary).\n"
+                "• **Benefit:** Monthly pension directly to the bank account.\n"
+                "• **Official Portal:** https://nsap.nic.in"
+            )
+
     if "farmer" in msg or "kisan" in msg:
         return (
             "Here are verified government schemes for farmers:\n"
@@ -591,14 +846,21 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
             "• **Official Portals:** https://www.mudra.org.in | https://pmsvanidhi.mohua.gov.in"
         )
 
-    # F. Housing & Shelter (PMAY)
-    if any(k in msg for k in ["housing", "makan", "ghar", "awas", "pm awas", "kutcha"]):
+    # F. Housing & Shelter (PMAY Urban vs Gramin)
+    if any(k in msg for k in ["housing", "makan", "ghar", "awas", "pm awas", "kutcha", "pmay"]):
+        if any(k in msg for k in ["urban", "shehri", "ews", "lig", "city", "town", "flat"]):
+            return (
+                "**Pradhan Mantri Awas Yojana – Urban (PMAY-U)** helps urban families buy or build a pucca house:\n\n"
+                "• **Annual Income Limits:** EWS up to **₹3,00,000/yr**, LIG ₹3,00,001 to **₹6,00,000/yr**.\n"
+                "• **Key Benefit:** Interest subsidy up to ₹2.67 lakh on home loans / housing assistance (exact terms depend on active vertical & state).\n"
+                "• **Common Documents:** Aadhaar Card, Income Certificate, Bank Passbook, Affidavit that family owns no pucca house in India, and Address Proof.\n"
+                "• **Official Portal:** https://pmaymis.gov.in"
+            )
         return (
             "**Pradhan Mantri Awas Yojana (PMAY)** provides financial assistance for pucca house construction:\n\n"
-            "• **PMAY-Gramin (Rural):** Direct financial assistance of ₹1,20,000 in plains and ₹1,30,000 in hilly/difficult regions, plus 90 days of MGNREGS wage labor support.\n"
-            "• **PMAY-Urban:** Credit-Linked Subsidy Scheme (CLSS) offering upfront interest subsidies up to ₹2.67 lakh for Economically Weaker Sections (EWS) and LIG.\n"
-            "• **Eligibility:** Household must not own a pucca house anywhere in India and must be listed in SECC deprivation data.\n"
-            "• **Official Portal:** https://pmayg.nic.in"
+            "• **PMAY-Gramin (Rural):** Direct financial assistance of ₹1,20,000 in plains and ₹1,30,000 in hilly/difficult regions, plus 90 days of MGNREGS wage labor support. Official portal: https://pmayg.nic.in\n"
+            "• **PMAY-Urban:** Assistance for EWS (income up to ₹3 lakh/yr) and LIG (₹3–6 lakh/yr) families. Official portal: https://pmaymis.gov.in\n"
+            "• **Eligibility:** Household must not own a pucca house anywhere in India."
         )
 
     # G. Women & Child Welfare
@@ -693,8 +955,75 @@ def chatbot_reply():
                             "content": content.strip()[:500]
                         })
 
-        # Slot Accumulation Waterfall:
-        # Priority 1: Start with active persona (if supplied from SaralFamilyVault)
+        ui_lang = data.get("ui_lang") or data.get("lang")
+        if ui_lang not in ("en", "hi"):
+            ui_lang = None
+
+        # Extract slots from current message first
+        extracted_slots, domains, keywords = extract_entities_and_slots(raw_message)
+
+        # Fast-path pure greetings / help / thanks so 'namaste' NEVER matches the NAMASTE sanitation scheme!
+        clean_msg = re.sub(r'[^\w\s]', '', raw_message.lower()).strip()
+        if clean_msg in ("namaste", "namaskar", "pranam", "hi", "hello", "hey", "help", "madad", "options", "bye", "alvida", "dhanyawad", "thanks", "thank you"):
+            greet_reply = fallback_deterministic_reply(raw_message, [], [], {})
+            return jsonify({
+                "status": "ok",
+                "reply": greet_reply,
+                "bot": "Saral Niti Sahayak",
+                "matched_schemes": [],
+                "extracted_slots": {},
+                "target_subject": None,
+                "inferred_relationship": None,
+                "suggested_followups": [
+                    "PM-KISAN eligibility for farmers",
+                    "Ayushman Bharat free health card",
+                    "Widow or Old Age Pension eligibility"
+                ],
+                "engine": "greeting_fast_path",
+                "rate_limited": False
+            }), 200
+
+        # Guard: Do NOT answer gibberish/nonsense or off-topic queries with stale context or random schemes!
+        if is_gibberish_or_unrecognized(raw_message, extracted_slots, domains, keywords):
+            lang = detect_query_language(raw_message, ui_lang=ui_lang)
+            if lang == "Hindi":
+                clarify = (
+                    "माफ़ कीजिए, मैं आपका सवाल ठीक से समझ नहीं पाया। 🙏\n\n"
+                    "आप मुझसे सरकारी योजनाओं, पात्रता, या ज़रूरी कागज़ों के बारे में पूछ सकते हैं — जैसे:\n"
+                    "• PM-KISAN किसान सम्मान निधि की पात्रता\n"
+                    "• आयुष्मान भारत ₹5 लाख हेल्थ कार्ड\n"
+                    "• विधवा या वृद्धावस्था पेंशन\n"
+                    "• PM आवास योजना (शहरी / ग्रामीण)"
+                )
+            else:
+                clarify = (
+                    "I didn't quite catch that! 🙏 Please ask a question about a government scheme, eligibility, or documents.\n\n"
+                    "You can try asking:\n"
+                    "• PM-KISAN eligibility for farmers\n"
+                    "• Ayushman Bharat ₹5 lakh health card\n"
+                    "• Widow or Old Age Pension eligibility\n"
+                    "• PM Awas Yojana Urban income limit"
+                )
+            return jsonify({
+                "status": "ok",
+                "reply": clarify,
+                "bot": "Saral Niti Sahayak",
+                "matched_schemes": [],
+                "extracted_slots": {},
+                "target_subject": None,
+                "inferred_relationship": None,
+                "suggested_followups": [
+                    "PM-KISAN eligibility for farmers",
+                    "Ayushman Bharat free health card",
+                    "PM Awas Yojana Urban income limit"
+                ],
+                "engine": "clarification_guard",
+                "rate_limited": False
+            }), 200
+
+        # Slot Accumulation Waterfall (prevent cross-turn topic poisoning!):
+        # Only inherit soft demographic slots (state/caste/income) when the user starts a NEW topic.
+        # Only inherit relationship/target_subject/keywords when current message is a direct follow-up.
         persona_slots = {}
         active_persona = data.get("active_persona") or data.get("persona")
         if isinstance(active_persona, dict):
@@ -705,26 +1034,42 @@ def chatbot_reply():
             if active_persona.get("label"):
                 persona_slots["target_subject"] = active_persona["label"]
 
+        msg_l = raw_message.lower()
+        names_explicit_scheme = any(s in msg_l for s in (
+            "pm-kisan", "pm kisan", "pmkisan", "ayushman", "pmjay", "pm-jay",
+            "pmay", "pm awas", "awas yojana", "mudra", "svanidhi", "fasal bima",
+            "pmfby", "kcc", "sukanya", "atal pension", "ujjwala", "swachh bharat",
+            "nsp", "stand up india"
+        ))
+
         accumulated_slots = dict(persona_slots)
         accumulated_keywords = []
 
-        # Priority 2: Accumulate demographic slots from prior user messages in history
-        for turn in sanitized_history:
-            if turn["role"] == "user":
-                prev_s, _, prev_k = extract_entities_and_slots(turn["content"])
-                accumulated_slots.update(prev_s)
-                accumulated_keywords.extend(prev_k)
+        # If current message names a specific scheme, treat it as a fresh topic (don't poison with prior relationship/keywords)
+        if names_explicit_scheme:
+            for k in ("relationship", "target_subject", "is_widow", "is_differently_abled", "is_pregnant"):
+                accumulated_slots.pop(k, None)
+        else:
+            for turn in sanitized_history:
+                if turn["role"] == "user":
+                    prev_s, _, prev_k = extract_entities_and_slots(turn["content"])
+                    # Always carry soft demographic context (state, caste, age, gender, occupation)
+                    for sk in ("state", "caste", "age", "gender", "occupation"):
+                        if sk in prev_s:
+                            accumulated_slots[sk] = prev_s[sk]
+                    # Only carry subject/occupation/keywords if current turn has no fresh domain keywords of its own
+                    if not domains and not keywords:
+                        accumulated_slots.update(prev_s)
+                        accumulated_keywords.extend(prev_k)
 
-        # Priority 3: Extract slots from current message (overrides earlier slots)
-        extracted_slots, domains, keywords = extract_entities_and_slots(raw_message)
         accumulated_slots.update(extracted_slots)
         slots = accumulated_slots
 
-        # Merge keywords across history and current turn
-        all_keywords = list(set(accumulated_keywords + keywords))
+        # Merge keywords (current turn keywords take strict priority)
+        all_keywords = list(set(keywords)) if keywords else list(set(accumulated_keywords))
 
-        # Step 2: SQLite FTS5 RAG Knowledge Base Retrieval
-        retrieved_schemes = retrieve_grounded_schemes(all_keywords or keywords, slots, raw_message=raw_message, limit=3)
+        # Step 2: SQLite FTS5 RAG Knowledge Base Retrieval (BM25 ranked + flagship alias aware)
+        retrieved_schemes = retrieve_grounded_schemes(all_keywords, slots, raw_message=raw_message, limit=3)
 
         # Step 3: Shared Rate Limit Check (13 RPM Global Ceiling / 5 RPM per IP)
         client_ip = get_client_ip()
@@ -741,7 +1086,9 @@ def chatbot_reply():
         rate_limited = False
         if allowed:
             # LLM Synthesis with Gemini 3.5 Flash Lite + Multi-Turn Memory
-            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history)
+            # Do not pass polluted old history if the user just switched to a brand-new scheme
+            history_for_llm = [] if names_explicit_scheme else sanitized_history
+            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=history_for_llm, ui_lang=ui_lang)
         else:
             rate_limited = True
 
@@ -749,7 +1096,7 @@ def chatbot_reply():
         if not llm_reply:
             reply = fallback_deterministic_reply(raw_message, retrieved_schemes, domains, slots)
             if rate_limited:
-                reply = f"*(High AI traffic — serving verified rulebook response)*\n\n" + reply
+                reply = "Note: High AI traffic — showing verified rulebook response.\n\n" + reply
         else:
             reply = llm_reply
 
