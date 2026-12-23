@@ -1012,7 +1012,9 @@ function cleanTextForSpeech(rawText, langInfo) {
 function scrollChatToMessageTop(container, el) {
   if (!container || !el) return;
   requestAnimationFrame(() => {
-    const targetTop = Math.max(0, el.offsetTop - 8);
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const targetTop = Math.max(0, container.scrollTop + (eRect.top - cRect.top) - 8);
     container.scrollTo({ top: targetTop, behavior: 'smooth' });
   });
 }

@@ -268,9 +268,10 @@ def evaluate_eligibility(scheme, profile):
     ])
     if ration_card in ("bpl", "aay", "phh") and any(k in desc_blob for k in ["bpl", "ration card", "antyodaya", "priority household"]):
         reasons.append(f"Aligned with {ration_card.upper()} food security & welfare status.")
-    elif ration_card in ("none", "apl") and is_ration_restricted:
+    elif (ration_card in ("none", "apl") or (ration_card == "" and "ration_card" in profile)) and is_ration_restricted:
         ration_hard_mismatch = True
-        unmet.append(f"Ration card required: Restricted to BPL / Antyodaya / PHH ration card holders (profile has '{ration_card.upper()}').")
+        display_rc = ration_card.upper() if ration_card else "None"
+        unmet.append(f"Ration card required: Restricted to BPL / Antyodaya / PHH ration card holders (profile has '{display_rc}').")
 
     housing = (profile.get("housing_status") or "").strip().lower()
     if housing in ("homeless", "kutcha") and any(k in desc_blob for k in ["housing", "shelter", "kutcha", "pm awas"]):

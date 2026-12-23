@@ -255,8 +255,8 @@ function formatCardBenefit(benefits, maxLen = 95) {
     str = parts[0] || str;
   }
 
-  // Strip leading bullet dashes, asterisks, pipes, or numbers (e.g. "- The applicant", "1. Financial")
-  str = str.replace(/^[-*•|\d.)\s]+/, '').trim();
+  // Strip leading bullet dashes, asterisks, pipes, or list markers (e.g. "1. ", "2) ") WITHOUT stripping values like "60 साल"
+  str = str.replace(/^[-*•|\s]+/, '').replace(/^\d+[.)]\s+/, '').trim();
   str = str.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ');
 
   if (!str) return 'Financial assistance & citizen welfare support';
@@ -3486,6 +3486,9 @@ window.addEventListener('saralLanguageChange', (e) => {
       const countToRender = Math.max(currentRendered, Math.min(PAGE_SIZE, currentSchemesList.length));
       const visible = currentSchemesList.slice(0, countToRender);
       grid.innerHTML = visible.map((s, idx) => formatSchemeCardHTML(s, idx)).join('');
+      if (typeof setupAutoScrollObserver === 'function') {
+        setupAutoScrollObserver();
+      }
     }
   }
   if (currentModalScheme) {
