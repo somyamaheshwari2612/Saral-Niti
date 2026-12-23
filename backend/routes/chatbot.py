@@ -382,19 +382,44 @@ def detect_requested_language(user_text):
     return None
 
 
-# Lightweight in-memory TTL response cache (protects Gemini quota under traffic spikes)
+# Lightweight TTL response cache (Upstash Redis across Vercel instances + in-memory fallback)
 _CHAT_CACHE = {}
 _CHAT_CACHE_MAX = 256
 _CHAT_CACHE_TTL_SEC = 900  # 15 minutes
 
 
+def _get_upstash_config():
+    url = (os.getenv("UPSTASH_REDIS_REST_URL") or "").rstrip("/")
+    token = os.getenv("UPSTASH_REDIS_REST_TOKEN") or ""
+    if url and token:
+        return url, token
+    return None, None
+
+
 def _chat_cache_key(raw_message, reply_lang, slots):
     norm_msg = re.sub(r'\s+', ' ', (raw_message or '').strip().lower())
     sig = f"{norm_msg}|{reply_lang}|{slots.get('state', '')}|{slots.get('occupation', '')}|{slots.get('caste', '')}|{slots.get('age', '')}|{slots.get('relationship', '')}"
-    return hashlib.sha256(sig.encode('utf-8')).hexdigest()
+    return "saral:chat:" + hashlib.sha256(sig.encode('utf-8')).hexdigest()
 
 
 def _get_cached_chat_reply(key):
+    # 1. Cross-instance Upstash Redis lookup (production Vercel)
+    r_url, r_token = _get_upstash_config()
+    if r_url and r_token:
+        try:
+            res = requests.post(
+                f"{r_url}/get/{key}",
+                headers={"Authorization": f"Bearer {r_token}"},
+                timeout=1.5
+            )
+            if res.status_code == 200:
+                val = res.json().get("result")
+                if isinstance(val, str) and val:
+                    return val
+        except Exception:
+            pass
+
+    # 2. Local in-memory fallback
     entry = _CHAT_CACHE.get(key)
     if not entry:
         return None
@@ -408,8 +433,22 @@ def _get_cached_chat_reply(key):
 def _set_cached_chat_reply(key, reply_text):
     if not reply_text:
         return
+
+    # 1. Store in Upstash Redis with 15-min TTL when configured
+    r_url, r_token = _get_upstash_config()
+    if r_url and r_token:
+        try:
+            requests.post(
+                r_url,
+                headers={"Authorization": f"Bearer {r_token}", "Content-Type": "application/json"},
+                json=["SET", key, reply_text, "EX", str(_CHAT_CACHE_TTL_SEC)],
+                timeout=1.5
+            )
+        except Exception:
+            pass
+
+    # 2. Always populate local bounded in-memory cache as fast L1 fallback
     if len(_CHAT_CACHE) >= _CHAT_CACHE_MAX:
-        # Evict oldest entry
         oldest_key = min(_CHAT_CACHE, key=lambda k: _CHAT_CACHE[k][0])
         _CHAT_CACHE.pop(oldest_key, None)
     _CHAT_CACHE[key] = (time.time(), reply_text)
