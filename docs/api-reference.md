@@ -351,6 +351,14 @@ Multilingual conversational welfare assistant supporting code-mixed Hinglish, dy
 - **URL:** `/api/chatbot`
 - **Method:** `POST`
 - **Headers:** `Content-Type: application/json`
+- **Optional Body Fields:**
+  - `ui_lang`: active site language (`"en"` | `"hi"` | etc.)
+  - `preferred_lang`: explicit reply language from chat header picker (`"auto"`, `"English"`, `"Hindi"`, `"Hinglish"`, `"Tamil"`, `"Telugu"`, `"Bengali"`, `"Marathi"`, `"Kannada"`, `"Gujarati"`, `"Punjabi"`, `"Malayalam"`)
+- **Behavior Notes:**
+  - Pure greetings (`namaste`, `hi`, `hello`) use `engine: "greeting_fast_path"` with zero scheme cards and do not consume AI quota.
+  - Gibberish / off-topic inputs use `engine: "clarification_guard"` with zero scheme cards.
+  - Standalone queries are cached in memory for 15 minutes (`engine: "gemini-cache"`, `cache_hit: true`).
+  - Explicit language requests inside the message (e.g. `"tell in Hindi"`) always override `preferred_lang` and `ui_lang`.
 - **Body:**
 ```json
 {
@@ -417,6 +425,8 @@ Analyzes a URL using Google Gemini (`gemini-3.5-flash-lite`) to identify phishin
 }
 ```
 - **Response:** `200 OK`
+  - Clearly official `.gov.in` / `.nic.in` URLs and high-confidence phishing URLs (e.g. `.xyz` with scheme lures or raw IP) return an instant deterministic verdict (`engine: "deterministic_fast"`, `<5ms`) using exact `urllib.parse` TLD extraction.
+  - Ambiguous URLs are forwarded to Gemini with pre-parsed `Exact Hostname`, `Exact TLD`, and `Exact Protocol` facts locked into the prompt.
 
 ---
 
@@ -428,6 +438,7 @@ Scans uploaded notification text or PDF files (up to 5MB) to verify official aut
 - **Content-Type:** `multipart/form-data`
 - **Form Data:** `file=[PDF or TXT file]`
 - **Response:** `200 OK`
+  - High-confidence scam SMS/WhatsApp forwards (e.g. `"free laptop"`, `"forward to"`, `"processing fee"`, `"send OTP"`, shortened URLs, suspicious TLDs) are flagged instantaneously via deterministic rules (`_fast_text_scam_check`) without needing Gemini.
 
 ---
 

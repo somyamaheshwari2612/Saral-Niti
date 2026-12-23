@@ -38,11 +38,13 @@ Built with ❤️ by a team of 4 — GLA University, Mathura
 India provides thousands of central and state government welfare schemes — yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
 
 **Saral Niti** (Hindi for *"Simple Policy"*) solves this challenge by providing:
-- A searchable database of **4,847+ deduplicated, verified schemes** across all 36 States & Union Territories
-- A **Multi-Dimensional Filter Engine** spanning demographics, geography, socio-economic standing, education, trades, benefit types, and MSME sectors
-- A **Voice-Enabled Vernacular RAG Chatbot** supporting speech recognition, speech synthesis, code-mixed Hinglish queries, and verified official citations
-- A rules-first **Personalized Eligibility Calculator** explaining exactly why a citizen qualifies or which criteria remain unmet
-- An AI-powered **Scam & Fraud Detector** analyzing suspicious URLs and documents via Google Gemini
+- A searchable database of **4,800+ catalogued schemes** across all 28 States & 8 Union Territories
+- An above-the-fold **State/UT & Multi-Dimensional Filter Engine** spanning demographics, geography, socio-economic standing, education, trades, benefit types, and small businesses
+- A **Multilingual Voice-Enabled Chatbot** with a **12-language reply picker**, safe Markdown rendering, garbage/off-topic guards, BM25 SQLite FTS5 grounding, and a bounded TTL response cache
+- An **8-Language Site UI Selector** (`English`, `हिन्दी`, `मराठी`, `বাংলা`, `தமிழ்`, `తెలుగు`, `ગુજરાતી`, `ಕನ್ನಡ`) with spoken Hindustani & plain-English copy
+- A standalone **Citizen Passbook Drawer** with card bookmarks and auto-deduplicated document checklists (plus the multi-member Family Welfare Passbook)
+- A rules-first **Check If You Qualify** calculator with strict ration-card & reserved-category exclusions and 24-card pagination
+- A **Scam Checker** combining instant (`<5ms`) deterministic URL/SMS rules with Google Gemini fallback
 
 ---
 
@@ -50,16 +52,16 @@ India provides thousands of central and state government welfare schemes — yet
 
 | Feature | Description |
 |---|---|
-| 🔍 **High-Speed Scheme Explorer** | Sub-millisecond keyword search (SQLite FTS5) with seamless 24-batch infinite scrolling (auto-loads at 20th scheme) |
-| 🎛️ **Multi-Dimensional Filters** | Interactive 6-card drawer filtering age, social categories (SC/ST/OBC/Minority/DNT), vulnerabilities, location, ration card, education, and trades |
-| 🎙️ **Voice-First Vernacular Chatbot** | Browser-native Speech-to-Text and Text-to-Speech in Hindi/English, code-mixed NLU, and SQLite FTS5 RAG grounding |
-| 🎯 **Personalized Eligibility Calculator** | Multi-factor questionnaire assessing citizen profile with transparent reasons and zero hallucinations |
+| 🔍 **High-Speed Scheme Explorer** | Sub-millisecond keyword search (SQLite FTS5) with seamless 24-batch infinite scrolling (auto-loads at 18th scheme, re-arms on language switch) |
+| 🎛️ **State & Multi-Dimensional Filters** | Visible all-India (28 States + 8 UTs) dropdown plus 6-card drawer filtering age, social categories, vulnerabilities, ration card, education, and trades |
+| 🌐 **8-Language UI & Plain Copy** | Site selector for EN, HI, MR, BN, TA, TE, GU, KN with spoken Hindustani & plain-English copy and 27 pre-translated Page-1 Hindi flagship cards |
+| 🎙️ **Multilingual Voice Chatbot** | 12-language reply picker, safe Markdown renderer, scroll-to-top-of-reply, Indic-aware TTS, garbage/off-topic guards, BM25 FTS5 RAG & 15-min TTL response cache |
+| 🎯 **Check If You Qualify Calculator** | Multi-factor questionnaire with strict ration-card & reserved-category exclusions, transparent reasons, and 24-card pagination |
 | 🛡️ **Last-Mile Pre-Flight Audit** | Proactive diagnostic engine preventing departmental failure traps (Aadhaar-NPCI bank mapping, passbook spelling discrepancies, expired certificates, statutory tax exclusions) |
-| 🛡️ **Scam & Fake Scheme Detector** | URL and PDF/document validator powered by Google Gemini (`gemini-3.5-flash-lite`) |
+| 🛡️ **Scam & Fake Scheme Checker** | Instant (`<5ms`) deterministic URL (exact TLD validation) & SMS/WhatsApp hoax rules plus Gemini (`gemini-3.5-flash-lite`) fallback for ambiguous inputs |
 | 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with individual **9 RPM / 100 RPD** guards per Groq model & anti-hallucination query normalizer |
-| 👨‍👩‍👧‍👦 **Household Persona Vault & Matrix** | Multi-member parallel discovery (`SaralFamilyVault`) calculating combined annual DBT cash support, health cover, and consolidated master document checklists |
-| 📑 **Citizen Welfare Passbook** | Official CSC & Jan Seva Kendra format A4 printable dossiers with QR reference codes, verification checklists, and anti-bribery advisories |
-| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js`), App Shell caching, and rural Gram Panchayat offline mode for scheme browsing & Citizen Passbooks |
+| 📑 **Citizen Passbook & Family Vault** | Standalone slide-over **Passbook** drawer (bookmark schemes on cards, consolidated printable document checklist) plus multi-member **Family Welfare Passbook** |
+| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js v2.3`), network-first with offline cache fallback, 12 embedded starter schemes & `localStorage` cache (up to 350 schemes) |
 | 🌙 **Theme & Accessibility** | Dark mode with persistent session state and zero flash of unstyled content (FOUC) |
 | 🚀 **All-in-One Vercel Deployment** | Static frontend + Flask Python serverless API (`/api/index.py`) on a single Vercel domain with read-only SQLite FTS5 & Upstash Redis rate limiting (Render blueprint still included as legacy option) |
 
@@ -160,6 +162,7 @@ Saral-Niti/
 │   │   └── schemes.py         # Scheme lookup and search endpoints
 │   ├── scripts/
 │   │   ├── build_frontend.py  # Synchronizes standalone frontend distribution
+│   │   ├── hygiene_batch_b.py # Idempotent dataset hygiene (closed/renamed/jargon cleanup)
 │   │   └── seed_db.py         # Fast database seeder
 │   ├── static/                # Monolithic assets (CSS, JS)
 │   ├── templates/             # Jinja2 templates (Schemes explorer, Modals)
@@ -253,7 +256,7 @@ The automated test suite runs completely offline without external cloud dependen
 python backend/tests/test_api.py
 ```
 
-All **37 unit tests** verify API routes, input sanitization, multi-dimensional filters, Hinglish NLU, last-mile pre-verification diagnostics, and eligibility evaluation.
+All **49 unit tests** verify API routes, input sanitization, multi-dimensional filters, Hinglish & regional code-mixed NLU, plain-language simplifier, PWA manifest/SW, offline UI resilience, last-mile pre-verification diagnostics, and eligibility evaluation.
 
 ---
 
