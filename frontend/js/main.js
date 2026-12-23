@@ -646,7 +646,7 @@ function formatSchemeCardHTML(s, idx) {
         <div class="card-top">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="category-badge cat-${safeCat}">${icon} ${catLabel}</span>
-            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सीधी बात' : 'Simple Summary'}</span>
+            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सीधी बात' : 'In Short'}</span>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
             <button type="button" class="card-bookmark-btn ${saved ? 'saved' : ''}" onclick="toggleSaveSchemeByIndex(${idx}, this, event)" aria-label="Save to Citizen Passbook" title="${saved ? 'Saved in Passbook' : 'Save to Passbook'}">
@@ -891,7 +891,7 @@ function updateScrollStatus() {
     if (isHi) {
       count.innerHTML = `दिखाई जा रहीं: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> योजनाएं`;
     } else {
-      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> catalogued schemes`;
+      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> schemes`;
     }
   }
 
@@ -3718,7 +3718,7 @@ window.addEventListener('saralLanguageChange', (e) => {
   if (quickStateOpt0) {
     quickStateOpt0.textContent = (e.detail && e.detail.lang === 'hi')
       ? 'पूरा भारत (केंद्र और राज्य)'
-      : 'All India (Central + State)';
+      : 'All States & Central';
   }
   const offlineBanner = document.getElementById('offlineBanner');
   if (offlineBanner && offlineBanner.style.display !== 'none') {

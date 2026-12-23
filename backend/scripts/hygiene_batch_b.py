@@ -65,10 +65,31 @@ UPDATES = [
         },
     },
     {
+        "match_titles": ["PM Kisan Samman Nidhi"],
+        "set": {
+            "description": "Direct money help of ₹6,000 per year for farmers with small plots of land, sent straight to their bank account.",
+            "benefits": "₹6,000 per year sent to your bank in 3 installments of ₹2,000",
+        },
+    },
+    {
+        "match_titles": ["Atal Pension Yojana"],
+        "set": {
+            "description": "Monthly retirement pension scheme for daily-wage, gig, and informal workers.",
+            "benefits": "Fixed monthly pension of ₹1,000 to ₹5,000 after age 60",
+        },
+    },
+    {
+        "match_titles": ["Swachh Bharat Mission"],
+        "set": {
+            "description": "Money help for rural families to build a toilet at home.",
+            "benefits": "₹12,000 money help to build a toilet",
+        },
+    },
+    {
         "match_titles": ["Stand Up India"],
         "set": {
-            "description": "Bank loans from ₹10 lakh to ₹1 crore to help SC/ST and women entrepreneurs start a brand-new business.",
-            "benefits": "Bank loans of ₹10 lakh to ₹1 crore to start a new business (manufacturing, trade, or services)",
+            "description": "Bank loans from ₹10 lakh to ₹1 crore to help SC/ST and women business owners start a brand-new business.",
+            "benefits": "Bank loans of ₹10 lakh to ₹1 crore to start a brand-new business",
             "application_url": "https://www.standupmitra.in",
         },
     },
@@ -76,7 +97,7 @@ UPDATES = [
         "match_titles": ["Sukanya Samriddhi Yojana"],
         "set": {
             "description": "Safe long-term government savings account for a daughter's education and future, with tax-free returns.",
-            "benefits": "Government-notified interest rate (revised quarterly — check official portal) with tax-free maturity",
+            "benefits": "Tax-free savings & interest (80C) — check portal for current rate",
             "application_url": "https://www.indiapost.gov.in",
         },
     },

@@ -2,7 +2,7 @@
   {
     "title": "PM Kisan Samman Nidhi",
     "slug": "pm-kisan-samman-nidhi",
-    "description": "Provides income support of Rs.6000 per year to small and marginal farmer families across India in three equal installments.",
+    "description": "Direct money help of ₹6,000 per year for farmers with small plots of land, sent straight to their bank account.",
     "category": "agriculture",
     "level": "central",
     "tags": [
@@ -29,7 +29,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Rs.6000 per year in 3 installments of Rs.2000",
+    "benefits": "₹6,000 per year sent to your bank in 3 installments of ₹2,000",
     "application_url": "https://pmkisan.gov.in",
     "source": "myscheme",
     "source_url": "https://pmkisan.gov.in",
@@ -310,7 +310,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Government-notified interest rate (revised quarterly — check official portal) with tax-free maturity",
+    "benefits": "Tax-free savings & interest (80C) — check portal for current rate",
     "application_url": "https://www.indiapost.gov.in",
     "source": "myscheme",
     "source_url": "https://www.indiapost.gov.in",
@@ -331,7 +331,7 @@
   {
     "title": "Atal Pension Yojana",
     "slug": "atal-pension-yojana",
-    "description": "Guaranteed pension scheme for workers in the unorganized sector.",
+    "description": "Monthly retirement pension scheme for daily-wage, gig, and informal workers.",
     "category": "elderly",
     "level": "central",
     "tags": [
@@ -358,7 +358,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Guaranteed pension of Rs.1000 to Rs.5000 per month after age 60",
+    "benefits": "Fixed monthly pension of ₹1,000 to ₹5,000 after age 60",
     "application_url": "https://npscra.nsdl.co.in",
     "source": "myscheme",
     "source_url": "https://npscra.nsdl.co.in",
@@ -428,7 +428,7 @@
   {
     "title": "Stand Up India",
     "slug": "stand-up-india",
-    "description": "Bank loans from ₹10 lakh to ₹1 crore to help SC/ST and women entrepreneurs start a brand-new business.",
+    "description": "Bank loans from ₹10 lakh to ₹1 crore to help SC/ST and women business owners start a brand-new business.",
     "category": "financial",
     "level": "central",
     "tags": [
@@ -456,7 +456,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Bank loans of ₹10 lakh to ₹1 crore to start a new business (manufacturing, trade, or services)",
+    "benefits": "Bank loans of ₹10 lakh to ₹1 crore to start a brand-new business",
     "application_url": "https://www.standupmitra.in",
     "source": "myscheme",
     "source_url": "https://www.standupmitra.in",
@@ -524,7 +524,7 @@
   {
     "title": "Swachh Bharat Mission",
     "slug": "swachh-bharat-mission",
-    "description": "Provides financial assistance to rural households for construction of individual household toilets.",
+    "description": "Money help for rural families to build a toilet at home.",
     "category": "housing",
     "level": "central",
     "tags": [
@@ -549,7 +549,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Rs.12000 incentive for toilet construction",
+    "benefits": "₹12,000 money help to build a toilet",
     "application_url": "https://swachhbharatmission.gov.in",
     "source": "myscheme",
     "source_url": "https://swachhbharatmission.gov.in",
@@ -7575,7 +7575,7 @@
   {
     "title": "Atal Pension Yojana",
     "slug": "apy",
-    "description": "Atal Pension Yojana (APY) is an old age income security scheme for a savings account holder in the age group of 18-40 years, who is not an income tax-payee. It helps to address longevity risks among workers in unorganized sector and encourages the workers to voluntarily save for retirement.",
+    "description": "Monthly retirement pension scheme for daily-wage, gig, and informal workers.",
     "category": "financial",
     "level": "central",
     "tags": [
@@ -7599,7 +7599,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Upon exit on attaining 60 years | The subscriber shall receive the following three benefits on attaining the age of 60: | (i) Guaranteed minimum pension amount: Each subscriber under APY shall receive a guaranteed minimum pension of Rs. 1000/- per month or Rs. 2000/- per month or Rs. 3000/- per month or Rs. 4000/- per month or Rs. 5000/- per month, after the age of 60 years until death. | (ii) Guaranteed minimum pension amount to the spouse: After the subscriber’s demise, the spouse of the subscriber shall be entitled to receive the same pension amount as that of the subscriber,until death. | (iii) Return of the pension wealth to the nominee of the subscriber: After the demise of both the subscriber and the spouse, the nominee of the subscriber shall be entitled to receive the pension wealth, as accumulated till the subscriber&#39;s age of 60 years. | Contributions to the Atal Pension Yojana (APY) are eligible for tax benefits similar to the National Pension System (NPS) under section 80CCD(1). | Voluntary exit (Exit before 60 Years of age): | The subscriber shall be refunded only the contributions made by him to APY alongwith the net actual accrued income earned on his contributions (after deducting the account maintenance charges). | However, in case of subscribers who joined the scheme before 31st March 2016 and have received the Government Co-Contribution, shall not receive the same including the accrued income earned thereon. | For death before 60 years | Option 1: In case of death of the subscriber before 60 years, option will be available to the spouse of the subscriber to continue contribution in the APY account of the subscriber, which can be maintained in the spouse’s name, for the remaining vesting period, till the original subscriber would have attained the age of 60 years. The spouse of the subscriber shall be entitled to receive the same pension amount as the subscriber until death of the spouse. Such APY account and pension amount would be in addition even if the spouse has his/her APY account and pension amount in own name. | Option 2: The entire accumulated pension corpus till date under APY will be returned to the spouse / nominee.",
+    "benefits": "Fixed monthly pension of ₹1,000 to ₹5,000 after age 60",
     "application_url": "https://www.myscheme.gov.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/apy",
@@ -93093,7 +93093,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Government-notified interest rate (revised quarterly — check official portal) with tax-free maturity",
+    "benefits": "Tax-free savings & interest (80C) — check portal for current rate",
     "application_url": "https://www.indiapost.gov.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/ssy",
