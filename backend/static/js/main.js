@@ -270,127 +270,181 @@ function formatCardBenefit(benefits, maxLen = 95) {
 
 const CATEGORY_LABELS_HI = {
   agriculture: 'खेती-किसानी',
-  health: 'इलाज व स्वास्थ्य',
-  education: 'पढ़ाई व छात्रवृत्ति',
-  housing: 'आवास व मकान',
-  employment: 'रोज़गार व नौकरी',
-  women: 'महिला कल्याण',
-  financial: 'आर्थिक मदद',
-  elderly: 'बुज़ुर्ग व पेंशन',
-  youth: 'युवा व हुनर',
-  disability: 'दिव्यांग सहायता',
+  health: 'इलाज और अस्पताल',
+  education: 'पढ़ाई और छात्रवृत्ति',
+  housing: 'घर और मकान',
+  employment: 'काम और नौकरी',
+  women: 'महिला और बच्चे',
+  financial: 'लोन और पैसों की मदद',
+  elderly: 'बुज़ुर्ग और पेंशन',
+  youth: 'युवा और हुनर',
+  disability: 'दिव्यांगों के लिए मदद',
   general: 'सामान्य'
 };
 
-// Pre-translated Saral Bhasha (plain, everyday Hindi) for flagship & starter schemes
+// Pre-translated spoken Hindustani (Saral Bhasha) for flagship & Page-1 schemes
 const FLAGSHIP_SCHEMES_HI = {
   'pm kisan samman nidhi': {
     title: 'पीएम किसान सम्मान निधि',
-    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
-    desc: 'छोटे और सीमांत किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 की सीधी आर्थिक मदद (₹2,000 की 3 किस्तों में)।',
-    benefits: 'हर साल ₹6,000 सीधे बैंक खाते में (₹2,000 × 3 किस्त)'
-  },
-  'pradhan mantri kisan samman nidhi': {
-    title: 'पीएम किसान सम्मान निधि',
-    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
-    desc: 'छोटे और सीमांत किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 की सीधी आर्थिक मदद।',
-    benefits: 'हर साल ₹6,000 सीधे बैंक खाते में (₹2,000 × 3 किस्त)'
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'छोटे और कम ज़मीन वाले किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 सीधे बैंक खाते में।',
+    benefits: 'हर साल ₹6,000 सीधे खाते में (₹2,000 × 3 किस्त)'
   },
   'pm awas yojana urban': {
     title: 'पीएम आवास योजना (शहरी)',
-    ministry: 'आवास एवं शहरी कार्य मंत्रालय',
-    desc: 'शहरी गरीब व मध्यम परिवारों को पक्का घर खरीदने या बनाने के लिए होम लोन ब्याज पर सब्सिडी।',
-    benefits: 'होम लोन पर ₹2.67 लाख तक ब्याज में छूट (सब्सिडी)'
-  },
-  'pradhan mantri awas yojana - urban': {
-    title: 'पीएम आवास योजना (शहरी)',
-    ministry: 'आवास एवं शहरी कार्य मंत्रालय',
-    desc: 'शहरी परिवारों को पक्का घर खरीदने या बनाने के लिए होम लोन ब्याज पर सब्सिडी।',
-    benefits: 'होम लोन पर ₹2.67 लाख तक ब्याज में छूट'
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'शहर के जरूरतमंद परिवारों को पक्का घर खरीदने या बनाने के लिए सरकारी मदद।',
+    benefits: 'होम लोन ब्याज पर छूट या घर बनाने की मदद (नियम पोर्टल पर देखें)'
   },
   'pradhan mantri awas yojana gramin': {
     title: 'पीएम आवास योजना (ग्रामीण)',
     ministry: 'ग्रामीण विकास मंत्रालय',
-    desc: 'गांव के बेघर या कच्चे मकान वाले परिवारों को पक्का घर बनाने के लिए सीधी आर्थिक सहायता।',
+    desc: 'गांव के बेघर या कच्चे मकान वाले परिवारों को पक्का घर बनाने के लिए पैसों की मदद।',
     benefits: 'मैदानी इलाकों में ₹1.20 लाख और पहाड़ी इलाकों में ₹1.30 लाख'
-  },
-  'beti bachao beti padhao': {
-    title: 'बेटी बचाओ बेटी पढ़ाओ',
-    ministry: 'महिला एवं बाल विकास मंत्रालय',
-    desc: 'बेटियों की शिक्षा, सुरक्षा और सम्मान को बढ़ावा देने के लिए केंद्र सरकार की प्रमुख योजना।',
-    benefits: 'बेटियों की पढ़ाई, जागरूकता व आर्थिक प्रोत्साहन सहायता'
   },
   'ayushman bharat pm-jay': {
     title: 'आयुष्मान भारत (PM-JAY)',
-    ministry: 'स्वास्थ्य एवं परिवार कल्याण मंत्रालय',
-    desc: 'जरूरतमंद परिवारों को सरकारी व पैनल वाले प्राइवेट अस्पतालों में ₹5 लाख तक मुफ़्त इलाज की सुविधा।',
+    ministry: 'स्वास्थ्य मंत्रालय',
+    desc: 'जरूरतमंद परिवारों को सरकारी और जुड़े हुए प्राइवेट अस्पतालों में ₹5 लाख तक मुफ़्त इलाज।',
     benefits: 'हर परिवार को हर साल ₹5 लाख तक मुफ़्त अस्पताल इलाज'
   },
   'pm mudra yojana': {
     title: 'पीएम मुद्रा योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'छोटा काम या व्यापार शुरू करने व बढ़ाने के लिए बिना गारंटी ₹10 लाख तक का आसान लोन।',
+    desc: 'छोटी दुकान, घर का काम या बिज़नेस शुरू करने के लिए बिना गारंटी ₹10 लाख तक आसान लोन।',
     benefits: 'बिना गारंटी लोन: शिशु ₹50 हजार, किशोर ₹5 लाख, तरुण ₹10 लाख'
   },
   'national scholarship portal': {
-    title: 'राष्ट्रीय छात्रवृत्ति पोर्टल (NSP)',
+    title: 'नेशनल स्कॉलरशिप पोर्टल (NSP)',
     ministry: 'शिक्षा मंत्रालय',
-    desc: 'स्कूल और कॉलेज के छात्रों के लिए केंद्र व राज्य की सभी छात्रवृत्तियों हेतु एक ही पोर्टल।',
-    benefits: 'हर साल ₹1,000 से ₹20,000+ तक की छात्रवृत्ति सीधे खाते में'
+    desc: 'स्कूल और कॉलेज के छात्रों के लिए केंद्र और राज्य की सभी छात्रवृत्तियों का एक ही पोर्टल।',
+    benefits: 'हर साल ₹1,000 से ₹20,000+ छात्रवृत्ति सीधे खाते में'
   },
   'sukanya samriddhi yojana': {
     title: 'सुकन्या समृद्धि योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'बेटी की पढ़ाई और भविष्य की बचत के लिए उच्च ब्याज और टैक्स छूट वाली सुरक्षित सरकारी योजना।',
-    benefits: 'उच्च वार्षिक ब्याज दर और धारा 80C में टैक्स छूट'
+    desc: 'बेटी की पढ़ाई और भविष्य के लिए सुरक्षित सरकारी बचत खाता — अच्छा ब्याज और टैक्स नहीं।',
+    benefits: 'जमा पैसे और ब्याज पर टैक्स नहीं (80C); ताज़ा ब्याज दर पोर्टल पर देखें'
   },
   'atal pension yojana': {
     title: 'अटल पेंशन योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'असंगठित क्षेत्र के कामगारों के लिए बुढ़ापे में हर महीने निश्चित सरकारी पेंशन योजना।',
-    benefits: '60 साल बाद ₹1,000 से ₹5,000 हर महीने गारंटीड पेंशन'
-  },
-  'pm rozgar protsahan yojana': {
-    title: 'पीएम रोज़गार प्रोत्साहन योजना',
-    ministry: 'श्रम एवं रोज़गार मंत्रालय',
-    desc: 'नई नौकरी देने वाली कंपनियों के लिए सरकार 3 साल तक नियोक्ता का EPF हिस्सा खुद जमा करती है।',
-    benefits: 'नए कर्मचारियों के लिए 3 साल तक 12% EPF सरकार की ओर से'
+    desc: 'मज़दूर और छोटे काम करने वालों के लिए बुढ़ापे में हर महीने पक्की सरकारी पेंशन।',
+    benefits: '60 साल बाद ₹1,000 से ₹5,000 हर महीने पक्की पेंशन'
   },
   'stand up india': {
     title: 'स्टैंड अप इंडिया योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'SC/ST और महिला उद्यमियों को नया व्यापार शुरू करने के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन।',
-    benefits: 'नए उद्यम के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन'
+    desc: 'SC/ST और महिलाओं को नया बिज़नेस शुरू करने के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन।',
+    benefits: 'नया बिज़नेस शुरू करने के लिए ₹10 लाख से ₹1 करोड़ बैंक लोन'
   },
   'pm ujjwala yojana': {
     title: 'पीएम उज्ज्वला योजना',
-    ministry: 'पेट्रोलियम एवं प्राकृतिक गैस मंत्रालय',
-    desc: 'गरीब परिवार की महिलाओं को धुएं से मुक्ति के लिए मुफ़्त रसोई गैस (LPG) कनेक्शन।',
+    ministry: 'पेट्रोलियम और गैस मंत्रालय',
+    desc: 'गरीब परिवार की महिलाओं को धुएं से राहत देने के लिए मुफ़्त रसोई गैस (LPG) कनेक्शन।',
     benefits: 'मुफ़्त LPG कनेक्शन, पहला सिलेंडर और गैस चूल्हा'
   },
   'swachh bharat mission': {
     title: 'स्वच्छ भारत मिशन',
     ministry: 'जल शक्ति मंत्रालय',
-    desc: 'गांव के परिवारों को घर में पक्का शौचालय बनाने के लिए सीधी आर्थिक मदद।',
-    benefits: 'शौचालय निर्माण के लिए ₹12,000 की सीधी सहायता'
+    desc: 'गांव के परिवारों को घर में पक्का शौचालय बनाने के लिए पैसों की मदद।',
+    benefits: 'शौचालय बनाने के लिए ₹12,000 सीधे खाते में'
+  },
+  'mahatma gandhi national rural employment guarantee act': {
+    title: 'मनरेगा (100 दिन का पक्का काम)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव में रहने वाले परिवारों को हर साल कम से कम 100 दिन की मज़दूरी वाला पक्का काम।',
+    benefits: 'घर से 5 किमी के अंदर साल में 100 दिन काम और सीधी मज़दूरी खाते में'
+  },
+  'samagra shiksha abhiyan (formerly sarva shiksha abhiyan)': {
+    title: 'समग्र शिक्षा अभियान (पहले सर्व शिक्षा अभियान)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'प्री-स्कूल से कक्षा 12 तक बच्चों को मुफ़्त और अच्छी स्कूल पढ़ाई।',
+    benefits: 'मुफ़्त किताबें, ड्रेस और बेहतर स्कूल सुविधाएं'
+  },
+  'pm poshan (mid day meal scheme)': {
+    title: 'पीएम पोषण (मिड डे मील योजना)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'सरकारी स्कूलों में पढ़ने वाले बच्चों को हर रोज़ मुफ़्त और पौष्टिक दोपहर का खाना।',
+    benefits: 'स्कूल में रोज़ मुफ़्त गरम खाना ताकि पढ़ाई और सेहत दोनों बेहतर हों'
+  },
+  'pradhan mantri fasal bima yojana': {
+    title: 'पीएम फ़सल बीमा योजना',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'बारिश, सूखा, ओला या कीट से फ़सल खराब होने पर किसानों को बीमा का मुआवज़ा।',
+    benefits: 'कम प्रीमियम में फ़सल नुकसान पर पूरा बीमा सहारा'
+  },
+  'pm fasal bima yojana': {
+    title: 'पीएम फ़सल बीमा योजना',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'बारिश, सूखा, ओला या कीट से फ़सल खराब होने पर किसानों को बीमा का मुआवज़ा।',
+    benefits: 'कम प्रीमियम में फ़सल नुकसान पर पूरा बीमा सहारा'
+  },
+  'kisan credit card': {
+    title: 'किसान क्रेडिट कार्ड (KCC)',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'खाद, बीज और खेती के खर्च के लिए किसानों को सस्ते ब्याज पर बैंक से लोन।',
+    benefits: 'कम ब्याज पर खेती के लिए तुरंत क्रेडिट लिमिट'
+  },
+  'janani suraksha yojana': {
+    title: 'जननी सुरक्षा योजना',
+    ministry: 'स्वास्थ्य मंत्रालय',
+    desc: 'गर्भवती महिलाओं को अस्पताल में सुरक्षित डिलीवरी के लिए पैसों की मदद।',
+    benefits: 'सरकारी अस्पताल में सुरक्षित डिलीवरी पर सीधी नकद मदद'
+  },
+  'pradhan mantri matru vandana yojana': {
+    title: 'पीएम मातृ वंदना योजना',
+    ministry: 'महिला और बाल विकास मंत्रालय',
+    desc: 'गर्भवती और नई माताओं को पहले बच्चे और दूसरी बेटी के जन्म पर पैसों की मदद।',
+    benefits: 'पहले बच्चे पर ₹5,000 और दूसरी बेटी होने पर ₹6,000 सीधे खाते में'
+  },
+  'pm matru vandana yojana': {
+    title: 'पीएम मातृ वंदना योजना',
+    ministry: 'महिला और बाल विकास मंत्रालय',
+    desc: 'गर्भवती और नई माताओं को पहले बच्चे और दूसरी बेटी के जन्म पर पैसों की मदद।',
+    benefits: 'पहले बच्चे पर ₹5,000 और दूसरी बेटी होने पर ₹6,000 सीधे खाते में'
+  },
+  'pm svanidhi': {
+    title: 'पीएम स्वनिधि योजना',
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'रेहड़ी-पटरी और छोटे दुकानदारों को बिना गारंटी काम चलाने के लिए सस्ता लोन।',
+    benefits: '₹10 हजार, ₹20 हजार और ₹50 हजार तक बिना गारंटी लोन'
+  },
+  'skill india mission': {
+    title: 'स्किल इंडिया मिशन',
+    ministry: 'कौशल विकास मंत्रालय',
+    desc: 'युवाओं को काम सीखने और नौकरी पाने के लिए मुफ़्त ट्रेनिंग और सर्टिफ़िकेट।',
+    benefits: 'मुफ़्त हुनर ट्रेनिंग, सर्टिफ़िकेट और रोज़गार में मदद'
+  },
+  'pradhan mantri kaushal vikas yojana': {
+    title: 'पीएम कौशल विकास योजना',
+    ministry: 'कौशल विकास मंत्रालय',
+    desc: 'युवाओं को काम सीखने और नौकरी पाने के लिए मुफ़्त ट्रेनिंग और सर्टिफ़िकेट।',
+    benefits: 'मुफ़्त स्किल ट्रेनिंग और सरकारी सर्टिफ़िकेट'
+  },
+  'rashtriya vayoshri yojana': {
+    title: 'राष्ट्रीय वयोश्री योजना',
+    ministry: 'सामाजिक न्याय मंत्रालय',
+    desc: 'ज़रूरतमंद बुज़ुर्गों को चलने-सुनने और देखने के मुफ़्त सहायक उपकरण।',
+    benefits: 'चश्मा, छड़ी, व्हीलचेयर और सुनने की मशीन मुफ़्त'
   },
   'indira gandhi national old age pension': {
     title: 'इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन',
     ministry: 'ग्रामीण विकास मंत्रालय',
-    desc: '60 वर्ष या अधिक उम्र के जरूरतमंद (BPL) बुज़ुर्गों को हर महीने सरकारी पेंशन।',
-    benefits: 'हर महीने सीधी बैंक खाते में वृद्धावस्था पेंशन'
+    desc: '60 साल से ऊपर के ज़रूरतमंद (BPL) बुज़ुर्गों को हर महीने सरकारी पेंशन।',
+    benefits: 'केंद्र से ₹200–₹500 + राज्य की ओर से अतिरिक्त पेंशन (राज्य के हिसाब से)'
   },
   'indira gandhi national widow pension scheme': {
     title: 'इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना',
     ministry: 'ग्रामीण विकास मंत्रालय',
-    desc: '40–79 वर्ष की जरूरतमंद (BPL) विधवा महिलाओं को हर महीने आर्थिक सहायता पेंशन।',
+    desc: '40–79 साल की ज़रूरतमंद (BPL) विधवा महिलाओं को हर महीने पेंशन।',
     benefits: 'हर महीने सीधी बैंक खाते में विधवा पेंशन'
   },
   'pm kisan maan dhan yojana': {
     title: 'पीएम किसान मानधन योजना',
-    ministry: 'कृषि एवं किसान कल्याण मंत्रालय',
-    desc: 'छोटे और सीमांत किसानों के लिए 60 साल की उम्र के बाद हर महीने पेंशन योजना।',
-    benefits: '60 साल बाद ₹3,000 हर महीने निश्चित पेंशन'
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'छोटे और कम ज़मीन वाले किसानों के लिए 60 साल के बाद हर महीने पक्की पेंशन।',
+    benefits: '60 साल बाद ₹3,000 हर महीने पक्की पेंशन'
   }
 };
 
@@ -427,8 +481,8 @@ function formatSchemeCardHTML(s, idx) {
   const safeMinistry = escapeHtml(loc.ministry);
   const safeUrl = sanitizeUrl(s.application_url);
   const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
-  const applyLabel = isHi ? 'आवेदन करें' : 'Apply';
-  const activeDotTitle = isHi ? 'सक्रिय योजना' : 'Active Scheme';
+  const applyLabel = isHi ? 'फ़ॉर्म भरें' : 'Apply';
+  const activeDotTitle = isHi ? 'चल रही योजना' : 'Active Scheme';
 
   return `
     <div class="scheme-card fade-in-card" data-index="${idx}" tabindex="0" role="button" aria-label="View details for ${safeTitle}">
@@ -436,7 +490,7 @@ function formatSchemeCardHTML(s, idx) {
         <div class="card-top">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <span class="category-badge cat-${safeCat}">${icon} ${catLabel}</span>
-            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सरल सारांश' : 'Simple Summary'}</span>
+            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सीधी बात' : 'Simple Summary'}</span>
           </div>
           <div class="active-dot" title="${activeDotTitle}"></div>
         </div>
@@ -674,7 +728,7 @@ function updateScrollStatus() {
 
   if (count) {
     if (isHi) {
-      count.innerHTML = `प्रदर्शित: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> सार्वजनिक योजनाएं`;
+      count.innerHTML = `दिखाई जा रहीं: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> योजनाएं`;
     } else {
       count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> catalogued schemes`;
     }
@@ -3471,12 +3525,12 @@ const SEARCH_PLACEHOLDERS = {
     "Search for housing & Awas Yojana..."
   ],
   hi: [
-    "योजना का नाम, फ़ायदा या अपना राज्य खोजें (जैसे: किसान, छात्रवृत्ति, आवास)...",
-    "किसान एवं खेती-किसानी योजनाएं खोजें...",
+    "योजना का नाम या अपनी ज़रूरत लिखें...",
+    "किसान और खेती से जुड़ी योजना खोजें...",
     "इलाज, अस्पताल और आयुष्मान योजना खोजें...",
-    "छात्रवृत्ति और पढ़ाई योजना खोजें...",
-    "महिला कल्याण और लाडली योजना खोजें...",
-    "आवास और पक्का मकान योजना खोजें..."
+    "पढ़ाई और छात्रवृत्ति योजना खोजें...",
+    "महिलाओं और बच्चों की योजना खोजें...",
+    "घर और आवास योजना खोजें..."
   ]
 };
 
@@ -3499,6 +3553,12 @@ setInterval(() => {
 window.addEventListener('saralLanguageChange', (e) => {
   updateSearchPlaceholder();
   updateScrollStatus();
+  const quickStateOpt0 = document.querySelector('#quickStateSelect option[value=""]');
+  if (quickStateOpt0) {
+    quickStateOpt0.textContent = (e.detail && e.detail.lang === 'hi')
+      ? 'पूरा भारत (केंद्र और राज्य)'
+      : 'All India (Central + State)';
+  }
   const offlineBanner = document.getElementById('offlineBanner');
   if (offlineBanner && offlineBanner.style.display !== 'none') {
     updateOnlineStatus(navigator.onLine);

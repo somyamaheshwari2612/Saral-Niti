@@ -1326,7 +1326,7 @@ def test_vernacular_i18n_ui_coverage_and_dictionary(client=None):
     assert "I18N_TRANSLATIONS" in i18n_code
     assert "hero_title_1:" in i18n_code
     assert "cat_agri:" in i18n_code
-    assert "खाते में नकद (DBT)" in i18n_code
+    assert "सीधे खाते में पैसे" in i18n_code
     assert "खेती-किसानी" in i18n_code
 
 
