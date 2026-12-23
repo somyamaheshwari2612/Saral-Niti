@@ -183,6 +183,7 @@ function initChatbot() {
         <input 
           id="chat-input" 
           type="text" 
+          aria-label="Ask about a government scheme"
           placeholder="Ask in Hindi, English or Hinglish..."
           onkeypress="handleKey(event)"
           autocomplete="off"

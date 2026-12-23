@@ -984,9 +984,23 @@ if (schemesGridEl) {
 // ══════════════════════════════════════════════════
 //  SEARCH
 // ══════════════════════════════════════════════════
+let activeSearchQuery = '';
+
+function clearActiveSearch() {
+  activeSearchQuery = '';
+  const input = document.getElementById('searchInput');
+  if (input) input.value = '';
+  loadSchemes(1, false);
+}
+
 async function handleSearch() {
   const q = document.getElementById('searchInput').value.trim();
-  if (!q) { loadSchemes(1, false); return; }
+  if (!q) {
+    activeSearchQuery = '';
+    loadSchemes(1, false);
+    return;
+  }
+  activeSearchQuery = q;
   renderSkeletons();
   try {
     const res = await fetch(`${SCHEMES_API}/api/search?q=${encodeURIComponent(q)}`);
@@ -997,6 +1011,12 @@ async function handleSearch() {
     }
     const schemes = data.schemes || [];
     renderSchemes(schemes);
+    const count = document.getElementById('resultsCount');
+    if (count && schemes.length > 0) {
+      count.insertAdjacentHTML('beforeend',
+        ` <button type="button" onclick="clearActiveSearch()" aria-label="Clear search query" style="margin-left:8px;padding:2px 9px;border-radius:9999px;border:1px solid #FED7AA;background:#FFF7ED;color:#C2410C;font-size:12px;font-weight:600;cursor:pointer;">"${escapeHtml(q)}" ×</button>`
+      );
+    }
     saveSchemesToOfflineCache(schemes);
   } catch {
     fallbackOfflineSearch(q);

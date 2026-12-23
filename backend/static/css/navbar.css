@@ -256,6 +256,17 @@
 .passbook-doc-item label { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--slate-700); cursor: pointer; }
 .passbook-empty { font-size: 13px; color: var(--slate-500); padding: 12px; background: var(--slate-50); border-radius: 10px; }
 
+/* Keep full single-line navbar comfortable on 1280px laptops */
+@media (max-width: 1320px) and (min-width: 821px) {
+  .nav-container { padding: 0 14px; gap: 10px; }
+  .nav-links { gap: 0.65rem; }
+  .nav-link, .nav-detector-btn, .nav-passbook-btn { font-size: 12.5px; }
+  .nav-eligibility-btn { font-size: 12px; padding: 7px 12px; }
+  .nav-detector-btn, .nav-passbook-btn { padding: 5px 8px; }
+  .nav-lang-wrap { padding: 4px 7px; }
+  .nav-lang-select { font-size: 12px; }
+}
+
 /* ── NAV LINKS ── */
 .nav-links {
   display: flex;
