@@ -360,8 +360,8 @@
   <div class="adv-filter-drawer" id="advFilterDrawer" style="display: none;">
     <div class="adv-filter-header">
       <div class="adv-filter-title-wrap">
-        <h3 class="adv-filter-title"><i class="fa-solid fa-sliders"></i> Multi-Dimensional Scheme Filters</h3>
-        <p class="adv-filter-subtitle">Combine demographic, geographic, financial, and enterprise criteria for precise matching</p>
+        <h3 class="adv-filter-title"><i class="fa-solid fa-sliders"></i> <span data-i18n="adv_drawer_title">More Filters</span></h3>
+        <p class="adv-filter-subtitle" data-i18n="adv_drawer_sub">Narrow schemes by age, state, income, education, work, or business type</p>
       </div>
       <button class="drawer-close-btn" onclick="toggleAdvancedFilterDrawer()" aria-label="Close filters">✕</button>
     </div>
@@ -372,7 +372,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-user-check"></i>
-            <h4>1. Demographic & Identity</h4>
+            <h4 data-i18n="adv_card_1">1. Age, Gender & Category</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -444,7 +444,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-map-location-dot"></i>
-            <h4>2. Geographic & Domicile</h4>
+            <h4 data-i18n="adv_card_2">2. State & Area</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -521,7 +521,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-coins"></i>
-            <h4>3. Socio-Economic & Financial</h4>
+            <h4 data-i18n="adv_card_3">3. Income & Ration Card</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -572,7 +572,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-graduation-cap"></i>
-            <h4>4. Education & Occupation</h4>
+            <h4 data-i18n="adv_card_4">4. Study & Work</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -621,7 +621,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-gift"></i>
-            <h4>5. Benefit Type ("What I Need")</h4>
+            <h4 data-i18n="adv_card_5">5. Type of Help Needed</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -643,7 +643,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-briefcase"></i>
-            <h4>6. Enterprise & Business</h4>
+            <h4 data-i18n="adv_card_6">6. Shop & Business</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -971,11 +971,11 @@
       <!-- LAST-MILE PRE-FLIGHT AUDIT & VERIFICATION -->
       <div class="modal-section pre-audit-section" id="modalPreAuditSection">
         <div class="modal-section-title">
-          <i class="fa-solid fa-shield-halved"></i> Last-Mile Pre-Flight Audit (आवेदन पूर्व विभागीय जांच)
+          <i class="fa-solid fa-shield-halved"></i> <span data-i18n="pre_audit_title">Quick Rejection Check</span>
           <span class="pre-audit-badge" id="modalAuditRiskBadge">DBT APBS Check</span>
         </div>
         <p class="pre-audit-intro">
-          Prevent last-mile departmental rejections caused by unmapped NPCI bank accounts, spelling mismatches, expired certificates, or statutory tax disqualifications before submitting your application.
+          <span data-i18n="pre_audit_intro">Check common mistakes (unlinked Aadhaar bank account, name spelling mismatch, expired certificates) before submitting your form so it doesn't get rejected.</span>
         </p>
 
         <!-- Departmental Failure Traps -->
@@ -985,7 +985,7 @@
         <div class="pre-audit-widget">
           <div class="widget-header">
             <div>
-              <h4 class="widget-heading"><i class="fa-solid fa-clipboard-check"></i> Self-Check Application Readiness</h4>
+              <h4 class="widget-heading"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="pre_audit_self_check">Quick Check Before You Apply</span></h4>
               <p class="widget-sub">Run an automated diagnostic against departmental validation rules</p>
             </div>
             <span class="widget-pill" id="widgetPillStatus">Pre-Verification Engine</span>
