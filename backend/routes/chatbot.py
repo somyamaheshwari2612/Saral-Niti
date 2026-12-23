@@ -4,6 +4,8 @@
 
 import os
 import re
+import time
+import hashlib
 import json
 import requests
 from flask import Blueprint, request, jsonify
@@ -380,18 +382,55 @@ def detect_requested_language(user_text):
     return None
 
 
-def detect_query_language(user_text, ui_lang=None):
+# Lightweight in-memory TTL response cache (protects Gemini quota under traffic spikes)
+_CHAT_CACHE = {}
+_CHAT_CACHE_MAX = 256
+_CHAT_CACHE_TTL_SEC = 900  # 15 minutes
+
+
+def _chat_cache_key(raw_message, reply_lang, slots):
+    norm_msg = re.sub(r'\s+', ' ', (raw_message or '').strip().lower())
+    sig = f"{norm_msg}|{reply_lang}|{slots.get('state', '')}|{slots.get('occupation', '')}|{slots.get('caste', '')}|{slots.get('age', '')}|{slots.get('relationship', '')}"
+    return hashlib.sha256(sig.encode('utf-8')).hexdigest()
+
+
+def _get_cached_chat_reply(key):
+    entry = _CHAT_CACHE.get(key)
+    if not entry:
+        return None
+    ts, reply_text = entry
+    if time.time() - ts > _CHAT_CACHE_TTL_SEC:
+        _CHAT_CACHE.pop(key, None)
+        return None
+    return reply_text
+
+
+def _set_cached_chat_reply(key, reply_text):
+    if not reply_text:
+        return
+    if len(_CHAT_CACHE) >= _CHAT_CACHE_MAX:
+        # Evict oldest entry
+        oldest_key = min(_CHAT_CACHE, key=lambda k: _CHAT_CACHE[k][0])
+        _CHAT_CACHE.pop(oldest_key, None)
+    _CHAT_CACHE[key] = (time.time(), reply_text)
+
+
+def detect_query_language(user_text, ui_lang=None, preferred_lang=None):
     """
     Determines the best reply language:
-    1. Explicit user request ('tell in Hindi', 'in Tamil', etc.) always wins.
-    2. Native script in the user's message (Devanagari, Tamil, Telugu, Bengali, etc.).
-    3. Hinglish markers in the message.
-    4. Active UI language ('hi') when user types short scheme keywords in English.
-    5. Default: 'English'.
+    1. Explicit user request inside the message ('tell in Hindi', 'in Tamil', etc.) always wins.
+    2. Explicit chat-header language dropdown preference ('Hindi', 'Tamil', etc.).
+    3. Native script in the user's message (Devanagari, Tamil, Telugu, Bengali, etc.).
+    4. Hinglish markers in the message.
+    5. Active UI language ('hi') when user types short scheme keywords in English.
+    6. Default: 'English'.
     """
     explicit = detect_requested_language(user_text)
     if explicit:
         return explicit
+
+    if preferred_lang and preferred_lang.lower() not in ("auto", ""):
+        return preferred_lang
 
     raw = user_text or ""
     if re.search(r'[\u0900-\u097F]', raw):
@@ -557,7 +596,7 @@ def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
         return []
 
 
-def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None):
+def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, preferred_lang=None):
     """
     Synthesizes a grounded, empathetic vernacular response using Gemini 3.5 Flash Lite
     with multi-turn conversational memory and SQLite FTS5 grounded context.
@@ -592,8 +631,8 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None):
             f"Tailor all explanations, pronouns, and eligibility advice specifically for their {slots['target_subject']}."
         )
 
-    reply_lang = detect_query_language(user_message, ui_lang=ui_lang)
-    explicit_lang = detect_requested_language(user_message)
+    reply_lang = detect_query_language(user_message, ui_lang=ui_lang, preferred_lang=preferred_lang)
+    explicit_lang = detect_requested_language(user_message) or (preferred_lang if preferred_lang and preferred_lang.lower() not in ("auto", "") else None)
     if explicit_lang:
         lang_directive = (
             f"The citizen explicitly requested the answer in {explicit_lang}. "
@@ -959,6 +998,13 @@ def chatbot_reply():
         if ui_lang not in ("en", "hi"):
             ui_lang = None
 
+        ALLOWED_PREF_LANGS = {
+            "auto", "English", "Hindi", "Hinglish", "Tamil", "Telugu",
+            "Bengali", "Marathi", "Gujarati", "Kannada", "Malayalam", "Punjabi", "Odia"
+        }
+        raw_pref_lang = str(data.get("preferred_lang") or "").strip()
+        preferred_lang = raw_pref_lang if raw_pref_lang in ALLOWED_PREF_LANGS else None
+
         # Extract slots from current message first
         extracted_slots, domains, keywords = extract_entities_and_slots(raw_message)
 
@@ -1071,26 +1117,41 @@ def chatbot_reply():
         # Step 2: SQLite FTS5 RAG Knowledge Base Retrieval (BM25 ranked + flagship alias aware)
         retrieved_schemes = retrieve_grounded_schemes(all_keywords, slots, raw_message=raw_message, limit=3)
 
-        # Step 3: Shared Rate Limit Check (13 RPM Global Ceiling / 5 RPM per IP)
-        client_ip = get_client_ip()
-        allowed, retry_after, _ = acquire_rate_limit_slot(
-            endpoint_group="gemini_ai",
-            client_ip=client_ip,
-            global_limit=13,
-            client_limit=5,
-            window_sec=60,
-            daily_limit=500
-        )
+        # Step 2b: Check bounded TTL cache for standalone (non-follow-up) queries
+        resolved_lang = detect_query_language(raw_message, ui_lang=ui_lang, preferred_lang=preferred_lang)
+        use_cache = (not sanitized_history or names_explicit_scheme)
+        cache_key = _chat_cache_key(raw_message, resolved_lang, slots) if use_cache else None
+        cached_llm_reply = _get_cached_chat_reply(cache_key) if cache_key else None
 
         llm_reply = None
         rate_limited = False
-        if allowed:
-            # LLM Synthesis with Gemini 3.5 Flash Lite + Multi-Turn Memory
-            # Do not pass polluted old history if the user just switched to a brand-new scheme
-            history_for_llm = [] if names_explicit_scheme else sanitized_history
-            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=history_for_llm, ui_lang=ui_lang)
+        cache_hit = False
+
+        if cached_llm_reply:
+            llm_reply = cached_llm_reply
+            cache_hit = True
         else:
-            rate_limited = True
+            # Step 3: Shared Rate Limit Check (13 RPM Global Ceiling / 5 RPM per IP)
+            client_ip = get_client_ip()
+            allowed, retry_after, _ = acquire_rate_limit_slot(
+                endpoint_group="gemini_ai",
+                client_ip=client_ip,
+                global_limit=13,
+                client_limit=5,
+                window_sec=60,
+                daily_limit=500
+            )
+            if allowed:
+                # Do not pass polluted old history if the user just switched to a brand-new scheme
+                history_for_llm = [] if names_explicit_scheme else sanitized_history
+                llm_reply = call_gemini_rag(
+                    raw_message, retrieved_schemes, slots,
+                    history=history_for_llm, ui_lang=ui_lang, preferred_lang=preferred_lang
+                )
+                if llm_reply and cache_key:
+                    _set_cached_chat_reply(cache_key, llm_reply)
+            else:
+                rate_limited = True
 
         # Step 4: Robust deterministic fallback if Gemini is offline, unconfigured, or rate-limited
         if not llm_reply:
@@ -1134,7 +1195,8 @@ def chatbot_reply():
             "target_subject": slots.get("target_subject"),
             "inferred_relationship": slots.get("relationship"),
             "suggested_followups": suggested_followups,
-            "engine": "gemini-3.5-flash-lite" if llm_reply else "rulebook_engine",
+            "engine": "gemini-cache" if cache_hit else ("gemini-3.5-flash-lite" if llm_reply else "rulebook_engine"),
+            "cache_hit": cache_hit,
             "rate_limited": rate_limited
         }), 200
 

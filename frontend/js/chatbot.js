@@ -117,7 +117,20 @@ function initChatbot() {
           </div>
         </div>
         <div class="chat-header-actions">
-          <span class="chat-lang-tag" title="Voice & Text supports Hindi, English & Hinglish"><i class="fa-solid fa-language"></i> Hi/En</span>
+          <select id="chatLangSelect" class="chat-lang-select" onchange="setChatPreferredLang(this.value)" aria-label="Chatbot reply language" title="Choose reply language">
+            <option value="auto">Auto</option>
+            <option value="English">English</option>
+            <option value="Hindi">हिन्दी</option>
+            <option value="Hinglish">Hinglish</option>
+            <option value="Tamil">தமிழ்</option>
+            <option value="Telugu">తెలుగు</option>
+            <option value="Bengali">বাংলা</option>
+            <option value="Marathi">मराठी</option>
+            <option value="Kannada">ಕನ್ನಡ</option>
+            <option value="Gujarati">ગુજરાતી</option>
+            <option value="Punjabi">ਪੰਜਾਬੀ</option>
+            <option value="Malayalam">മലയാളം</option>
+          </select>
           <button class="chat-header-reset" id="chatResetBtn" onclick="resetChatConversation()" aria-label="New chat" title="Start new conversation">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
@@ -183,6 +196,14 @@ function initChatbot() {
 
   document.body.insertAdjacentHTML('beforeend', chatHTML);
   injectChatStyles();
+  const sel = document.getElementById('chatLangSelect');
+  if (sel) {
+    try { sel.value = localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) {}
+  }
+}
+
+function setChatPreferredLang(val) {
+  try { localStorage.setItem('saral_chat_lang', val || 'auto'); } catch (e) {}
 }
 
 function injectChatStyles() {
@@ -436,6 +457,23 @@ function injectChatStyles() {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .chat-lang-select {
+      background: rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+      max-width: 82px;
+    }
+    .chat-lang-select option {
+      background: #0F172A;
+      color: #F8FAFC;
     }
 
     .chat-lang-tag {
@@ -1105,6 +1143,8 @@ async function sendMessage() {
     const historyPayload = chatHistory.slice(-6);
 
     const uiLang = (typeof currentLang !== 'undefined' && currentLang === 'hi') ? 'hi' : 'en';
+    let preferredLang = 'auto';
+    try { preferredLang = localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) {}
 
     const response = await fetch(`${CHAT_BACKEND_URL}/api/chatbot`, {
       method: 'POST',
@@ -1113,7 +1153,8 @@ async function sendMessage() {
         message,
         history: historyPayload,
         active_persona: activePersona,
-        ui_lang: uiLang
+        ui_lang: uiLang,
+        preferred_lang: preferredLang
       })
     });
     const data = await response.json();

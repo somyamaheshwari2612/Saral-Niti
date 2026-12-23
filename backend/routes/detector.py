@@ -102,8 +102,56 @@ def parse_verdict(text):
     return "suspicious"
 
 
+def _fast_text_scam_check(text):
+    """
+    Deterministic (<5ms) scam detector for high-confidence fake SMS/WhatsApp forwards.
+    Protects citizens even when Gemini is slow, rate-limited, or unavailable.
+    """
+    lower = (text or "").lower()
+    red_flags = []
+
+    scam_phrases = [
+        ("forward to ", "Asks you to forward the message to groups/friends — classic WhatsApp hoax."),
+        ("share with 10", "Asks you to share with 10 people/groups to unlock a benefit."),
+        ("free laptop", "Promises a 'free laptop' — widely used phishing lure."),
+        ("won a lottery", "Claims you won a lottery or prize."),
+        ("processing fee", "Demands an upfront processing fee (real welfare schemes never charge fees via SMS)."),
+        ("registration fee", "Demands a registration fee to claim benefits."),
+        ("pay rs", "Requests direct money transfer to receive a scheme benefit."),
+        ("share your otp", "Asks for OTP — government agencies NEVER ask for OTP."),
+        ("send otp", "Asks for OTP — government agencies NEVER ask for OTP."),
+        ("account will be blocked", "Uses urgency/fear ('account will be blocked') typical of KYC scams."),
+        ("kyc suspended", "Uses fake KYC suspension urgency."),
+    ]
+    for phrase, reason in scam_phrases:
+        if phrase in lower:
+            red_flags.append(reason)
+
+    shorteners = ("bit.ly/", "tinyurl.com/", "t.me/", "rb.gy/", "cutt.ly/", "shorturl.at/")
+    if any(sh in lower for sh in shorteners):
+        red_flags.append("Uses a shortened/masked link hiding the real destination.")
+
+    if re.search(r'https?://[^\s/]+\.(?:xyz|top|tk|ml|ga|cf|gq|click|loan|buzz)\b', lower):
+        red_flags.append("Contains a suspicious non-government domain extension.")
+
+    if len(red_flags) >= 2:
+        bullets = "\n".join(f"- {f}" for f in red_flags)
+        return (
+            f"Result: FAKE\n"
+            f"Risk Level: HIGH\n"
+            f"Reason:\n{bullets}\n"
+            f"Citizen Advisory: Do NOT click links, pay money, or share OTP/Aadhaar. Verify only on official .gov.in websites or report cyber fraud at cybercrime.gov.in (dial 1930)."
+        ), "fake"
+
+    return None, None
+
+
 def predict_fake_or_real(text):
     truncated_text = str(text)[:3000]
+    fast_text, fast_verdict = _fast_text_scam_check(truncated_text)
+    if fast_verdict is not None:
+        return fast_text, fast_verdict
+
     prompt = f"""You are an expert fraud investigator and cybersecurity analyst detecting fake government schemes.
 Analyze the citizen-submitted text enclosed within the <citizen_content> XML tags below and determine whether it is REAL or FAKE.
 
