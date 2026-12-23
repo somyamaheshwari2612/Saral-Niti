@@ -1890,6 +1890,14 @@ function openModal(s) {
 
   if (catEl) catEl.innerHTML = icon + ' ' + escapeHtml((s.category || '').toUpperCase());
   if (titleEl) titleEl.textContent = s.title || '';
+  const reportEl = document.getElementById('modalReportOutdatedLink');
+  if (reportEl) {
+    const issueTitle = encodeURIComponent(`Outdated info: ${s.title || 'Scheme'}`);
+    const issueBody = encodeURIComponent(
+      `**Scheme:** ${s.title || ''}\n**ID:** ${s.id || s._id || ''}\n**Listed URL:** ${s.application_url || ''}\n\n**What needs updating?**\n`
+    );
+    reportEl.href = `https://github.com/somyamaheshwari2612/Saral-Niti/issues/new?title=${issueTitle}&body=${issueBody}`;
+  }
   if (minEl) minEl.textContent = (s.ministry || '') + (s.launched_year ? ' • Launched ' + s.launched_year : '');
 
   // Render 3 Golden Questions (Saral Bhasha Citizen View)
