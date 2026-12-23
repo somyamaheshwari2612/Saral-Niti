@@ -2,7 +2,7 @@
   {
     "title": "PM Kisan Samman Nidhi",
     "slug": "pm-kisan-samman-nidhi",
-    "description": "Direct money help of ₹6,000 per year for farmers with small plots of land, sent straight to their bank account.",
+    "description": "Yearly ₹6,000 income support for all landholding farmer families (any plot size; tax-payer exclusions apply).",
     "category": "agriculture",
     "level": "central",
     "tags": [
@@ -141,7 +141,7 @@
   {
     "title": "Ayushman Bharat PM-JAY",
     "slug": "ayushman-bharat-pmjay",
-    "description": "World's largest health insurance scheme providing Rs.5 lakh per family per year for hospitalization.",
+    "description": "Free hospital care up to ₹5 lakh/year for eligible families — plus all citizens aged 70+ under Ayushman Vay Vandana.",
     "category": "health",
     "level": "central",
     "tags": [
@@ -166,7 +166,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Rs.5 lakh per family per year for hospitalization",
+    "benefits": "₹5 lakh/year free hospital care (extra ₹5 lakh top-up for seniors aged 70+)",
     "application_url": "https://pmjay.gov.in",
     "source": "myscheme",
     "source_url": "https://pmjay.gov.in",
@@ -186,7 +186,7 @@
   {
     "title": "PM Mudra Yojana",
     "slug": "pm-mudra-yojana",
-    "description": "Easy loans up to ₹10 lakh to start or grow a small shop, home business, or workshop — no property guarantee needed.",
+    "description": "Easy loans up to ₹20 lakh to start or grow a small shop or business — no property guarantee needed.",
     "category": "employment",
     "level": "central",
     "tags": [
@@ -215,7 +215,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "No-collateral loans: Shishu (up to ₹50,000), Kishore (₹50,000–₹5 lakh), Tarun (₹5–₹10 lakh)",
+    "benefits": "Shishu ₹50,000, Kishore ₹5 lakh, Tarun ₹10 lakh, Tarun Plus ₹10–₹20 lakh (repeat borrowers)",
     "application_url": "https://www.mudra.org.in",
     "source": "myscheme",
     "source_url": "https://mudra.org.in",
@@ -264,7 +264,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Scholarships ranging from Rs.1000 to Rs.20000 per year",
+    "benefits": "Scholarships of ₹1,000 to ₹20,000 per year sent to your bank",
     "application_url": "https://scholarships.gov.in",
     "source": "myscheme",
     "source_url": "https://scholarships.gov.in",
@@ -707,9 +707,9 @@
     "updated_at": "2026-11-03T14:22:30.548516+00:00"
   },
   {
-    "title": "Mahatma Gandhi National Rural Employment Guarantee Act",
+    "title": "VB–G RAM G (formerly MGNREGA)",
     "slug": "mgnrega",
-    "description": "Guarantees at least 100 days of paid manual work every year to rural households who apply for work.",
+    "description": "Guarantees 125 days of paid rural work per year (replaced MGNREGA on July 1, 2026; existing job cards remain valid).",
     "category": "employment",
     "level": "central",
     "tags": [
@@ -735,7 +735,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "At least 100 days of paid work per year within 5 km of home, paid directly to bank account",
+    "benefits": "Up to 125 days of paid work per year near home, sent directly to your bank account",
     "application_url": "https://nrega.nic.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/mgnrega",
@@ -746,7 +746,7 @@
     ],
     "disclaimer": "Informational only — verify on the official portal before applying.",
     "last_verified_at": "2026-03-01",
-    "ministry": "Ministry Of Rural Development",
+    "ministry": "Ministry of Rural Development",
     "launched_year": null,
     "is_active": true,
     "created_at": "2026-11-03T14:59:24.005856+00:00",
@@ -1038,7 +1038,7 @@
   {
     "title": "Pradhan Mantri Matru Vandana Yojana",
     "slug": "pm-matru-vandana-yojana",
-    "description": "Maternity cash support for pregnant and lactating mothers for their first child, and for a second child if she is a girl (under PMMVY 2.0).",
+    "description": "Cash help for pregnant and new mothers for their first child, and for a second child if she is a girl (PMMVY 2.0).",
     "category": "women",
     "level": "central",
     "tags": [
@@ -1064,7 +1064,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "₹5,000 for the first child and ₹6,000 for a second child if it is a girl (paid directly to bank account)",
+    "benefits": "₹5,000 for 1st child; ₹6,000 for 2nd child if a girl",
     "application_url": "https://pmmvy.wcd.gov.in",
     "source": "myscheme",
     "source_url": "https://pmmvy.wcd.gov.in",
@@ -1177,7 +1177,7 @@
   {
     "title": "PM SVANidhi Scheme",
     "slug": "pm-svanidhi-scheme",
-    "description": "Micro credit scheme providing affordable loans to street vendors to resume their livelihoods after COVID-19.",
+    "description": "Working loans for street vendors (extended to March 2030) plus UPI-linked RuPay credit cards.",
     "category": "employment",
     "level": "central",
     "tags": [
@@ -1204,7 +1204,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Collateral free working capital loan of Rs.10000 to Rs.50000",
+    "benefits": "Loans of ₹15,000, ₹25,000, and ₹50,000 with no guarantee, plus RuPay card up to ₹30,000",
     "application_url": "https://pmsvanidhi.mohua.gov.in",
     "source": "myscheme",
     "source_url": "https://pmsvanidhi.mohua.gov.in",
@@ -1225,8 +1225,8 @@
   {
     "title": "Startup India",
     "slug": "startup-india",
-    "description": "Government initiative to build a strong ecosystem for nurturing innovation and startups in India.",
-    "category": "youth",
+    "description": "Tax relief, easier rules, and funding support to help Indians start and grow a new business.",
+    "category": "employment",
     "level": "central",
     "tags": [
       "startup",
@@ -1253,7 +1253,7 @@
       "is_student": false,
       "is_differently_abled": false
     },
-    "benefits": "Tax exemption, funding support and simplified regulations for startups",
+    "benefits": "Simpler business rules, patent fee discounts, and funding support for new businesses",
     "application_url": "https://startupindia.gov.in",
     "source": "myscheme",
     "source_url": "https://startupindia.gov.in",
@@ -72737,7 +72737,7 @@
   {
     "title": "Pradhan Mantri Matru Vandana Yojana",
     "slug": "pmmvy",
-    "description": "Maternity cash support for pregnant and lactating mothers for their first child, and for a second child if she is a girl (under PMMVY 2.0).",
+    "description": "Cash help for pregnant and new mothers for their first child, and for a second child if she is a girl (PMMVY 2.0).",
     "category": "women",
     "level": "central",
     "tags": [
@@ -72763,7 +72763,7 @@
       "is_student": false,
       "is_differently_abled": true
     },
-    "benefits": "₹5,000 for the first child and ₹6,000 for a second child if it is a girl (paid directly to bank account)",
+    "benefits": "₹5,000 for 1st child; ₹6,000 for 2nd child if a girl",
     "application_url": "https://pmmvy.wcd.gov.in",
     "source": "myscheme",
     "source_url": "https://www.myscheme.gov.in/schemes/pmmvy",

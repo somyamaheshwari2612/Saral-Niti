@@ -287,7 +287,7 @@ const FLAGSHIP_SCHEMES_HI = {
   'pm kisan samman nidhi': {
     title: 'पीएम किसान सम्मान निधि',
     ministry: 'खेती और किसान मंत्रालय',
-    desc: 'छोटे और कम ज़मीन वाले किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 सीधे बैंक खाते में।',
+    desc: 'सभी ज़मीन वाले किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 सीधे बैंक खाते में (टैक्स देने वालों को छोड़कर)।',
     benefits: 'हर साल ₹6,000 सीधे खाते में (₹2,000 × 3 किस्त)'
   },
   'pm awas yojana urban': {
@@ -305,14 +305,14 @@ const FLAGSHIP_SCHEMES_HI = {
   'ayushman bharat pm-jay': {
     title: 'आयुष्मान भारत (PM-JAY)',
     ministry: 'स्वास्थ्य मंत्रालय',
-    desc: 'जरूरतमंद परिवारों को सरकारी और जुड़े हुए प्राइवेट अस्पतालों में ₹5 लाख तक मुफ़्त इलाज।',
-    benefits: 'हर परिवार को हर साल ₹5 लाख तक मुफ़्त अस्पताल इलाज'
+    desc: 'ज़रूरतमंद परिवारों और 70+ साल के सभी नागरिकों को ₹5 लाख तक मुफ़्त अस्पताल इलाज।',
+    benefits: 'हर साल ₹5 लाख मुफ़्त इलाज (70+ बुज़ुर्गों को अतिरिक्त ₹5 लाख)'
   },
   'pm mudra yojana': {
     title: 'पीएम मुद्रा योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'छोटी दुकान, घर का काम या बिज़नेस शुरू करने के लिए बिना गारंटी ₹10 लाख तक आसान लोन।',
-    benefits: 'बिना गारंटी लोन: शिशु ₹50 हजार, किशोर ₹5 लाख, तरुण ₹10 लाख'
+    desc: 'छोटी दुकान या बिज़नेस के लिए बिना गारंटी ₹20 लाख तक आसान लोन।',
+    benefits: 'शिशु ₹50,000, किशोर ₹5 लाख, तरुण ₹10 लाख, तरुण प्लस ₹10–₹20 लाख'
   },
   'national scholarship portal': {
     title: 'नेशनल स्कॉलरशिप पोर्टल (NSP)',
@@ -404,11 +404,23 @@ const FLAGSHIP_SCHEMES_HI = {
     desc: 'गर्भवती और नई माताओं को पहले बच्चे और दूसरी बेटी के जन्म पर पैसों की मदद।',
     benefits: 'पहले बच्चे पर ₹5,000 और दूसरी बेटी होने पर ₹6,000 सीधे खाते में'
   },
+  'vb–g ram g (formerly mgnrega)': {
+    title: 'वीबी–जी राम जी (पहले मनरेगा)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव के परिवारों को हर साल 125 दिन का पक्का काम (पुराने जॉब कार्ड मान्य रहेंगे)।',
+    benefits: 'घर के पास साल में 125 दिन काम और सीधी मज़दूरी खाते में'
+  },
   'pm svanidhi': {
     title: 'पीएम स्वनिधि योजना',
     ministry: 'आवास और शहरी मंत्रालय',
-    desc: 'रेहड़ी-पटरी और छोटे दुकानदारों को बिना गारंटी काम चलाने के लिए सस्ता लोन।',
-    benefits: '₹10 हजार, ₹20 हजार और ₹50 हजार तक बिना गारंटी लोन'
+    desc: 'रेहड़ी-पटरी वालों को बिना गारंटी लोन (मार्च 2030 तक) और ₹30,000 तक RuPay क्रेडिट कार्ड।',
+    benefits: '₹15,000, ₹25,000 और ₹50,000 लोन + ₹30,000 तक UPI RuPay कार्ड'
+  },
+  'pm svanidhi scheme': {
+    title: 'पीएम स्वनिधि योजना',
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'रेहड़ी-पटरी वालों को बिना गारंटी लोन (मार्च 2030 तक) और ₹30,000 तक RuPay क्रेडिट कार्ड।',
+    benefits: '₹15,000, ₹25,000 और ₹50,000 लोन + ₹30,000 तक UPI RuPay कार्ड'
   },
   'skill india mission': {
     title: 'स्किल इंडिया मिशन',
@@ -544,6 +556,8 @@ function openPassbookDrawer() {
   renderPassbookDrawer();
   overlay.style.display = 'flex';
   document.body.style.overflow = 'hidden';
+  const chatWidget = document.getElementById('chatbot-widget');
+  if (chatWidget) chatWidget.style.visibility = 'hidden';
 }
 
 function closePassbookDrawer(event) {
@@ -551,6 +565,8 @@ function closePassbookDrawer(event) {
   const overlay = document.getElementById('passbookOverlay');
   if (overlay) overlay.style.display = 'none';
   document.body.style.overflow = '';
+  const chatWidget = document.getElementById('chatbot-widget');
+  if (chatWidget) chatWidget.style.visibility = '';
 }
 
 function removeSavedScheme(idx) {
@@ -575,6 +591,8 @@ function renderPassbookDrawer() {
 
   const list = getSavedSchemes();
   updatePassbookCountBadge();
+  const printBtn = document.getElementById('passbookPrintBtn');
+  if (printBtn) printBtn.disabled = list.length === 0;
 
   if (list.length === 0) {
     savedEl.innerHTML = `<div class="passbook-empty">No saved schemes yet. Tap the bookmark icon on any scheme card to build your personal Citizen Passbook.</div>`;
@@ -636,7 +654,11 @@ function formatSchemeCardHTML(s, idx) {
   const safeMinistry = escapeHtml(loc.ministry);
   const safeUrl = sanitizeUrl(s.application_url);
   const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
-  const applyLabel = isHi ? 'फ़ॉर्म भरें' : 'Apply';
+  const rawTitleLower = String(s.title || '').toLowerCase();
+  const isNoFormProgram = rawTitleLower.includes('samagra shiksha') || rawTitleLower.includes('pm poshan');
+  const applyLabel = isNoFormProgram
+    ? (isHi ? 'जानकारी देखें' : 'View Details')
+    : (isHi ? 'फ़ॉर्म भरें' : 'Apply');
   const activeDotTitle = isHi ? 'चल रही योजना' : 'Active Scheme';
   const saved = isSchemeSaved(s.id || s._id || s.title);
 

@@ -49,25 +49,69 @@ UPDATES = [
         },
     },
     {
-        "match_titles": ["Mahatma Gandhi National Rural Employment Guarantee Act"],
+        "match_titles": [
+            "Mahatma Gandhi National Rural Employment Guarantee Act",
+            "VB–G RAM G (formerly MGNREGA)"
+        ],
         "set": {
-            "description": "Guarantees at least 100 days of paid manual work every year to rural households who apply for work.",
-            "benefits": "At least 100 days of paid work per year within 5 km of home, paid directly to bank account",
+            "title": "VB–G RAM G (formerly MGNREGA)",
+            "ministry": "Ministry of Rural Development",
+            "description": "Guarantees 125 days of paid rural work per year (replaced MGNREGA on July 1, 2026; existing job cards remain valid).",
+            "benefits": "Up to 125 days of paid work per year near home, sent directly to your bank account",
             "application_url": "https://nrega.nic.in",
         },
     },
     {
         "match_titles": ["PM Mudra Yojana"],
         "set": {
-            "description": "Easy loans up to ₹10 lakh to start or grow a small shop, home business, or workshop — no property guarantee needed.",
-            "benefits": "No-collateral loans: Shishu (up to ₹50,000), Kishore (₹50,000–₹5 lakh), Tarun (₹5–₹10 lakh)",
+            "description": "Easy loans up to ₹20 lakh to start or grow a small shop or business — no property guarantee needed.",
+            "benefits": "Shishu ₹50,000, Kishore ₹5 lakh, Tarun ₹10 lakh, Tarun Plus ₹10–₹20 lakh (repeat borrowers)",
             "application_url": "https://www.mudra.org.in",
+        },
+    },
+    {
+        "match_titles": ["PM SVANidhi Scheme", "PM SVANidhi"],
+        "set": {
+            "description": "Working loans for street vendors (extended to March 2030) plus UPI-linked RuPay credit cards.",
+            "benefits": "Loans of ₹15,000, ₹25,000, and ₹50,000 with no guarantee, plus RuPay card up to ₹30,000",
+            "application_url": "https://pmsvanidhi.mohua.gov.in",
+        },
+    },
+    {
+        "match_titles": ["Ayushman Bharat PM-JAY"],
+        "set": {
+            "description": "Free hospital care up to ₹5 lakh/year for eligible families — plus all citizens aged 70+ under Ayushman Vay Vandana.",
+            "benefits": "₹5 lakh/year free hospital care (extra ₹5 lakh top-up for seniors aged 70+)",
+            "application_url": "https://pmjay.gov.in",
+        },
+    },
+    {
+        "match_titles": ["PM Jan Dhan Yojana"],
+        "set": {
+            "description": "Zero-balance bank account with a free RuPay debit card, accident insurance, and small emergency loan.",
+            "benefits": "Zero-balance account, free RuPay card, ₹2 lakh accident cover, up to ₹10,000 emergency credit",
+        },
+    },
+    {
+        "match_titles": ["Startup India"],
+        "set": {
+            "category": "employment",
+            "description": "Tax relief, easier rules, and funding support to help Indians start and grow a new business.",
+            "benefits": "Simpler business rules, patent fee discounts, and funding support for new businesses",
+        },
+    },
+    {
+        "match_titles": ["Pradhan Mantri Matru Vandana Yojana", "PM Matru Vandana Yojana"],
+        "set": {
+            "description": "Cash help for pregnant and new mothers for their first child, and for a second child if she is a girl (PMMVY 2.0).",
+            "benefits": "₹5,000 for 1st child; ₹6,000 for 2nd child if a girl",
+            "application_url": "https://pmmvy.wcd.gov.in",
         },
     },
     {
         "match_titles": ["PM Kisan Samman Nidhi"],
         "set": {
-            "description": "Direct money help of ₹6,000 per year for farmers with small plots of land, sent straight to their bank account.",
+            "description": "Yearly ₹6,000 income support for all landholding farmer families (any plot size; tax-payer exclusions apply).",
             "benefits": "₹6,000 per year sent to your bank in 3 installments of ₹2,000",
         },
     },
@@ -83,6 +127,24 @@ UPDATES = [
         "set": {
             "description": "Money help for rural families to build a toilet at home.",
             "benefits": "₹12,000 money help to build a toilet",
+        },
+    },
+    {
+        "match_titles": ["PM Jeevan Jyoti Bima Yojana"],
+        "set": {
+            "benefits": "₹2 lakh life insurance cover for ₹436 per year",
+        },
+    },
+    {
+        "match_titles": ["PM Suraksha Bima Yojana"],
+        "set": {
+            "benefits": "₹2 lakh accidental death/disability cover for ₹20 per year",
+        },
+    },
+    {
+        "match_titles": ["National Scholarship Portal"],
+        "set": {
+            "benefits": "Scholarships of ₹1,000 to ₹20,000 per year sent to your bank",
         },
     },
     {

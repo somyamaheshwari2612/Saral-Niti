@@ -18,11 +18,11 @@ const I18N_TRANSLATIONS = {
     lang_toggle: "हिन्दी",
 
     // Hero Section
-    hero_badge: "Government Scheme Center • Direct Benefits in Your Bank Account",
+    hero_badge: "Govt Scheme Guide • In Simple Words",
     hero_title_1: "Find the Right",
     hero_title_2: "Government Scheme",
     hero_title_3: "In Simple Words for You & Family",
-    hero_sub: "Explore verified welfare schemes across farming, healthcare, education, and jobs — in simple language with zero paperwork confusion.",
+    hero_sub: "Explore public welfare schemes across farming, healthcare, education, and jobs — in simple language with zero paperwork confusion.",
     search_placeholder: "Search schemes by keyword, benefit, or state (e.g. Kisan, Scholarship, PM Awas)...",
     search_btn: "Search",
     popular_label: "Most Searched:",
@@ -37,7 +37,7 @@ const I18N_TRANSLATIONS = {
     stat_active_schemes: "Govt Schemes",
     stat_target_sectors: "Key Sectors",
     stat_official_free: "Free & Ad-Free",
-    stat_ai_fraud: "Direct .gov.in Links",
+    stat_ai_fraud: "Direct Portal Links",
     hero_independent_note: "Independent civic discovery tool curated from public data. Always confirm final eligibility on the linked .gov.in portal.",
 
     // Scheme Directory Headings & Categories
@@ -46,15 +46,15 @@ const I18N_TRANSLATIONS = {
     sec_schemes_sub: "Find government support for farming, studies, healthcare, pension, and small business",
     cat_all: "All Categories",
     cat_agri: "Agriculture",
-    cat_health: "Healthcare",
+    cat_health: "Health",
     cat_edu: "Education",
     cat_housing: "Housing",
     cat_employment: "Employment",
-    cat_women: "Women & Kids",
-    cat_financial: "Loans & Money Help",
-    cat_elderly: "Senior Citizens",
-    cat_youth: "Youth & Skill",
-    cat_disability: "Support for Persons with Disabilities",
+    cat_women: "Women",
+    cat_financial: "Financial",
+    cat_elderly: "Elderly",
+    cat_youth: "Youth",
+    cat_disability: "Disability Help",
 
     // Filter Controls
     btn_adv_filters: "More Filters",
