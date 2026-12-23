@@ -191,16 +191,16 @@ let autoScrollObserver = null;
 let isServerBrowsing = true; // True when browsing master DB; False when browsing client-side filter/search array
 
 const CATEGORY_ICONS = {
-  agriculture: '🌾',
-  health: '🏥',
-  education: '📚',
-  housing: '🏠',
-  employment: '💼',
-  women: '👩',
-  financial: '💰',
-  elderly: '👴',
-  youth: '🧑',
-  disability: '♿'
+  agriculture: '<i class="fa-solid fa-seedling"></i>',
+  health: '<i class="fa-solid fa-heart-pulse"></i>',
+  education: '<i class="fa-solid fa-graduation-cap"></i>',
+  housing: '<i class="fa-solid fa-house"></i>',
+  employment: '<i class="fa-solid fa-briefcase"></i>',
+  women: '<i class="fa-solid fa-person-dress"></i>',
+  financial: '<i class="fa-solid fa-indian-rupee-sign"></i>',
+  elderly: '<i class="fa-solid fa-person-cane"></i>',
+  youth: '<i class="fa-solid fa-user-graduate"></i>',
+  disability: '<i class="fa-solid fa-wheelchair"></i>'
 };
 
 function renderSkeletons() {
@@ -1629,7 +1629,7 @@ function openModal(s) {
   const eligEl = document.getElementById('modalEligibility');
   const tagsEl = document.getElementById('modalTags');
 
-  if (catEl) catEl.textContent = icon + ' ' + (s.category || '').toUpperCase();
+  if (catEl) catEl.innerHTML = icon + ' ' + escapeHtml((s.category || '').toUpperCase());
   if (titleEl) titleEl.textContent = s.title || '';
   if (minEl) minEl.textContent = (s.ministry || '') + (s.launched_year ? ' • Launched ' + s.launched_year : '');
 

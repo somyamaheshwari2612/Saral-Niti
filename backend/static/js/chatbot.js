@@ -106,7 +106,7 @@ function initChatbot() {
       <div class="chat-header">
         <div class="chat-header-info">
           <div class="chat-avatar">
-            <span>🇮🇳</span>
+            <i class="fa-solid fa-landmark" style="font-size:16px;"></i>
           </div>
           <div>
             <div class="chat-title">Saral Niti Sahayak</div>
@@ -147,7 +147,7 @@ function initChatbot() {
             </button>
           </div>
           <div class="bot-msg">
-            Namaste! 🙏 I am your <strong>Saral Niti Sahayak</strong>. 
+            Namaste! I am your <strong>Saral Niti Sahayak</strong>.
             You can type or speak in <strong>Hindi, Hinglish, or English</strong>.
             Ask me about any central or state government scheme, eligibility, or benefits!
           </div>
@@ -155,10 +155,10 @@ function initChatbot() {
         
         <!-- INITIAL QUICK PROMPTS -->
         <div class="chat-quick-tags" id="chatQuickTags">
-          <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')">🌾 PM-KISAN Farmer Support</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')">🏥 Ayushman ₹5 Lakh Health Cover</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')">📚 Scholarships for Students</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')">🏠 PM Awas Housing Scheme</button>
+          <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')"><i class="fa-solid fa-seedling"></i> PM-KISAN Farmer Support</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')"><i class="fa-solid fa-heart-pulse"></i> Ayushman ₹5 Lakh Health Cover</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')"><i class="fa-solid fa-graduation-cap"></i> Scholarships for Students</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')"><i class="fa-solid fa-house"></i> PM Awas Housing Scheme</button>
         </div>
       </div>
 
@@ -773,7 +773,7 @@ function initSpeechRecognition() {
     const micBtn = document.getElementById('chatMicBtn');
     const input = document.getElementById('chat-input');
     if (micBtn) micBtn.classList.add('recording');
-    if (input) input.placeholder = '🎙️ Listening... (Aap bol sakte hain)';
+    if (input) input.placeholder = 'Listening... (Aap bol sakte hain)';
   };
 
   rec.onresult = (event) => {
@@ -875,7 +875,7 @@ async function startChatMediaRecorder() {
     const micBtn = document.getElementById('chatMicBtn');
     const input = document.getElementById('chat-input');
     if (micBtn) micBtn.classList.add('recording');
-    if (input) input.placeholder = '🎙️ Listening... (Tap mic when done)';
+    if (input) input.placeholder = 'Listening... (Tap mic when done)';
   } catch (err) {
     console.error('Failed to start chat voice recording:', err);
     stopChatMediaRecorder(false);
@@ -1298,14 +1298,14 @@ function resetChatConversation() {
         </button>
       </div>
       <div class="bot-msg">
-        Namaste! 🙏 Started a fresh conversation. Ask me about any central or state government scheme, eligibility, or benefits!
+        Namaste! Started a fresh conversation. Ask me about any central or state government scheme, eligibility, or benefits!
       </div>
     </div>
     <div class="chat-quick-tags" id="chatQuickTags">
-      <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')">🌾 PM-KISAN Farmer Support</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')">🏥 Ayushman ₹5 Lakh Health Cover</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')">📚 Scholarships for Students</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')">🏠 PM Awas Housing Scheme</button>
+      <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')"><i class="fa-solid fa-seedling"></i> PM-KISAN Farmer Support</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')"><i class="fa-solid fa-heart-pulse"></i> Ayushman ₹5 Lakh Health Cover</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')"><i class="fa-solid fa-graduation-cap"></i> Scholarships for Students</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')"><i class="fa-solid fa-house"></i> PM Awas Housing Scheme</button>
     </div>
   `;
   const input = document.getElementById('chat-input');

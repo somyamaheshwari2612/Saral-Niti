@@ -36,7 +36,7 @@
   </script>
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <link rel="stylesheet" href="./css/main.css?v=1.6">
+  <link rel="stylesheet" href="./css/main.css?v=1.7">
 </head>
 <body id="base">
 
@@ -173,11 +173,11 @@
         <button class="trend-chip trend-chip-highlight" onclick="openEligibilityModal()">
           <i class="fa-solid fa-wand-magic-sparkles"></i> <strong data-i18n="chip_eligibility">Check Eligibility</strong>
         </button>
-        <button class="trend-chip" onclick="quickSearch('farmer')"><span data-i18n="chip_kisan">🌾 PM Kisan</span></button>
-        <button class="trend-chip" onclick="quickSearch('ayushman')"><span data-i18n="chip_ayushman">🏥 Ayushman Bharat</span></button>
-        <button class="trend-chip" onclick="quickSearch('scholarship')"><span data-i18n="chip_scholarships">📚 Scholarships</span></button>
-        <button class="trend-chip" onclick="quickSearch('women')"><span data-i18n="chip_women">👩 Women Welfare</span></button>
-        <button class="trend-chip" onclick="quickSearch('housing')"><span data-i18n="chip_housing">🏠 Awas Yojana</span></button>
+        <button class="trend-chip" onclick="quickSearch('farmer')"><i class="fa-solid fa-seedling"></i> <span data-i18n="chip_kisan">PM Kisan</span></button>
+        <button class="trend-chip" onclick="quickSearch('ayushman')"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="chip_ayushman">Ayushman Bharat</span></button>
+        <button class="trend-chip" onclick="quickSearch('scholarship')"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="chip_scholarships">Scholarships</span></button>
+        <button class="trend-chip" onclick="quickSearch('women')"><i class="fa-solid fa-person-dress"></i> <span data-i18n="chip_women">Women Welfare</span></button>
+        <button class="trend-chip" onclick="quickSearch('housing')"><i class="fa-solid fa-house"></i> <span data-i18n="chip_housing">Awas Yojana</span></button>
       </div>
     </div>
 
@@ -242,37 +242,37 @@
   <div class="filters-scroll-wrap">
     <div class="filters">
       <button class="filter-btn active" data-category="all" onclick="filterByCategory('all', this)">
-        <span data-i18n="cat_all">✨ All Categories</span>
+        <i class="fa-solid fa-grip"></i> <span data-i18n="cat_all">All Categories</span>
       </button>
       <button class="filter-btn" data-category="agriculture" onclick="filterByCategory('agriculture', this)">
-        <span data-i18n="cat_agri">🌾 Agriculture</span>
+        <i class="fa-solid fa-seedling"></i> <span data-i18n="cat_agri">Agriculture</span>
       </button>
       <button class="filter-btn" data-category="health" onclick="filterByCategory('health', this)">
-        <span data-i18n="cat_health">🏥 Healthcare</span>
+        <i class="fa-solid fa-heart-pulse"></i> <span data-i18n="cat_health">Healthcare</span>
       </button>
       <button class="filter-btn" data-category="education" onclick="filterByCategory('education', this)">
-        <span data-i18n="cat_edu">📚 Education</span>
+        <i class="fa-solid fa-graduation-cap"></i> <span data-i18n="cat_edu">Education</span>
       </button>
       <button class="filter-btn" data-category="housing" onclick="filterByCategory('housing', this)">
-        <span data-i18n="cat_housing">🏠 Housing</span>
+        <i class="fa-solid fa-house"></i> <span data-i18n="cat_housing">Housing</span>
       </button>
       <button class="filter-btn" data-category="employment" onclick="filterByCategory('employment', this)">
-        <span data-i18n="cat_employment">💼 Employment</span>
+        <i class="fa-solid fa-briefcase"></i> <span data-i18n="cat_employment">Employment</span>
       </button>
       <button class="filter-btn" data-category="women" onclick="filterByCategory('women', this)">
-        <span data-i18n="cat_women">👩 Women & Child</span>
+        <i class="fa-solid fa-person-dress"></i> <span data-i18n="cat_women">Women & Child</span>
       </button>
       <button class="filter-btn" data-category="financial" onclick="filterByCategory('financial', this)">
-        <span data-i18n="cat_financial">💰 Financial Aid</span>
+        <i class="fa-solid fa-indian-rupee-sign"></i> <span data-i18n="cat_financial">Financial Aid</span>
       </button>
       <button class="filter-btn" data-category="elderly" onclick="filterByCategory('elderly', this)">
-        <span data-i18n="cat_elderly">👴 Senior Citizens</span>
+        <i class="fa-solid fa-person-cane"></i> <span data-i18n="cat_elderly">Senior Citizens</span>
       </button>
       <button class="filter-btn" data-category="youth" onclick="filterByCategory('youth', this)">
-        <span data-i18n="cat_youth">🧑 Youth & Skill</span>
+        <i class="fa-solid fa-user-graduate"></i> <span data-i18n="cat_youth">Youth & Skill</span>
       </button>
       <button class="filter-btn" data-category="disability" onclick="filterByCategory('disability', this)">
-        <span data-i18n="cat_disability">♿ Divyangjan</span>
+        <i class="fa-solid fa-wheelchair"></i> <span data-i18n="cat_disability">Divyangjan</span>
       </button>
     </div>
   </div>
@@ -1447,10 +1447,10 @@
 </div>
 
 
-  <script src="./js/i18n.js?v=1.3"></script>
+  <script src="./js/i18n.js?v=1.7"></script>
   <script src="./js/family_vault.js?v=1.3"></script>
-  <script src="./js/main.js?v=1.8"></script>
-  <script src="./js/chatbot.js?v=1.5"></script>
+  <script src="./js/main.js?v=1.9"></script>
+  <script src="./js/chatbot.js?v=1.6"></script>
 
 </body>
 </html>

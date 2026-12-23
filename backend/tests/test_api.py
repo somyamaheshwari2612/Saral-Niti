@@ -1217,20 +1217,12 @@ def test_browser_ui_offline_resilience_and_footer_i18n(client=None):
     assert "Ayushman Bharat PM-JAY" in main_code
     assert "offline_banner_text" in main_code
 
-    # 3. Verify base.css contains zero-dependency FontAwesome icon fallbacks
+    # 3. Verify base.css no longer overrides FontAwesome vector icons with emoji glyphs
     base_css_path = os.path.join(base_dir, "static", "css", "base.css")
     with open(base_css_path, "r", encoding="utf-8") as f:
         base_css = f.read()
 
-    icon_glyphs = [
-        ".fa-file-shield::before",
-        ".fa-robot::before",
-        ".fa-message::before",
-        ".fa-hand-holding-dollar::before",
-        ".fa-user-check::before"
-    ]
-    for ig in icon_glyphs:
-        assert ig in base_css, f"Missing offline icon fallback: {ig}"
+    assert 'content: "🎙️"' not in base_css, "Emoji override should be removed so vector FontAwesome icons render"
 
     # 4. Verify dark-mode.css includes proper contrast for advanced filters and quick pills
     dark_css_path = os.path.join(base_dir, "static", "css", "dark-mode.css")
