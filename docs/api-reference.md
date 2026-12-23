@@ -357,7 +357,7 @@ Multilingual conversational welfare assistant supporting code-mixed Hinglish, dy
 - **Behavior Notes:**
   - Pure greetings (`namaste`, `hi`, `hello`) use `engine: "greeting_fast_path"` with zero scheme cards and do not consume AI quota.
   - Gibberish / off-topic inputs use `engine: "clarification_guard"` with zero scheme cards.
-  - Standalone queries are cached in memory for 15 minutes (`engine: "gemini-cache"`, `cache_hit: true`).
+  - Standalone queries are cached for 15 minutes in **Upstash Redis** (`saral:chat:*`, shared across Vercel serverless instances) with a bounded in-memory L1 fallback (`engine: "gemini-cache"`, `cache_hit: true`).
   - Explicit language requests inside the message (e.g. `"tell in Hindi"`) always override `preferred_lang` and `ui_lang`.
 - **Body:**
 ```json

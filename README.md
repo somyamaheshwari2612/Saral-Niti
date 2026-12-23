@@ -38,7 +38,7 @@ Built with ❤️ by a team of 4 — GLA University, Mathura
 India provides thousands of central and state government welfare schemes — yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
 
 **Saral Niti** (Hindi for *"Simple Policy"*) solves this challenge by providing:
-- A searchable database of **4,800+ catalogued schemes** across all 28 States & 8 Union Territories
+- A searchable database of **4,808 active catalogued schemes** (deduplicated from 4,847; 2,930 text fields cleaned) across all 28 States & 8 Union Territories
 - An above-the-fold **State/UT & Multi-Dimensional Filter Engine** spanning demographics, geography, socio-economic standing, education, trades, benefit types, and small businesses
 - A **Multilingual Voice-Enabled Chatbot** with a **12-language reply picker**, safe Markdown rendering, garbage/off-topic guards, BM25 SQLite FTS5 grounding, and a bounded TTL response cache
 - An **8-Language Site UI Selector** (`English`, `हिन्दी`, `मराठी`, `বাংলা`, `தமிழ்`, `తెలుగు`, `ગુજરાતી`, `ಕನ್ನಡ`) with spoken Hindustani & plain-English copy
@@ -55,13 +55,13 @@ India provides thousands of central and state government welfare schemes — yet
 | 🔍 **High-Speed Scheme Explorer** | Sub-millisecond keyword search (SQLite FTS5) with seamless 24-batch infinite scrolling (auto-loads at 18th scheme, re-arms on language switch) |
 | 🎛️ **State & Multi-Dimensional Filters** | Visible all-India (28 States + 8 UTs) dropdown plus 6-card drawer filtering age, social categories, vulnerabilities, ration card, education, and trades |
 | 🌐 **8-Language UI & Plain Copy** | Site selector for EN, HI, MR, BN, TA, TE, GU, KN with spoken Hindustani & plain-English copy and 27 pre-translated Page-1 Hindi flagship cards |
-| 🎙️ **Multilingual Voice Chatbot** | 12-language reply picker, safe Markdown renderer, scroll-to-top-of-reply, Indic-aware TTS, garbage/off-topic guards, BM25 FTS5 RAG & 15-min TTL response cache |
+| 🎙️ **Multilingual Voice Chatbot** | 12-language reply picker, safe Markdown renderer, scroll-to-top-of-reply, Indic-aware TTS, garbage/off-topic guards, BM25 FTS5 RAG & **Upstash Redis cross-instance 15-min TTL cache** (L1 in-memory fallback) |
 | 🎯 **Check If You Qualify Calculator** | Multi-factor questionnaire with strict ration-card & reserved-category exclusions, transparent reasons, and 24-card pagination |
 | 🛡️ **Last-Mile Pre-Flight Audit** | Proactive diagnostic engine preventing departmental failure traps (Aadhaar-NPCI bank mapping, passbook spelling discrepancies, expired certificates, statutory tax exclusions) |
 | 🛡️ **Scam & Fake Scheme Checker** | Instant (`<5ms`) deterministic URL (exact TLD validation) & SMS/WhatsApp hoax rules plus Gemini (`gemini-3.5-flash-lite`) fallback for ambiguous inputs |
 | 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with individual **9 RPM / 100 RPD** guards per Groq model & anti-hallucination query normalizer |
 | 📑 **Citizen Passbook & Family Vault** | Standalone slide-over **Passbook** drawer (bookmark schemes on cards, consolidated printable document checklist) plus multi-member **Family Welfare Passbook** |
-| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js v2.3`), network-first with offline cache fallback, 12 embedded starter schemes & `localStorage` cache (up to 350 schemes) |
+| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js v2.6`), network-first with offline cache fallback, 12 embedded starter schemes & `localStorage` cache (up to 350 schemes) |
 | 🌙 **Theme & Accessibility** | Dark mode with persistent session state and zero flash of unstyled content (FOUC) |
 | 🚀 **All-in-One Vercel Deployment** | Static frontend + Flask Python serverless API (`/api/index.py`) on a single Vercel domain with read-only SQLite FTS5 & Upstash Redis rate limiting (Render blueprint still included as legacy option) |
 
@@ -161,6 +161,7 @@ Saral-Niti/
 │   │   ├── voice.py           # 3-tier cascading Whisper STT & query normalizer
 │   │   └── schemes.py         # Scheme lookup and search endpoints
 │   ├── scripts/
+│   │   ├── audit_and_clean_dataset.py # Full-dataset dedup, pipe/entity cleanup & jargon audit
 │   │   ├── build_frontend.py  # Synchronizes standalone frontend distribution
 │   │   ├── hygiene_batch_b.py # Idempotent dataset hygiene (closed/renamed/jargon cleanup)
 │   │   └── seed_db.py         # Fast database seeder
