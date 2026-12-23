@@ -35,10 +35,26 @@
         </button>
       </li>
       <li>
-        <button class="nav-lang-btn" onclick="toggleLanguage()" id="langToggleBtn" type="button" title="Switch Language / भाषा बदलें">
-          <i class="fa-solid fa-language"></i>
-          <span id="langToggleText">हिन्दी</span>
+        <button class="nav-passbook-btn" onclick="openPassbookDrawer()" type="button" title="Saved Schemes & Document Checklist">
+          <i class="fa-solid fa-bookmark"></i>
+          <span data-i18n="nav_passbook">Passbook</span>
+          <span class="passbook-count-badge" id="passbookCountBadge" style="display:none;">0</span>
         </button>
+      </li>
+      <li>
+        <div class="nav-lang-wrap" title="Switch Site Language / भाषा बदलें">
+          <i class="fa-solid fa-globe" style="font-size:12px;opacity:0.8;"></i>
+          <select id="siteLangSelect" class="nav-lang-select" onchange="setLanguage(this.value)" aria-label="Select site language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी</option>
+            <option value="bn">বাংলা</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="gu">ગુજરાતી</option>
+            <option value="kn">ಕನ್ನಡ</option>
+          </select>
+        </div>
       </li>
       <li>
         <div class="dark-toggle" onclick="toggleDarkMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDarkMode();}" role="button" tabindex="0" aria-label="Toggle Dark or Light Mode" title="Toggle Dark/Light Mode">

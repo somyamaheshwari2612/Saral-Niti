@@ -467,6 +467,161 @@ function getLocalizedSchemeFields(s, isHi) {
   };
 }
 
+// ══════════════════════════════════════════════════
+//  STANDALONE CITIZEN PASSBOOK (Saved Schemes + Document Checklist)
+// ══════════════════════════════════════════════════
+const SAVED_SCHEMES_KEY = 'saral_saved_schemes';
+
+function getSavedSchemes() {
+  try {
+    const raw = localStorage.getItem(SAVED_SCHEMES_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSavedSchemes(list) {
+  try {
+    localStorage.setItem(SAVED_SCHEMES_KEY, JSON.stringify(list));
+  } catch (e) {}
+  updatePassbookCountBadge();
+}
+
+function isSchemeSaved(id) {
+  const target = String(id || '');
+  return getSavedSchemes().some(s => String(s.id || s._id) === target);
+}
+
+function toggleSaveSchemeByIndex(idx, btnEl, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  const s = currentSchemesList[idx];
+  if (!s) return;
+  const key = String(s.id || s._id || s.title);
+  let list = getSavedSchemes();
+  const exists = list.findIndex(item => String(item.id || item._id || item.title) === key);
+  if (exists >= 0) {
+    list.splice(exists, 1);
+    if (btnEl) {
+      btnEl.classList.remove('saved');
+      btnEl.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
+      btnEl.title = 'Save to Passbook';
+    }
+  } else {
+    list.unshift({
+      id: s.id || s._id,
+      title: s.title,
+      category: s.category,
+      ministry: s.ministry,
+      benefits: s.benefits,
+      application_url: s.application_url,
+      documents_required: s.documents_required || s.documents || []
+    });
+    if (btnEl) {
+      btnEl.classList.add('saved');
+      btnEl.innerHTML = '<i class="fa-solid fa-bookmark"></i>';
+      btnEl.title = 'Saved in Passbook';
+    }
+  }
+  saveSavedSchemes(list);
+}
+
+function updatePassbookCountBadge() {
+  const badge = document.getElementById('passbookCountBadge');
+  if (!badge) return;
+  const count = getSavedSchemes().length;
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+function openPassbookDrawer() {
+  const overlay = document.getElementById('passbookOverlay');
+  if (!overlay) return;
+  renderPassbookDrawer();
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+}
+
+function closePassbookDrawer(event) {
+  if (event && event.target && event.target.id !== 'passbookOverlay') return;
+  const overlay = document.getElementById('passbookOverlay');
+  if (overlay) overlay.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function removeSavedScheme(idx) {
+  const list = getSavedSchemes();
+  list.splice(idx, 1);
+  saveSavedSchemes(list);
+  renderPassbookDrawer();
+  // Refresh card bookmark icons in view
+  const grid = document.getElementById('schemesGrid');
+  if (grid && currentSchemesList.length > 0) {
+    const count = document.querySelectorAll('#schemesGrid .scheme-card').length;
+    const visible = currentSchemesList.slice(0, Math.max(count, Math.min(PAGE_SIZE, currentSchemesList.length)));
+    grid.innerHTML = visible.map((s, i) => formatSchemeCardHTML(s, i)).join('');
+    if (typeof setupAutoScrollObserver === 'function') setupAutoScrollObserver();
+  }
+}
+
+function renderPassbookDrawer() {
+  const savedEl = document.getElementById('passbookSavedList');
+  const docsEl = document.getElementById('passbookDocsList');
+  if (!savedEl || !docsEl) return;
+
+  const list = getSavedSchemes();
+  updatePassbookCountBadge();
+
+  if (list.length === 0) {
+    savedEl.innerHTML = `<div class="passbook-empty">No saved schemes yet. Tap the bookmark icon on any scheme card to build your personal Citizen Passbook.</div>`;
+    docsEl.innerHTML = `<li class="passbook-empty">Save one or more schemes to generate your combined document checklist.</li>`;
+    return;
+  }
+
+  savedEl.innerHTML = list.map((s, idx) => `
+    <div class="passbook-item">
+      <div class="passbook-item-info">
+        <div class="passbook-item-title">${escapeHtml(s.title || '')}</div>
+        <div class="passbook-item-meta">${escapeHtml(s.ministry || s.category || '')}</div>
+      </div>
+      <div class="passbook-item-actions">
+        <a href="${sanitizeUrl(s.application_url)}" target="_blank" rel="noopener noreferrer" class="passbook-item-link" title="Open Official Portal"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <button type="button" class="passbook-item-remove" onclick="removeSavedScheme(${idx})" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+    </div>
+  `).join('');
+
+  const docSet = new Set();
+  list.forEach(s => {
+    const docs = Array.isArray(s.documents_required) ? s.documents_required : [];
+    docs.forEach(d => {
+      const clean = String(d || '').trim();
+      if (clean) docSet.add(clean);
+    });
+  });
+
+  if (docSet.size === 0) {
+    docSet.add('Aadhaar Card (with active mobile number)');
+    docSet.add('Bank Passbook (NPCI DBT linked)');
+    docSet.add('Passport-size photograph');
+  }
+
+  docsEl.innerHTML = Array.from(docSet).map(doc => `
+    <li class="passbook-doc-item">
+      <label><input type="checkbox"> <span>${escapeHtml(doc)}</span></label>
+    </li>
+  `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', updatePassbookCountBadge);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePassbookDrawer();
+});
+
 function formatSchemeCardHTML(s, idx) {
   const icon = CATEGORY_ICONS[s.category] || '🏛';
   const rawCatKey = String(s.category || 'general').toLowerCase();
@@ -483,6 +638,7 @@ function formatSchemeCardHTML(s, idx) {
   const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
   const applyLabel = isHi ? 'फ़ॉर्म भरें' : 'Apply';
   const activeDotTitle = isHi ? 'चल रही योजना' : 'Active Scheme';
+  const saved = isSchemeSaved(s.id || s._id || s.title);
 
   return `
     <div class="scheme-card fade-in-card" data-index="${idx}" tabindex="0" role="button" aria-label="View details for ${safeTitle}">
@@ -492,7 +648,12 @@ function formatSchemeCardHTML(s, idx) {
             <span class="category-badge cat-${safeCat}">${icon} ${catLabel}</span>
             <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सीधी बात' : 'Simple Summary'}</span>
           </div>
-          <div class="active-dot" title="${activeDotTitle}"></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="card-bookmark-btn ${saved ? 'saved' : ''}" onclick="toggleSaveSchemeByIndex(${idx}, this, event)" aria-label="Save to Citizen Passbook" title="${saved ? 'Saved in Passbook' : 'Save to Passbook'}">
+              <i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i>
+            </button>
+            <div class="active-dot" title="${activeDotTitle}"></div>
+          </div>
         </div>
         <div class="card-title">${safeTitle}</div>
         <div class="card-desc" title="${escapeHtml(loc.desc || '')}">${safeDesc}</div>

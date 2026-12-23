@@ -848,3 +848,21 @@ html.dark-mode .chat-body {
   background: #0B132B;
 }
 
+/* Wave 4: Passbook Drawer & Multi-Language Navbar Controls */
+html.dark-mode .nav-passbook-btn { color: #CBD5E1; border-color: #334155; }
+html.dark-mode .nav-passbook-btn:hover { color: #FFA559; border-color: #FF6B00; }
+html.dark-mode .nav-lang-wrap { background: #1E293B; border-color: #334155; color: #F1F5F9; }
+html.dark-mode .nav-lang-select option { background: #0F172A; color: #F1F5F9; }
+html.dark-mode .card-bookmark-btn { border-color: #334155; color: #94A3B8; }
+html.dark-mode .card-bookmark-btn.saved { background: rgba(255,107,0,0.2); border-color: #FF6B00; color: #FFA559; }
+html.dark-mode .passbook-drawer { background: #0F172A; color: #F1F5F9; }
+html.dark-mode .passbook-action-btn { background: #1E293B; border-color: #334155; color: #E2E8F0; }
+html.dark-mode .passbook-action-btn.primary { background: #FF6B00; border-color: #FF6B00; color: #FFFFFF; }
+html.dark-mode .passbook-item { background: #1E293B; border-color: #334155; }
+html.dark-mode .passbook-item-title { color: #F8FAFC; }
+html.dark-mode .passbook-item-meta { color: #94A3B8; }
+html.dark-mode .passbook-item-link,
+html.dark-mode .passbook-item-remove { background: #0F172A; border-color: #334155; color: #CBD5E1; }
+html.dark-mode .passbook-doc-item label { color: #E2E8F0; }
+html.dark-mode .passbook-empty { background: #1E293B; color: #94A3B8; }
+
