@@ -865,4 +865,5 @@ html.dark-mode .passbook-item-link,
 html.dark-mode .passbook-item-remove { background: #0F172A; border-color: #334155; color: #CBD5E1; }
 html.dark-mode .passbook-doc-item label { color: #E2E8F0; }
 html.dark-mode .passbook-empty { background: #1E293B; color: #94A3B8; }
+html.dark-mode #langBetaBanner { background: rgba(245, 158, 11, 0.14) !important; color: #FCD34D !important; border-bottom-color: rgba(245, 158, 11, 0.3) !important; }
 

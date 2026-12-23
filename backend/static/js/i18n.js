@@ -628,6 +628,27 @@ const SITE_TO_CHAT_LANG = {
   ta: 'Tamil', te: 'Telugu', gu: 'Gujarati', kn: 'Kannada'
 };
 
+const BETA_LANG_NOTICES = {
+  mr: 'बीटा आवृत्ती: मराठी अनुवाद सुरू आहे. काही योजनांची माहिती अजून इंग्रजीत दिसू शकते.',
+  bn: 'বিটা সংস্করণ: বাংলা অনুবাদের কাজ চলছে। কিছু প্রকল্পের তথ্য এখনও ইংরেজিতে দেখা যেতে পারে।',
+  ta: 'பீட்டா பதிப்பு: தமிழ் மொழிபெயர்ப்பு நடந்து வருகிறது. சில திட்ட விவரங்கள் ஆங்கிலத்தில் இருக்கலாம்.',
+  te: 'బీటా వెర్షన్: తెలుగు అనువాదం కొనసాగుతోంది. కొన్ని పథకాల వివరాలు ఇంకా ఆంగ్లంలో కనిపించవచ్చు.',
+  gu: 'બીટા આવૃત્તિ: ગુજરાતી અનુવાદનું કામ ચાલુ છે. કેટલીક યોજનાઓની માહિતી હજુ અંગ્રેજીમાં દેખાઈ શકે છે.',
+  kn: 'ಬೀಟಾ ಆವೃತ್ತಿ: ಕನ್ನಡ ಅನುವಾದ ಪ್ರಗತಿಯಲ್ಲಿದೆ. ಕೆಲವು ಯೋಜನೆಗಳ ವಿವರಗಳು ಇನ್ನೂ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿರಬಹುದು.'
+};
+
+function updateLangBetaBanner(lang) {
+  const banner = document.getElementById('langBetaBanner');
+  const textEl = document.getElementById('langBetaText');
+  if (!banner || !textEl) return;
+  if (BETA_LANG_NOTICES[lang]) {
+    textEl.textContent = BETA_LANG_NOTICES[lang];
+    banner.style.display = 'block';
+  } else {
+    banner.style.display = 'none';
+  }
+}
+
 function setLanguage(lang) {
   if (!SUPPORTED_SITE_LANGS.includes(lang)) lang = 'en';
   currentLang = lang;
@@ -638,6 +659,7 @@ function setLanguage(lang) {
   } catch (e) {}
 
   document.documentElement.setAttribute('lang', lang);
+  updateLangBetaBanner(lang);
 
   const siteSel = document.getElementById('siteLangSelect');
   if (siteSel && siteSel.value !== lang) siteSel.value = lang;
