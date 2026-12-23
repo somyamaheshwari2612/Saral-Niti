@@ -142,13 +142,13 @@ function updateOnlineStatus(isOnline) {
   if (!isOnline) {
     banner.classList.remove('online-sync');
     if (bannerText) {
-      bannerText.innerHTML = `<strong>${tFn('offline_banner_text', '📡 Offline Mode Active (Gram Panchayat Cache) — Browsing cached schemes & Welfare Passbook.')}</strong>`;
+      bannerText.innerHTML = `<strong>${tFn('offline_banner_text', '📡 Offline Mode Active (Gram Panchayat Cache) - Browsing cached schemes & Welfare Passbook.')}</strong>`;
     }
     banner.style.display = 'block';
   } else {
     banner.classList.add('online-sync');
     if (bannerText) {
-      bannerText.innerHTML = `<strong>${tFn('offline_banner_reconnected', '🟢 Reconnected to Saral Niti Network — Live scheme sync enabled.')}</strong>`;
+      bannerText.innerHTML = `<strong>${tFn('offline_banner_reconnected', '🟢 Reconnected to Saral Niti Network - Live scheme sync enabled.')}</strong>`;
     }
     banner.style.display = 'block';
     setTimeout(() => {
@@ -323,7 +323,7 @@ const FLAGSHIP_SCHEMES_HI = {
   'sukanya samriddhi yojana': {
     title: 'सुकन्या समृद्धि योजना',
     ministry: 'वित्त मंत्रालय',
-    desc: 'बेटी की पढ़ाई और भविष्य के लिए सुरक्षित सरकारी बचत खाता — अच्छा ब्याज और टैक्स नहीं।',
+    desc: 'बेटी की पढ़ाई और भविष्य के लिए सुरक्षित सरकारी बचत खाता - अच्छा ब्याज और टैक्स नहीं।',
     benefits: 'जमा पैसे और ब्याज पर टैक्स नहीं (80C); ताज़ा ब्याज दर पोर्टल पर देखें'
   },
   'atal pension yojana': {
@@ -2264,7 +2264,7 @@ function closeModalOnOverlay(e) {
 }
 
 // ══════════════════════════════════════════════════
-//  URL DETECTOR — OPEN / CLOSE
+//  URL DETECTOR - OPEN / CLOSE
 // ══════════════════════════════════════════════════
 function openDetector() {
   const overlay = document.getElementById('detOverlay');
@@ -2307,7 +2307,7 @@ function closeDetectorOnOverlay(e) {
 }
 
 // ══════════════════════════════════════════════════
-//  URL DETECTOR — TABS
+//  URL DETECTOR - TABS
 // ══════════════════════════════════════════════════
 function switchDetectorTab(tab) {
   ['url', 'file'].forEach(t => {
@@ -3074,7 +3074,7 @@ function generateCitizenPassbookHTML(persona, profile, recommendations) {
         <div class="pb-emblem-wrap">
           <div class="pb-ashoka-flag">🇮🇳</div>
           <div class="pb-header-titles">
-            <h1 class="pb-title">सरल नीति — नागरिक कल्याण पासबुक</h1>
+            <h1 class="pb-title">सरल नीति - नागरिक कल्याण पासबुक</h1>
             <h2 class="pb-subtitle">SARAL NITI • CITIZEN WELFARE ENTITLEMENT DOSSIER</h2>
             <div class="pb-desc">Accredited Eligibility Record & Verified Document Checklist for CSC & Jan Seva Kendra Submission</div>
           </div>
@@ -3617,7 +3617,7 @@ function generateHouseholdPassbookHTML(data) {
         <div class="pb-emblem-wrap">
           <div class="pb-ashoka-flag">🇮🇳</div>
           <div class="pb-header-titles">
-            <h1 class="pb-title">सरल नीति — संपूर्ण परिवार कल्याण पासबुक</h1>
+            <h1 class="pb-title">सरल नीति - संपूर्ण परिवार कल्याण पासबुक</h1>
             <h2 class="pb-subtitle">SARAL NITI • CONSOLIDATED HOUSEHOLD WELFARE PASSBOOK</h2>
             <div class="pb-desc">Multi-Member Family Welfare Entitlement Dossier for Jan Seva Kendra / CSC Submission</div>
           </div>

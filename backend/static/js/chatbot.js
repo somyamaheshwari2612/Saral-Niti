@@ -1,5 +1,5 @@
 // backend/static/js/chatbot.js
-// Saral Niti — Production-Grade Vernacular Voice & RAG Chatbot
+// Saral Niti - Production-Grade Vernacular Voice & RAG Chatbot
 // Features: Code-Mixed NLU, Web Speech Recognition & Synthesis, Inline Scheme Cards & Follow-ups
 
 const CHAT_BACKEND_URL = (typeof window !== 'undefined' && (
@@ -1027,7 +1027,7 @@ function cleanTextForSpeech(rawText, langInfo) {
     .replace(/(\d),(\d)/g, '$1$2')
     .replace(/(\d),(\d)/g, '$1$2')
     // Replace markdown/unicode bullets & separators with natural speech pauses (never say "times")
-    .replace(/^[ \t]*[•·▪▸►◦‣⁃*\-–—×]\s+/gm, '. ')
+    .replace(/^[ \t]*[•·▪▸►◦‣⁃*\-– - ×]\s+/gm, '. ')
     .replace(/[•·▪▸►◦‣⁃×]/g, ', ')
     // Speak rupee amounts naturally in the matching language
     .replace(/₹\s*(\d+(?:\.\d+)?)/g, `$1${rupeeWord}`)

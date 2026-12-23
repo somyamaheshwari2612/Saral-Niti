@@ -365,7 +365,7 @@ def transcribe_audio_groq(audio_file_bytes, client_ip="127.0.0.1", filename="aud
 
         if not allowed:
             rate_limit_hits.append(f"{model_name} rate limit reached ({reason}, retry in {retry_after}s)")
-            # This model's bucket is full — cascade to the next Whisper model!
+            # This model's bucket is full - cascade to the next Whisper model!
             continue
 
         try:

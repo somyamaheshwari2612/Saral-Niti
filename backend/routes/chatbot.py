@@ -692,7 +692,7 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
         lang_directive = (
             "Respond in clear, simple, warm Indian English (use ₹, lakh/crore, and familiar Indian terms like Aadhaar, bank passbook, Jan Seva Kendra). "
             "If the citizen asks for Hindi, Hinglish, or ANY Indian language, "
-            "ALWAYS switch immediately and answer in that language — never refuse to switch languages."
+            "ALWAYS switch immediately and answer in that language - never refuse to switch languages."
         )
 
     system_instructions = (
@@ -702,7 +702,7 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
         f"1. LANGUAGE: {lang_directive}\n"
         "2. Base your response strictly on the provided OFFICIAL SCHEME CONTEXT below. Never hallucinate eligibility or promise guaranteed approvals.\n"
         "3. NEVER say you can only respond in English. ALWAYS adapt to the language the citizen wants.\n"
-        "4. If the citizen sends gibberish, nonsense, or something unrelated to government schemes, DO NOT recommend random schemes or mention any previous family member — politely ask them to clarify what scheme or help they need.\n"
+        "4. If the citizen sends gibberish, nonsense, or something unrelated to government schemes, DO NOT recommend random schemes or mention any previous family member - politely ask them to clarify what scheme or help they need.\n"
         "5. Translate bureaucratic jargon into warm, conversational, easy-to-understand explanations.\n"
         "6. Always cite the official application portal URL from the context.\n"
         "7. Keep responses concise, structured with simple bullet points, and under 150 words. Do not use excessive markdown formatting.\n"
@@ -866,9 +866,9 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
         if any(k in msg for k in ["farmer", "kisan", "vivasayi", "rythu", "shetkari", "raitha"]):
             return (
                 "Here are verified **pension & farmer support** schemes:\n"
-                "1. **PM Kisan Maan Dhan Yojana** — ₹3,000/month assured pension after age 60 for small & marginal farmers. Portal: https://pmkmy.gov.in\n"
-                "2. **Indira Gandhi National Old Age Pension** — Monthly pension for eligible BPL senior citizens aged 60+. Portal: https://nsap.nic.in\n"
-                "3. **PM-KISAN Samman Nidhi** — ₹6,000/year income support in 3 installments. Portal: https://pmkisan.gov.in"
+                "1. **PM Kisan Maan Dhan Yojana** - ₹3,000/month assured pension after age 60 for small & marginal farmers. Portal: https://pmkmy.gov.in\n"
+                "2. **Indira Gandhi National Old Age Pension** - Monthly pension for eligible BPL senior citizens aged 60+. Portal: https://nsap.nic.in\n"
+                "3. **PM-KISAN Samman Nidhi** - ₹6,000/year income support in 3 installments. Portal: https://pmkisan.gov.in"
             )
         if any(k in msg for k in ["widow", "vidhwa"]):
             return (
@@ -881,9 +881,9 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
     if "farmer" in msg or "kisan" in msg:
         return (
             "Here are verified government schemes for farmers:\n"
-            "1. PM-KISAN — ₹6,000/year income support directly via DBT\n"
-            "2. Pradhan Mantri Fasal Bima Yojana (PMFBY) — Comprehensive crop damage insurance\n"
-            "3. Kisan Credit Card (KCC) — Low-interest institutional agriculture credit"
+            "1. PM-KISAN - ₹6,000/year income support directly via DBT\n"
+            "2. Pradhan Mantri Fasal Bima Yojana (PMFBY) - Comprehensive crop damage insurance\n"
+            "3. Kisan Credit Card (KCC) - Low-interest institutional agriculture credit"
         )
 
     # C. Health & Medical (Ayushman Bharat / PM-JAY)
@@ -896,16 +896,16 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
     if "health" in msg or "hospital" in msg:
         return (
             "Here are key health welfare schemes:\n"
-            "1. Ayushman Bharat (PM-JAY) — Free hospitalization coverage up to ₹5 lakh\n"
-            "2. Janani Suraksha Yojana — Safe motherhood and institutional delivery incentive\n"
-            "3. Pradhan Mantri Bhartiya Janaushadhi Pariyojana — Affordable generic medicines"
+            "1. Ayushman Bharat (PM-JAY) - Free hospitalization coverage up to ₹5 lakh\n"
+            "2. Janani Suraksha Yojana - Safe motherhood and institutional delivery incentive\n"
+            "3. Pradhan Mantri Bhartiya Janaushadhi Pariyojana - Affordable generic medicines"
         )
 
     # D. Scholarships & Students
     if "scholarship" in msg or "scholar" in msg or "chhatravritti" in msg:
         return (
             "Here are verified scholarship schemes available:\n"
-            "1. National Scholarship Portal (NSP) — Central and UGC schemes\n"
+            "1. National Scholarship Portal (NSP) - Central and UGC schemes\n"
             "2. Post-Matric Scholarships for SC/ST/OBC students\n"
             "3. PM Yashasvi Scheme for meritorious students\n"
             "You can verify and apply directly at https://scholarships.gov.in"
@@ -945,9 +945,9 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
     if "women" in msg or "mahila" in msg or "maternity" in msg:
         return (
             "Here are major welfare initiatives dedicated for women:\n"
-            "1. Pradhan Mantri Matru Vandana Yojana — Maternity cash benefits\n"
-            "2. Ujjwala Yojana — Free LPG connections for rural households\n"
-            "3. Beti Bachao Beti Padhao — Girl child education & protection"
+            "1. Pradhan Mantri Matru Vandana Yojana - Maternity cash benefits\n"
+            "2. Ujjwala Yojana - Free LPG connections for rural households\n"
+            "3. Beti Bachao Beti Padhao - Girl child education & protection"
         )
 
     # H. Greetings & Help
@@ -1074,7 +1074,7 @@ def chatbot_reply():
             if lang == "Hindi":
                 clarify = (
                     "माफ़ कीजिए, मैं आपका सवाल ठीक से समझ नहीं पाया। 🙏\n\n"
-                    "आप मुझसे सरकारी योजनाओं, पात्रता, या ज़रूरी कागज़ों के बारे में पूछ सकते हैं — जैसे:\n"
+                    "आप मुझसे सरकारी योजनाओं, पात्रता, या ज़रूरी कागज़ों के बारे में पूछ सकते हैं - जैसे:\n"
                     "• PM-KISAN किसान सम्मान निधि की पात्रता\n"
                     "• आयुष्मान भारत ₹5 लाख हेल्थ कार्ड\n"
                     "• विधवा या वृद्धावस्था पेंशन\n"
@@ -1196,7 +1196,7 @@ def chatbot_reply():
         if not llm_reply:
             reply = fallback_deterministic_reply(raw_message, retrieved_schemes, domains, slots)
             if rate_limited:
-                reply = "Note: High AI traffic — showing verified rulebook response.\n\n" + reply
+                reply = "Note: High AI traffic - showing verified rulebook response.\n\n" + reply
         else:
             reply = llm_reply
 

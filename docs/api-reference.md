@@ -1,4 +1,4 @@
-# 📡 Saral Niti — REST API Reference
+# 📡 Saral Niti - REST API Reference
 
 The Saral Niti backend provides high-performance RESTful endpoints for scheme discovery, FTS5 full-text search, multi-dimensional filtering, vernacular chatbot assistance, last-mile pre-flight audits, and AI fraud detection.
 
@@ -394,7 +394,7 @@ Multilingual conversational welfare assistant supporting code-mixed Hinglish, dy
 ```json
 {
   "status": "ok",
-  "reply": "Here are verified education loan and student welfare schemes in Uttar Pradesh for you:\n1. Vidya Lakshmi Education Loan Portal — Centralized portal for government-subsidized education loans\n2. UP Post-Matric Scholarship — Tuition reimbursement for UP college students...",
+  "reply": "Here are verified education loan and student welfare schemes in Uttar Pradesh for you:\n1. Vidya Lakshmi Education Loan Portal - Centralized portal for government-subsidized education loans\n2. UP Post-Matric Scholarship - Tuition reimbursement for UP college students...",
   "matched_schemes": [...],
   "extracted_slots": {
     "age": 21,

@@ -111,15 +111,15 @@ def _fast_text_scam_check(text):
     red_flags = []
 
     scam_phrases = [
-        ("forward to ", "Asks you to forward the message to groups/friends — classic WhatsApp hoax."),
+        ("forward to ", "Asks you to forward the message to groups/friends - classic WhatsApp hoax."),
         ("share with 10", "Asks you to share with 10 people/groups to unlock a benefit."),
-        ("free laptop", "Promises a 'free laptop' — widely used phishing lure."),
+        ("free laptop", "Promises a 'free laptop' - widely used phishing lure."),
         ("won a lottery", "Claims you won a lottery or prize."),
         ("processing fee", "Demands an upfront processing fee (real welfare schemes never charge fees via SMS)."),
         ("registration fee", "Demands a registration fee to claim benefits."),
         ("pay rs", "Requests direct money transfer to receive a scheme benefit."),
-        ("share your otp", "Asks for OTP — government agencies NEVER ask for OTP."),
-        ("send otp", "Asks for OTP — government agencies NEVER ask for OTP."),
+        ("share your otp", "Asks for OTP - government agencies NEVER ask for OTP."),
+        ("send otp", "Asks for OTP - government agencies NEVER ask for OTP."),
         ("account will be blocked", "Uses urgency/fear ('account will be blocked') typical of KYC scams."),
         ("kyc suspended", "Uses fake KYC suspension urgency."),
     ]
@@ -252,7 +252,7 @@ def _fast_url_verdict(url, facts):
                 "- No phishing keywords detected in the URL.\n"
                 "Red Flags Found:\n"
                 "- None\n"
-                "Citizen Advisory: Safe to proceed — always double-check the spelling of the address bar before entering personal details."
+                "Citizen Advisory: Safe to proceed - always double-check the spelling of the address bar before entering personal details."
             )
             return text, "real"
         else:
@@ -295,7 +295,7 @@ def _fast_url_verdict(url, facts):
             "Result: FAKE\n"
             "Risk Level: HIGH\n"
             f"Scheme Targeted: {target}\n"
-            f"Domain Check: Fake — uses '{tld}' instead of official .gov.in or .nic.in\n"
+            f"Domain Check: Fake - uses '{tld}' instead of official .gov.in or .nic.in\n"
             f"Protocol Check: {proto}\n"
             "Reason:\n"
             f"- Official Indian government portals end with .gov.in or .nic.in, NOT '{tld}'.\n"

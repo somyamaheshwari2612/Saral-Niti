@@ -13,7 +13,7 @@
 [![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=white)](https://render.com/)
 [![Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=flat-square&logo=google&logoColor=white)](https://aistudio.google.com/)
 
-Built with ❤️ by a team of 4 — GLA University, Mathura
+Built with ❤️ by a team of 4 - GLA University, Mathura
 
 ---
 
@@ -35,7 +35,7 @@ Built with ❤️ by a team of 4 — GLA University, Mathura
 
 ## 📖 About the Project
 
-India provides thousands of central and state government welfare schemes — yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
+India provides thousands of central and state government welfare schemes - yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
 
 **Saral Niti** (Hindi for *"Simple Policy"*) solves this challenge by providing:
 - A searchable database of **4,808 active catalogued schemes** (deduplicated from 4,847; 2,930 text fields cleaned) across all 28 States & 8 Union Territories
@@ -104,7 +104,7 @@ Saral Niti consolidates all civic and governmental datasets into a unified direc
 * **Database & Search**: SQLite3 with FTS5 Full-Text Search (17.2 MB, opened read-only `?mode=ro` on Vercel, sub-millisecond queries)
 * **Rate Limiting**: Upstash Redis REST API (free tier: 500k commands/mo, global RPM/RPD across serverless instances) with local SQLite fallback for dev & unit tests
 * **AI & Grounding**: Google Gemini REST API (`gemini-3.5-flash-lite` with automatic `gemini-3.1-flash-lite` fallback on `429`/`503`; **13 RPM / 500 RPD**) + Groq Whisper STT (individual **9 RPM / 100 RPD** per model; Cloudflare Workers AI noted as backup)
-* **Hosting**: **Vercel** all-in-one (`vercel.json` + `api/index.py` + `frontend/`) — <1s cold starts, zero CORS split. Legacy Render config (`render.yaml`) remains in repo.
+* **Hosting**: **Vercel** all-in-one (`vercel.json` + `api/index.py` + `frontend/`) - <1s cold starts, zero CORS split. Legacy Render config (`render.yaml`) remains in repo.
 
 ---
 
@@ -276,7 +276,7 @@ All **49 unit tests** verify API routes, input sanitization, multi-dimensional f
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 

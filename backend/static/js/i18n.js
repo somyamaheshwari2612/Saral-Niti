@@ -1,5 +1,5 @@
 /**
- * Saral Niti — Vernacular i18n Dictionary & Language Engine
+ * Saral Niti - Vernacular i18n Dictionary & Language Engine
  * Supports seamless bilingual switching: English (en) & Hindi (hi)
  * Designed for citizen-first simplicity (Saral Bhasha), replacing heavy bureaucratic legal jargon.
  */
@@ -22,7 +22,7 @@ const I18N_TRANSLATIONS = {
     hero_title_1: "Find the Right",
     hero_title_2: "Government Scheme",
     hero_title_3: "In Simple Words for You & Family",
-    hero_sub: "Explore public welfare schemes across farming, healthcare, education, and jobs — in simple language with zero paperwork confusion.",
+    hero_sub: "Explore public welfare schemes across farming, healthcare, education, and jobs - in simple language with zero paperwork confusion.",
     search_placeholder: "Search schemes by keyword, benefit, or state (e.g. Kisan, Scholarship, PM Awas)...",
     search_btn: "Search",
     popular_label: "Most Searched:",
@@ -137,7 +137,7 @@ const I18N_TRANSLATIONS = {
     chat_quick_pension: "👴 Old Age Pension",
 
     // Footer
-    footer_tagline: "A free info site — not a government website — helping every Indian family find schemes in simple words.",
+    footer_tagline: "A free info site - not a government website - helping every Indian family find schemes in simple words.",
     footer_links_title: "Quick Links",
     footer_gov_title: "Official Portals",
     footer_contact_title: "Developed By",
@@ -150,7 +150,7 @@ const I18N_TRANSLATIONS = {
     footer_link_chat: "Ask the Chatbot",
     footer_link_mail: "Mail Us",
     footer_github: "View on GitHub",
-    footer_made_with: "© 2026 Saral Niti — Made with ❤️ for the Citizens of India 🇮🇳",
+    footer_made_with: "© 2026 Saral Niti - Made with ❤️ for the Citizens of India 🇮🇳",
     nav_passbook: "Passbook",
     passbook_title: "My Citizen Passbook",
     passbook_sub: "Saved schemes & combined document checklist",
@@ -171,10 +171,10 @@ const I18N_TRANSLATIONS = {
     pre_audit_self_check: "Quick Check Before You Apply",
 
     // Offline Status & PWA
-    offline_banner_text: "📡 Offline Mode Active (Gram Panchayat Cache) — Browsing cached schemes & Welfare Passbook.",
+    offline_banner_text: "📡 Offline Mode Active (Gram Panchayat Cache) - Browsing cached schemes & Welfare Passbook.",
     offline_banner_retry: "Check Connection",
     offline_banner_checking: "Checking network connection...",
-    offline_banner_reconnected: "🟢 Reconnected to Saral Niti Network — Live scheme sync enabled.",
+    offline_banner_reconnected: "🟢 Reconnected to Saral Niti Network - Live scheme sync enabled.",
     offline_results_count: "Showing <strong>{count}</strong> schemes from Gram Panchayat Offline Cache 📡",
     offline_empty_title: "Could not connect to server",
     offline_empty_sub: "You appear to be offline with no cached schemes yet. Please connect to internet."
@@ -191,12 +191,12 @@ const I18N_TRANSLATIONS = {
     nav_install: "फ़ोन में ऐप सेव करें",
     lang_toggle: "English",
 
-    // Hero Section (Spoken Hindustani — "Saral Bhasha")
+    // Hero Section (Spoken Hindustani - "Saral Bhasha")
     hero_badge: "सरकारी योजना गाइड • आसान भाषा में",
     hero_title_1: "अपने और परिवार के लिए",
     hero_title_2: "सही सरकारी योजना",
     hero_title_3: "सीधे और आसान शब्दों में खोजें",
-    hero_sub: "खेती, इलाज, पढ़ाई और नौकरी से जुड़ी सरकारी योजनाओं की सही जानकारी — बिना किसी झंझट या कागज़ की परेशानी के।",
+    hero_sub: "खेती, इलाज, पढ़ाई और नौकरी से जुड़ी सरकारी योजनाओं की सही जानकारी - बिना किसी झंझट या कागज़ की परेशानी के।",
     search_placeholder: "योजना का नाम या अपनी ज़रूरत लिखें...",
     search_btn: "खोजें",
     popular_label: "आम खोज:",
@@ -324,7 +324,7 @@ const I18N_TRANSLATIONS = {
     footer_link_chat: "सरल साथी से बात करें",
     footer_link_mail: "संपर्क / सुझाव",
     footer_github: "गिटहब पर देखें",
-    footer_made_with: "© 2026 सरल नीति — भारत के लोगों के लिए बनाया गया",
+    footer_made_with: "© 2026 सरल नीति - भारत के लोगों के लिए बनाया गया",
     nav_passbook: "पासबुक",
     passbook_title: "मेरी पासबुक",
     passbook_sub: "सेव की गई योजनाएं और ज़रूरी कागज़ों की सूची",
@@ -345,10 +345,10 @@ const I18N_TRANSLATIONS = {
     pre_audit_self_check: "फ़ॉर्म भरने से पहले छोटी जांच",
 
     // Offline Status & PWA
-    offline_banner_text: "📡 ऑफलाइन मोड चालू (ग्राम पंचायत सुरक्षित डेटा) — सहेजी गई योजनाएं और कल्याण पासबुक देख रहे हैं।",
+    offline_banner_text: "📡 ऑफलाइन मोड चालू (ग्राम पंचायत सुरक्षित डेटा) - सहेजी गई योजनाएं और कल्याण पासबुक देख रहे हैं।",
     offline_banner_retry: "दोबारा जांचें",
     offline_banner_checking: "इंटरनेट जांच रहे हैं...",
-    offline_banner_reconnected: "🟢 सरल नीति से पुनः जुड़ गए — ताज़ा योजनाएं लोड हो रही हैं।",
+    offline_banner_reconnected: "🟢 सरल नीति से पुनः जुड़ गए - ताज़ा योजनाएं लोड हो रही हैं।",
     offline_results_count: "ग्राम पंचायत सुरक्षित डेटा: <strong>{count}</strong> प्रमुख योजनाएं प्रदर्शित 📡",
     offline_empty_title: "सर्वर से संपर्क नहीं हो सका",
     offline_empty_sub: "आप ऑफलाइन प्रतीत हो रहे हैं। कृपया इंटरनेट कनेक्शन की जांच करें।"
@@ -365,7 +365,7 @@ const I18N_TRANSLATIONS = {
     hero_title_1: "तुमच्या आणि कुटुंबासाठी",
     hero_title_2: "योग्य सरकारी योजना",
     hero_title_3: "सोप्या शब्दांत शोधा",
-    hero_sub: "शेती, उपचार, शिक्षण आणि नोकरीच्या सरकारी योजनांची खरी माहिती — कोणत्याही अडचणीशिवाय.",
+    hero_sub: "शेती, उपचार, शिक्षण आणि नोकरीच्या सरकारी योजनांची खरी माहिती - कोणत्याही अडचणीशिवाय.",
     search_placeholder: "योजनेचे नाव किंवा तुमची गरज लिहा...",
     search_btn: "शोधा",
     popular_label: "लोकप्रिय शोध:",
@@ -406,7 +406,7 @@ const I18N_TRANSLATIONS = {
     hero_title_1: "আপনার ও পরিবারের জন্য",
     hero_title_2: "সঠিক সরকারি প্রকল্প",
     hero_title_3: "সহজ ভাষায় খুঁজুন",
-    hero_sub: "চাষ, চিকিৎসা, পড়াশোনা ও চাকরির সরকারি প্রকল্পের সঠিক তথ্য — কোনো ঝামেলা ছাড়াই।",
+    hero_sub: "চাষ, চিকিৎসা, পড়াশোনা ও চাকরির সরকারি প্রকল্পের সঠিক তথ্য - কোনো ঝামেলা ছাড়াই।",
     search_placeholder: "প্রকল্পের নাম বা প্রয়োজন লিখুন...",
     search_btn: "খুঁজুন",
     popular_label: "জনপ্রিয় খোঁজ:",
