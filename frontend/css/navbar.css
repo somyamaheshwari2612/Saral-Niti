@@ -3,22 +3,21 @@
    ══════════════════════════════════════════ */
 .tricolor-strip {
   display: flex;
-  height: 3px;
+  height: 2px;
   width: 100%;
+  background: linear-gradient(90deg, #4F46E5 0%, #FF6B00 50%, #10B981 100%);
 }
-.strip-saffron { flex: 1; background: #FF6B00; }
-.strip-white   { flex: 1; background: #E2E8F0; }
-.strip-green   { flex: 1; background: #10B981; }
+.strip-saffron, .strip-white, .strip-green { flex: 1; background: transparent; }
 
 .navbar-wrapper {
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: 0 1px 16px rgba(15, 23, 42, 0.03);
   transition: background 0.3s ease, border-color 0.3s ease;
 }
 

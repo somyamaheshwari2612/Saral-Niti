@@ -3383,3 +3383,31 @@ function triggerPWAInstall() {
 
 window.addEventListener('online', () => updateOnlineStatus(true));
 window.addEventListener('offline', () => updateOnlineStatus(false));
+
+
+// ── 1-CLICK AUDIO READOUT FOR SCHEME MODAL ──
+function speakCurrentSchemeModal() {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const title = document.getElementById('modalTitle')?.textContent || '';
+  const explainer = document.getElementById('modalSaralExplainer')?.textContent || '';
+  const q1 = document.getElementById('modalSaralQ1')?.textContent || '';
+  const text = `${title}. ${explainer} ${q1}`.trim();
+  if (!text) return;
+
+  const utter = new SpeechSynthesisUtterance(text);
+  const isHi = /[\u0900-\u097F]/.test(text) || (typeof currentLang !== 'undefined' && currentLang === 'hi');
+  utter.lang = isHi ? 'hi-IN' : 'en-IN';
+  utter.rate = 0.96;
+  window.speechSynthesis.speak(utter);
+}
+
+// ── FLOATING BACK-TO-TOP BUTTON ──
+if (typeof window !== 'undefined') {
+  window.addEventListener('scroll', () => {
+    const btn = document.getElementById('scrollTopBtn');
+    if (btn) {
+      btn.classList.toggle('visible', window.scrollY > 420);
+    }
+  }, { passive: true });
+}
