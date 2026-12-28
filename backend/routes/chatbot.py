@@ -1201,7 +1201,7 @@ def generate_grounded_response(raw_message, history=None, active_persona=None, l
     llm_reply = None
     rate_limited = False
     if allowed:
-        llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history, lang=effective_lang)
+        llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history, ui_lang=effective_lang)
     else:
         rate_limited = True
 
