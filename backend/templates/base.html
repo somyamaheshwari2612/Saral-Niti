@@ -24,6 +24,11 @@
   <meta name="apple-mobile-web-app-title" content="Saral Niti">
   <!-- For separate frontend deployment: Set content to your backend URL e.g. https://saral-niti-backend.onrender.com -->
   <meta name="backend-api" content="">
+    <meta name="theme-color" content="#4F46E5">
+  <meta name="description" content="Saral Niti — Discover 4,847+ Indian government welfare schemes in simple Hindi and English with AI eligibility checks, voice search, and WhatsApp outreach.">
+  <meta property="og:title" content="Saral Niti — AI-Powered Government Scheme Discovery">
+  <meta property="og:description" content="Find eligible central and state government welfare schemes in seconds in Hindi or English.">
+  <meta property="og:type" content="website">
   <title>Saral Niti — Government Scheme Discovery & Citizen Passbook</title>
   <script>
     (function() {
@@ -34,7 +39,7 @@
       } catch (e) {}
     })();
   </script>
-  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
@@ -66,5 +71,9 @@
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
   <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
 
+
+  <button id="scrollTopBtn" class="scroll-top-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" aria-label="Scroll to top" title="Back to Top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
 </body>
 </html>

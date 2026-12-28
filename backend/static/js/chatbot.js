@@ -61,6 +61,9 @@ function initChatbot() {
           </div>
         </div>
         <div class="chat-header-actions">
+          <button class="copilot-toggle-btn" id="chatCopilotBtn" type="button" onclick="toggleCopilotMode()" title="Guided Quick-Tap Co-Pilot (Zero Typing)">
+            <i class="fa-solid fa-compass"></i> <span>Co-Pilot</span>
+          </button>
           <span class="chat-lang-tag" title="Voice & Text supports Hindi, English & Hinglish"><i class="fa-solid fa-language"></i> Hi/En</span>
           <button class="chat-header-reset" id="chatResetBtn" onclick="resetChatConversation()" aria-label="New chat" title="Start new conversation">
             <i class="fa-solid fa-rotate-right"></i>
@@ -79,6 +82,17 @@ function initChatbot() {
         <button class="chat-persona-add-btn" type="button" onclick="openAddFamilyMemberModal()" title="Add Family Member">
           <i class="fa-solid fa-plus"></i> Add
         </button>
+      </div>
+
+      <!-- ACCESSIBILITY CO-PILOT QUICK-TAP SLOT BAR -->
+      <div id="copilotSlotBar" class="copilot-slot-bar" style="display:none;">
+        <div class="copilot-header-row">
+          <span id="copilotGuideTitle">🧭 Tap options (no typing needed):</span>
+          <button type="button" class="copilot-go-btn" id="copilotGoBtn" onclick="submitCopilotQuery()">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="copilotGoLabel">Find Schemes</span>
+          </button>
+        </div>
+        <div class="copilot-chips-scroll" id="copilotChipsContainer"></div>
       </div>
 
       <!-- MESSAGES CONTAINER -->
@@ -155,6 +169,91 @@ function injectChatStyles() {
       align-items: center;
       justify-content: center;
       transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+    .copilot-toggle-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .copilot-toggle-btn.active, .copilot-toggle-btn:hover {
+      background: #FF6B00;
+      border-color: #FF6B00;
+    }
+    .copilot-slot-bar {
+      background: #FFF7ED;
+      border-bottom: 1px solid #FED7AA;
+      padding: 8px 12px;
+      font-size: 11.5px;
+    }
+    .dark-mode .copilot-slot-bar {
+      background: #1E293B;
+      border-bottom-color: #334155;
+      color: #F8FAFC;
+    }
+    .copilot-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #9A3412;
+    }
+    .dark-mode .copilot-header-row { color: #FDBA74; }
+    .copilot-go-btn {
+      background: linear-gradient(135deg, #FF6B00, #EA580C);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .copilot-chips-scroll {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      max-height: 92px;
+      overflow-y: auto;
+    }
+    .copilot-chip {
+      background: #fff;
+      color: #1E293B;
+      border: 1px solid #E2E8F0;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .copilot-chip.selected {
+      background: #FF6B00;
+      color: #fff;
+      border-color: #FF6B00;
+      font-weight: 600;
+    }
+    .dark-mode .copilot-chip {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-color: #334155;
+    }
+    .dark-mode .copilot-chip.selected {
+      background: #FF6B00;
+      color: #fff;
+      border-color: #FF6B00;
     }
     .chat-fab:hover {
       transform: scale(1.08) translateY(-2px);
@@ -909,7 +1008,8 @@ async function sendMessage() {
       body: JSON.stringify({
         message,
         history: historyPayload,
-        active_persona: activePersona
+        active_persona: activePersona,
+        lang: (typeof currentLang !== 'undefined' ? currentLang : (localStorage.getItem('saral_language') || 'en'))
       })
     });
     const data = await response.json();
@@ -1106,4 +1206,87 @@ function resetChatConversation() {
   `;
   const input = document.getElementById('chat-input');
   if (input) input.focus();
+}
+
+
+// ══════════════════════════════════════════════════
+//  ACCESSIBILITY CO-PILOT (QUICK-TAP SLOT CHIPS)
+// ══════════════════════════════════════════════════
+const copilotState = { role: '', category: '', need: '' };
+
+function toggleCopilotMode() {
+  const bar = document.getElementById('copilotSlotBar');
+  const btn = document.getElementById('chatCopilotBtn');
+  if (!bar) return;
+  const isOpen = bar.style.display !== 'none';
+  bar.style.display = isOpen ? 'none' : 'block';
+  if (btn) btn.classList.toggle('active', !isOpen);
+  if (!isOpen) renderCopilotChips();
+}
+
+function renderCopilotChips() {
+  const container = document.getElementById('copilotChipsContainer');
+  const titleEl = document.getElementById('copilotGuideTitle');
+  const goLabel = document.getElementById('copilotGoLabel');
+  if (!container) return;
+
+  const isHi = (typeof currentLang !== 'undefined' ? currentLang : localStorage.getItem('saral_language')) === 'hi';
+  if (titleEl) titleEl.textContent = isHi ? '🧭 बिना टाइप किए चुनें:' : '🧭 Tap options (no typing needed):';
+  if (goLabel) goLabel.textContent = isHi ? 'योजना खोजें' : 'Find Schemes';
+
+  const chips = [
+    { group: 'role', val: 'farmer', en: '🌾 Farmer', hi: '🌾 किसान' },
+    { group: 'role', val: 'student', en: '🎓 Student', hi: '🎓 छात्र' },
+    { group: 'role', val: 'women', en: '👩 Woman', hi: '👩 महिला' },
+    { group: 'role', val: 'senior citizen', en: '👴 Senior', hi: '👴 वरिष्ठ' },
+    { group: 'category', val: 'SC', en: 'SC', hi: 'SC' },
+    { group: 'category', val: 'ST', en: 'ST', hi: 'ST' },
+    { group: 'category', val: 'OBC', en: 'OBC', hi: 'OBC' },
+    { group: 'need', val: 'pension', en: '💰 Pension/Cash', hi: '💰 पेंशन/राशि' },
+    { group: 'need', val: 'health', en: '🏥 Health', hi: '🏥 स्वास्थ्य' },
+    { group: 'need', val: 'housing', en: '🏠 House', hi: '🏠 आवास' },
+    { group: 'need', val: 'scholarship', en: '📚 Scholarship', hi: '📚 छात्रवृत्ति' },
+    { group: 'need', val: 'loan', en: '💳 Loan', hi: '💳 लोन' }
+  ];
+
+  container.innerHTML = '';
+  chips.forEach(c => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copilot-chip' + (copilotState[c.group] === c.val ? ' selected' : '');
+    btn.textContent = isHi ? c.hi : c.en;
+    btn.onclick = () => {
+      copilotState[c.group] = (copilotState[c.group] === c.val) ? '' : c.val;
+      renderCopilotChips();
+    };
+    container.appendChild(btn);
+  });
+}
+
+function submitCopilotQuery() {
+  const isHi = (typeof currentLang !== 'undefined' ? currentLang : localStorage.getItem('saral_language')) === 'hi';
+  const parts = [];
+  if (isHi) {
+    if (copilotState.role) parts.push(copilotState.role === 'farmer' ? 'किसान' : copilotState.role === 'student' ? 'छात्र' : copilotState.role === 'women' ? 'महिला' : 'वरिष्ठ नागरिक');
+    if (copilotState.category) parts.push(copilotState.category + ' श्रेणी');
+    if (copilotState.need) parts.push(copilotState.need === 'pension' ? 'पेंशन' : copilotState.need === 'health' ? 'स्वास्थ्य' : copilotState.need === 'housing' ? 'आवास' : copilotState.need === 'scholarship' ? 'छात्रवृत्ति' : 'लोन');
+  } else {
+    if (copilotState.role) parts.push(copilotState.role);
+    if (copilotState.category) parts.push(copilotState.category + ' category');
+    if (copilotState.need) parts.push(copilotState.need + ' schemes');
+  }
+  const query = parts.length > 0
+    ? (isHi ? `मैं ${parts.join(', ')} के लिए सरकारी योजना जानना चाहता हूँ` : `Show schemes for ${parts.join(', ')}`)
+    : (isHi ? 'प्रमुख सरकारी योजनाएं बताएं' : 'Show top government welfare schemes');
+
+  const input = document.getElementById('chat-input');
+  if (input) input.value = query;
+  sendMessage();
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('saralLanguageChange', () => {
+    const bar = document.getElementById('copilotSlotBar');
+    if (bar && bar.style.display !== 'none') renderCopilotChips();
+  });
 }

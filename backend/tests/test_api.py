@@ -1437,8 +1437,88 @@ def test_step3_code_mixed_regional_nlu_and_ask_sahayak(client=None):
     assert "card-saral-badge" in main_code
 
 
+
+
+def test_bilingual_hindi_search(client=None):
+    c = client or get_test_client()
+    res = c.get('/api/search?q=किसान')
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["status"] == "ok"
+    assert "farmer" in data.get("normalized_terms", []) or "kisan" in data.get("normalized_terms", [])
+    assert data["count"] >= 0
+
+    res2 = c.get('/api/search?q=छात्रवृत्ति')
+    assert res2.status_code == 200
+    data2 = res2.get_json()
+    assert "scholarship" in data2.get("normalized_terms", [])
+
+
+def test_bilingual_hindi_chatbot_and_slots(client=None):
+    c = client or get_test_client()
+    res = c.post('/api/chatbot', json={
+        "message": "मैं उत्तर प्रदेश का किसान हूँ",
+        "lang": "hi"
+    })
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["status"] == "ok"
+    assert data["extracted_slots"].get("occupation") == "farmer"
+    assert data["extracted_slots"].get("state") == "Uttar Pradesh"
+    assert any("\u0900" <= ch <= "\u097F" for ch in data["reply"]), f"Expected Hindi reply, got: {data['reply']}"
+
+
+def test_whatsapp_webhook_endpoints(client=None):
+    c = client or get_test_client()
+    # 1. Meta verification success
+    res_ok = c.get('/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=saral_niti_wa_verify_2026&hub.challenge=TEST_CHALLENGE_99')
+    assert res_ok.status_code == 200
+    assert res_ok.get_data(as_text=True) == "TEST_CHALLENGE_99"
+
+    # 2. Meta verification failure
+    res_bad = c.get('/api/whatsapp/webhook?hub.mode=subscribe&hub.verify_token=invalid_token&hub.challenge=X')
+    assert res_bad.status_code == 403
+
+    # 3. Meta inbound greeting
+    meta_greeting = {
+        "entry": [{"changes": [{"value": {"messages": [{"from": "919999999999", "type": "text", "text": {"body": "Namaste"}}]}}]}]
+    }
+    res_greet = c.post('/api/whatsapp/webhook', json=meta_greeting)
+    assert res_greet.status_code == 200
+    assert "Saral Niti" in res_greet.get_json()["reply"]
+
+    # 4. Meta inbound Hindi query
+    meta_hi = {
+        "entry": [{"changes": [{"value": {"messages": [{"from": "919999999999", "type": "text", "text": {"body": "किसान योजना"}}]}}]}]
+    }
+    res_hi = c.post('/api/whatsapp/webhook', json=meta_hi)
+    assert res_hi.status_code == 200
+    assert "PM-KISAN" in res_hi.get_json()["reply"]
+
+    # 5. Twilio inbound form-encoded TwiML response
+    res_tw = c.post('/api/whatsapp/webhook', data={"From": "whatsapp:+919999999999", "Body": "scholarship"})
+    assert res_tw.status_code == 200
+    tw_xml = res_tw.get_data(as_text=True)
+    assert "<Response>" in tw_xml and "<Message>" in tw_xml
+
+
+def test_copilot_accessibility_slot_chips(client=None):
+    import os
+    for rel in [os.path.join("..", "static", "js", "chatbot.js"), os.path.join("..", "..", "frontend", "js", "chatbot.js")]:
+        p = os.path.join(os.path.dirname(__file__), rel)
+        with open(p, "r", encoding="utf-8") as f:
+            js = f.read()
+        assert "function toggleCopilotMode" in js
+        assert "copilotSlotBar" in js
+        assert "function submitCopilotQuery" in js
+
+
 if __name__ == "__main__":
     test_functions = [
+        test_bilingual_hindi_search,
+        test_bilingual_hindi_chatbot_and_slots,
+        test_whatsapp_webhook_endpoints,
+        test_copilot_accessibility_slot_chips,
         test_vernacular_i18n_ui_coverage_and_dictionary,
         test_step2_plain_language_simplifier_and_golden_questions,
         test_step3_code_mixed_regional_nlu_and_ask_sahayak,

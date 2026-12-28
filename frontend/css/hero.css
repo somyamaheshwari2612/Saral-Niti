@@ -3,12 +3,15 @@
    ══════════════════════════════════════════ */
 .hero {
   position: relative;
-  background-color: #0A1128;
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(255, 107, 0, 0.16) 0px, transparent 50%),
-    radial-gradient(at 100% 10%, rgba(16, 185, 129, 0.14) 0px, transparent 50%),
-    radial-gradient(at 50% 90%, rgba(59, 130, 246, 0.12) 0px, transparent 50%);
-  padding: 72px 24px 84px;
+  background-color: #070B14;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    radial-gradient(at 15% 15%, rgba(79, 70, 229, 0.22) 0px, transparent 52%),
+    radial-gradient(at 85% 20%, rgba(255, 107, 0, 0.18) 0px, transparent 50%),
+    radial-gradient(at 50% 95%, rgba(16, 185, 129, 0.14) 0px, transparent 50%);
+  background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%, 100% 100%;
+  padding: 80px 24px 92px;
   overflow: hidden;
 }
 
@@ -385,4 +388,25 @@
 }
 .btn-insight-clear:hover {
   color: var(--navy);
+}
+
+
+/* ── MODERN BENTO UI UPGRADE ── */
+.hero-stats .stat-item {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(14px);
+  border-radius: 16px;
+  padding: 18px 20px;
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+}
+.hero-stats .stat-item:hover {
+  transform: translateY(-3px);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 107, 0, 0.35);
+}
+.search-box {
+  border-radius: 20px !important;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
 }

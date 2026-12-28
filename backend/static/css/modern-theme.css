@@ -1,0 +1,671 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   SARAL NITI — Modern Digital Bharat (Split-Bento + Indian Touch)
+   Warm Ivory Silk canvas + Kesariya Saffron, Ashoka Indigo & India Emerald
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --saffron: #EA580C;
+  --saffron-hover: #C2410C;
+  --saffron-light: #F97316;
+  --saffron-pale: #FFF7ED;
+  --saffron-glow: rgba(234, 88, 12, 0.25);
+  --navy: #0F172A;
+  --bg: #FCFBF8;
+  --font-sans: 'Plus Jakarta Sans', 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: #FCFBF8;
+  color: #0F172A;
+}
+
+.tricolor-strip {
+  display: none !important;
+}
+
+/* ── 1. FLOATING GLASS PILL NAVBAR (Modern Bharat Accent) ── */
+.navbar-wrapper {
+  position: sticky;
+  top: 12px;
+  z-index: 1000;
+  max-width: 1260px;
+  margin: 12px auto 0;
+  border-radius: 999px !important;
+  background: rgba(255, 253, 249, 0.84) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(234, 88, 12, 0.14) !important;
+  box-shadow: 0 12px 36px -8px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+  transition: all 0.25s ease;
+}
+
+.nav-container {
+  max-width: 100% !important;
+  padding: 0 18px 0 22px !important;
+  height: 64px !important;
+}
+
+.logo-icon {
+  width: 36px !important;
+  height: 36px !important;
+  background: linear-gradient(135deg, #FF6B00 0%, #F59E0B 100%) !important;
+  border-radius: 11px !important;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.32) !important;
+}
+
+.logo-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 18px !important;
+  letter-spacing: -0.03em;
+  color: #0F172A !important;
+}
+
+.logo-title span {
+  background: linear-gradient(135deg, #EA580C 0%, #1E3A8A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.logo-sub {
+  font-size: 10.5px !important;
+  color: #64748B !important;
+}
+
+.nav-links {
+  gap: 6px !important;
+  align-items: center !important;
+}
+
+.nav-link {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #475569 !important;
+  padding: 7px 13px !important;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #EA580C !important;
+  background: rgba(234, 88, 12, 0.08);
+}
+
+.nav-eligibility-btn {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  padding: 8px 15px !important;
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 6px 16px rgba(234, 88, 12, 0.28) !important;
+  white-space: nowrap;
+}
+
+.nav-detector-btn {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%) !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+  padding: 8px 15px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+}
+
+.nav-lang-btn {
+  background: #FFF7ED !important;
+  color: #C2410C !important;
+  border: 1px solid rgba(234, 88, 12, 0.25) !important;
+  padding: 7px 13px !important;
+  font-size: 12.5px !important;
+  white-space: nowrap;
+}
+
+.nav-lang-btn:hover {
+  background: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 2. ASYMMETRIC SPLIT-BENTO HERO (Kesariya, Ashoka Indigo & Emerald Aura) ── */
+.hero {
+  background-color: #FCFBF8 !important;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(255, 107, 0, 0.14) 0px, transparent 48%),
+    radial-gradient(at 88% 18%, rgba(30, 58, 138, 0.11) 0px, transparent 46%),
+    radial-gradient(at 55% 92%, rgba(5, 150, 105, 0.12) 0px, transparent 50%) !important;
+  padding: 56px 24px 72px !important;
+  border-bottom: none !important;
+}
+
+.hero::before {
+  display: none !important;
+}
+
+.hero-container {
+  max-width: 1260px !important;
+  display: grid !important;
+  grid-template-columns: 1.25fr 0.95fr;
+  grid-template-areas:
+    "badge stats"
+    "headline stats"
+    "subtitle stats"
+    "search stats";
+  column-gap: 48px;
+  align-items: center;
+  text-align: left !important;
+}
+
+.hero-badge {
+  grid-area: badge;
+  justify-self: start;
+  background: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(234, 88, 12, 0.22) !important;
+  color: #C2410C !important;
+  box-shadow: 0 4px 16px rgba(234, 88, 12, 0.08) !important;
+  font-weight: 700 !important;
+  margin-bottom: 18px !important;
+}
+
+.hero-headline {
+  grid-area: headline;
+  font-family: var(--font-display);
+  color: #0F172A !important;
+  font-size: clamp(2.35rem, 4.2vw, 3.65rem) !important;
+  letter-spacing: -0.04em !important;
+  line-height: 1.08 !important;
+  margin-bottom: 16px !important;
+}
+
+.highlight-text {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 45%, #1E3A8A 100%) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.hero-subtitle {
+  grid-area: subtitle;
+  color: #475569 !important;
+  font-size: 16.5px !important;
+  line-height: 1.65 !important;
+  margin: 0 0 28px 0 !important;
+  max-width: 580px !important;
+}
+
+.search-wrapper {
+  grid-area: search;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.search-box {
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(234, 88, 12, 0.16) !important;
+  border-radius: 20px !important;
+  padding: 7px 7px 7px 20px !important;
+  box-shadow: 0 20px 44px -12px rgba(234, 88, 12, 0.14), 0 4px 12px rgba(15, 23, 42, 0.04) !important;
+}
+
+.search-box:focus-within {
+  border-color: #EA580C !important;
+  box-shadow: 0 24px 52px -12px rgba(234, 88, 12, 0.22), 0 0 0 4px rgba(234, 88, 12, 0.1) !important;
+}
+
+.search-box input {
+  color: #0F172A !important;
+  font-weight: 500;
+}
+
+.search-btn {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+  border-radius: 14px !important;
+  padding: 12px 22px !important;
+  font-weight: 700 !important;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28) !important;
+}
+
+.voice-search-btn {
+  color: #EA580C !important;
+  background: #FFF7ED !important;
+  border-radius: 12px !important;
+}
+
+.voice-search-btn:hover {
+  background: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+.trending-searches {
+  justify-content: flex-start !important;
+  margin-top: 16px !important;
+}
+
+.trending-label {
+  color: #64748B !important;
+}
+.trending-label i {
+  color: #EA580C !important;
+}
+
+.trend-chip {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  color: #1E293B !important;
+  font-weight: 600 !important;
+}
+
+.trend-chip-highlight {
+  background: linear-gradient(135deg, #1E3A8A 0%, #3730A3 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgba(30, 58, 138, 0.24) !important;
+}
+
+.trend-chip:hover {
+  background: #EA580C !important;
+  border-color: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+/* ── RIGHT COLUMN: 2×2 BENTO STATS SHOWCASE ── */
+.stats-grid {
+  grid-area: stats;
+  display: grid !important;
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 16px !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+
+.stat-card {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 16px !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 24px !important;
+  padding: 24px !important;
+  box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.07), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+  backdrop-filter: blur(20px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-6px) !important;
+  box-shadow: 0 24px 48px -12px rgba(234, 88, 12, 0.16), 0 0 0 1px rgba(234, 88, 12, 0.2) !important;
+}
+
+.stat-icon-wrap {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 14px !important;
+  font-size: 20px !important;
+}
+
+.stat-icon-wrap.saffron { background: linear-gradient(135deg, #FFF7ED, #FFEDD5) !important; color: #EA580C !important; }
+.stat-icon-wrap.blue    { background: linear-gradient(135deg, #EEF2FF, #E0E7FF) !important; color: #1E40AF !important; }
+.stat-icon-wrap.green   { background: linear-gradient(135deg, #ECFDF5, #D1FAE5) !important; color: #059669 !important; }
+.stat-icon-wrap.purple  { background: linear-gradient(135deg, #FDF2F8, #FCE7F3) !important; color: #BE185D !important; }
+
+.stat-number {
+  font-family: var(--font-display);
+  color: #0F172A !important;
+  font-size: 28px !important;
+  letter-spacing: -0.03em;
+}
+
+.stat-title {
+  color: #64748B !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  margin-top: 4px;
+}
+
+/* ── 3. SEGMENTED FILTER DOCK & MODERN SECTION HEADER ── */
+.main {
+  max-width: 1260px !important;
+  padding-top: 32px !important;
+}
+
+.section-badge {
+  background: #FFF7ED !important;
+  color: #C2410C !important;
+  border: 1px solid rgba(234, 88, 12, 0.2);
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.06);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  color: #0F172A !important;
+  letter-spacing: -0.03em !important;
+}
+
+.filters-scroll-wrap {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 20px;
+  padding: 8px 10px !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+}
+
+.filter-btn {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: #475569 !important;
+  border-radius: 14px !important;
+  padding: 9px 16px !important;
+  font-weight: 600 !important;
+}
+
+.filter-btn:hover {
+  background: rgba(234, 88, 12, 0.07) !important;
+  color: #EA580C !important;
+}
+
+.filter-btn.active {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2) !important;
+}
+
+.adv-filter-toggle-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.09) !important;
+  color: #0F172A !important;
+  border-radius: 999px !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+.quick-pill {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.07) !important;
+  border-radius: 999px !important;
+}
+
+.quick-pill.active {
+  background: #EA580C !important;
+  border-color: #EA580C !important;
+  color: #FFFFFF !important;
+}
+
+/* ── 4. BENTO SCHEME CARDS (Kesariya, Ashoka Indigo & India Emerald Accents) ── */
+.schemes-grid {
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)) !important;
+  gap: 22px !important;
+}
+
+.scheme-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.06) !important;
+  border-radius: 24px !important;
+  padding: 26px !important;
+  box-shadow: 0 4px 24px -6px rgba(15, 23, 42, 0.05) !important;
+}
+
+.scheme-card::before {
+  background: linear-gradient(90deg, #FF6B00, #F59E0B) !important;
+  height: 3.5px !important;
+}
+
+.scheme-card:nth-child(3n+2)::before {
+  background: linear-gradient(90deg, #1E3A8A, #4F46E5) !important;
+}
+
+.scheme-card:nth-child(3n+3)::before {
+  background: linear-gradient(90deg, #059669, #10B981) !important;
+}
+
+.scheme-card:hover {
+  transform: translateY(-6px) !important;
+  border-color: rgba(234, 88, 12, 0.22) !important;
+  box-shadow: 0 24px 48px -12px rgba(234, 88, 12, 0.14) !important;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  color: #0F172A !important;
+  font-size: 18px !important;
+  letter-spacing: -0.02em !important;
+}
+
+.card-saral-badge {
+  background: #FFF7ED !important;
+  border-color: rgba(234, 88, 12, 0.22) !important;
+  color: #C2410C !important;
+}
+
+.card-benefit {
+  background: linear-gradient(135deg, #FFFBF5 0%, #FFF7ED 100%) !important;
+  border: 1px solid rgba(234, 88, 12, 0.15) !important;
+  border-left: 1px solid rgba(234, 88, 12, 0.15) !important;
+  color: #9A3412 !important;
+  border-radius: 14px !important;
+  padding: 11px 14px !important;
+}
+
+.apply-btn {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  padding: 9px 18px !important;
+}
+
+.apply-btn:hover {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+  box-shadow: 0 8px 20px rgba(234, 88, 12, 0.28) !important;
+}
+
+.btn-load-more {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border: 1px solid rgba(15, 23, 42, 0.1) !important;
+  border-radius: 999px !important;
+  padding: 13px 32px !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+}
+
+.btn-load-more:hover {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+}
+
+/* ── 5. MODALS, CHATBOT & FLOATING BUTTONS ── */
+.modal,
+.det-modal {
+  border-radius: 24px !important;
+  box-shadow: 0 32px 64px -16px rgba(9, 13, 22, 0.35) !important;
+}
+
+.modal-header,
+.det-header,
+.chat-header {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%) !important;
+  border-bottom: 2.5px solid #FF6B00 !important;
+}
+
+.modal-category {
+  color: #FDBA74 !important;
+}
+
+.chat-fab,
+.chat-send-btn,
+.user-msg {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+}
+
+.chat-card {
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px -12px rgba(9, 13, 22, 0.28) !important;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 94px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  color: #0F172A;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 9990;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: all 0.25s ease;
+}
+
+.scroll-top-btn.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.scroll-top-btn:hover {
+  background: #EA580C;
+  color: #FFFFFF;
+  border-color: #EA580C;
+}
+
+.trust-listen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.trust-listen-btn:hover {
+  background: #EA580C;
+  border-color: #EA580C;
+}
+
+.footer-wrap {
+  background: #090D16 !important;
+  border-top: 2px solid rgba(255, 107, 0, 0.35) !important;
+}
+
+/* ── 6. RESPONSIVE SPLIT HERO ── */
+@media (max-width: 980px) {
+  .navbar-wrapper {
+    margin: 0 !important;
+    top: 0;
+    border-radius: 0 !important;
+  }
+  .hero-container {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "badge"
+      "headline"
+      "subtitle"
+      "search"
+      "stats";
+    text-align: center !important;
+    row-gap: 8px;
+  }
+  .hero-badge {
+    justify-self: center;
+  }
+  .hero-subtitle {
+    margin: 0 auto 24px !important;
+  }
+  .trending-searches {
+    justify-content: center !important;
+  }
+  .stats-grid {
+    margin-top: 28px !important;
+  }
+}
+
+/* ── 7. OBSIDIAN DARK MODE ── */
+html.dark-mode body {
+  background: #090D16 !important;
+  color: #F4F4F5 !important;
+}
+
+html.dark-mode .navbar-wrapper {
+  background: rgba(15, 23, 42, 0.8) !important;
+  border-color: rgba(255, 107, 0, 0.22) !important;
+}
+
+html.dark-mode .logo-title {
+  color: #FFFFFF !important;
+}
+
+html.dark-mode .nav-link {
+  color: #94A3B8 !important;
+}
+
+html.dark-mode .hero {
+  background-color: #090D16 !important;
+  background-image:
+    radial-gradient(at 10% 10%, rgba(255, 107, 0, 0.18) 0px, transparent 50%),
+    radial-gradient(at 88% 22%, rgba(30, 58, 138, 0.22) 0px, transparent 48%),
+    radial-gradient(at 55% 92%, rgba(16, 185, 129, 0.14) 0px, transparent 52%) !important;
+}
+
+html.dark-mode .hero-badge {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(255, 107, 0, 0.35) !important;
+  color: #FDBA74 !important;
+}
+
+html.dark-mode .hero-headline,
+html.dark-mode .stat-number,
+html.dark-mode .section-title,
+html.dark-mode .card-title {
+  color: #FFFFFF !important;
+}
+
+html.dark-mode .hero-subtitle,
+html.dark-mode .stat-title {
+  color: #94A3B8 !important;
+}
+
+html.dark-mode .search-box,
+html.dark-mode .stat-card,
+html.dark-mode .filters-scroll-wrap,
+html.dark-mode .scheme-card,
+html.dark-mode .adv-filter-toggle-btn,
+html.dark-mode .quick-pill,
+html.dark-mode .btn-load-more,
+html.dark-mode .scroll-top-btn {
+  background: rgba(17, 24, 39, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #E2E8F0 !important;
+}
+
+html.dark-mode .search-box input {
+  color: #FFFFFF !important;
+}
+
+html.dark-mode .card-benefit {
+  background: rgba(234, 88, 12, 0.12) !important;
+  border-color: rgba(249, 115, 22, 0.25) !important;
+  color: #FDBA74 !important;
+}
+
+html.dark-mode .filter-btn {
+  color: #94A3B8 !important;
+}
+
+html.dark-mode .filter-btn.active {
+  background: linear-gradient(135deg, #FF6B00 0%, #EA580C 100%) !important;
+  color: #FFFFFF !important;
+}

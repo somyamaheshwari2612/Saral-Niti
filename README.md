@@ -267,8 +267,8 @@ All **37 unit tests** verify API routes, input sanitization, multi-dimensional f
 - [x] Build voice-enabled vernacular RAG chatbot (Web Speech API + Gemini 3.5 Flash Lite)
 - [x] Last-Mile Pre-Flight Verification & Diagnostic Engine (NPCI bank mapping, name concordance, certificate freshness)
 - [x] Decouple frontend for independent Vercel hosting
-- [ ] Add conversational accessibility co-pilot mode with quick-tap slot chips (see `for_future/`)
-- [ ] Direct WhatsApp bot interface for rural citizen outreach
+- [x] Add conversational accessibility co-pilot mode with quick-tap slot chips (`chatCopilotBtn` / `copilotSlotBar`)
+- [x] Direct WhatsApp bot webhook interface for rural citizen outreach (/api/whatsapp/webhook)
 
 ---
 
