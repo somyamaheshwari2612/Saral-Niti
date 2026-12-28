@@ -705,11 +705,7 @@ def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
         return []
 
 
-<<<<<<< HEAD
-def call_gemini_rag(user_message, schemes, slots, history=None, lang="auto"):
-=======
 def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, preferred_lang=None):
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
     """
     Synthesizes a grounded, empathetic vernacular response using Gemini 3.5 Flash Lite
     with multi-turn conversational memory and SQLite FTS5 grounded context.
@@ -744,11 +740,6 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
             f"Tailor all explanations, pronouns, and eligibility advice specifically for their {slots['target_subject']}."
         )
 
-<<<<<<< HEAD
-    lang_note = ""
-    if lang == "hi" or any('\u0900' <= ch <= '\u097F' for ch in user_message):
-        lang_note = "\n9. IMPORTANT: Respond in clear, warm, simple Devanagari Hindi (सरल हिंदी) with bullet points."
-=======
     reply_lang = detect_query_language(user_message, ui_lang=ui_lang, preferred_lang=preferred_lang)
     explicit_lang = detect_requested_language(user_message) or (preferred_lang if preferred_lang and preferred_lang.lower() not in ("auto", "") else None)
     if explicit_lang:
@@ -773,7 +764,6 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
             "If the citizen asks for Hindi, Hinglish, or ANY Indian language, "
             "ALWAYS switch immediately and answer in that language - never refuse to switch languages."
         )
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
 
     system_instructions = (
         "You are 'Saral Niti Sahayak', a warm, multilingual, inclusive government welfare scheme assistant for Indian citizens.\n"
@@ -781,14 +771,6 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
         "Guidelines:\n"
         f"1. LANGUAGE: {lang_directive}\n"
         "2. Base your response strictly on the provided OFFICIAL SCHEME CONTEXT below. Never hallucinate eligibility or promise guaranteed approvals.\n"
-<<<<<<< HEAD
-        "3. Translate bureaucratic jargon into warm, conversational, easy-to-understand explanations.\n"
-        "4. If a scheme does not fit their situation, kindly explain why and point them to an eligible alternative.\n"
-        "5. Always cite the official application portal URL.\n"
-        "6. Keep responses concise, structured with bullet points, and under 150 words.\n"
-        "7. If the citizen asks about DBT payment failures, rejection, or bank issues, explain Aadhaar-NPCI mapper seeding (*99*99*1#) and name matching between Aadhaar and bank passbook."
-        f"{subject_note}{lang_note}\n\n"
-=======
         "3. NEVER say you can only respond in English. ALWAYS adapt to the language the citizen wants.\n"
         "4. If the citizen sends gibberish, nonsense, or something unrelated to government schemes, DO NOT recommend random schemes or mention any previous family member - politely ask them to clarify what scheme or help they need.\n"
         "5. Translate bureaucratic jargon into warm, conversational, easy-to-understand explanations.\n"
@@ -796,7 +778,6 @@ def call_gemini_rag(user_message, schemes, slots, history=None, ui_lang=None, pr
         "7. Keep responses concise, structured with simple bullet points, and under 150 words. Do not use excessive markdown formatting.\n"
         "8. If the citizen asks about DBT payment failures, rejection, or bank issues, explain Aadhaar-NPCI mapper seeding (*99*99*1#) and name matching between Aadhaar and bank passbook."
         f"{subject_note}\n\n"
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
         f"OFFICIAL SCHEMES CONTEXT:\n{context_str}"
     )
 
@@ -1432,17 +1413,11 @@ def chatbot_reply():
         effective_lang = "hi" if (lang == "hi" or any("\u0900" <= ch <= "\u097F" for ch in raw_message)) else "en"
         llm_reply = None
         rate_limited = False
-<<<<<<< HEAD
-        if allowed:
-            # LLM Synthesis with Gemini 3.5 Flash Lite + Multi-Turn Memory
-            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history, lang=effective_lang)
-=======
         cache_hit = False
 
         if cached_llm_reply:
             llm_reply = cached_llm_reply
             cache_hit = True
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
         else:
             # Step 3: Shared Rate Limit Check (13 RPM Global Ceiling / 5 RPM per IP)
             client_ip = get_client_ip()

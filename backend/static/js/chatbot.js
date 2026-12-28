@@ -117,12 +117,9 @@ function initChatbot() {
           </div>
         </div>
         <div class="chat-header-actions">
-<<<<<<< HEAD
           <button class="copilot-toggle-btn" id="chatCopilotBtn" type="button" onclick="toggleCopilotMode()" title="Guided Quick-Tap Co-Pilot (Zero Typing)">
             <i class="fa-solid fa-compass"></i> <span>Co-Pilot</span>
           </button>
-          <span class="chat-lang-tag" title="Voice & Text supports Hindi, English & Hinglish"><i class="fa-solid fa-language"></i> Hi/En</span>
-=======
           <select id="chatLangSelect" class="chat-lang-select" onchange="setChatPreferredLang(this.value)" aria-label="Chatbot reply language" title="Choose reply language">
             <option value="auto">Auto</option>
             <option value="English">English</option>
@@ -137,7 +134,6 @@ function initChatbot() {
             <option value="Punjabi">ਪੰਜਾਬੀ</option>
             <option value="Malayalam">മലയാളം</option>
           </select>
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
           <button class="chat-header-reset" id="chatResetBtn" onclick="resetChatConversation()" aria-label="New chat" title="Start new conversation">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
@@ -1257,12 +1253,8 @@ async function sendMessage() {
         message,
         history: historyPayload,
         active_persona: activePersona,
-<<<<<<< HEAD
-        lang: (typeof currentLang !== 'undefined' ? currentLang : (localStorage.getItem('saral_language') || 'en'))
-=======
         ui_lang: uiLang,
         preferred_lang: preferredLang
->>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
       })
     });
     const data = await response.json();
