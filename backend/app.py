@@ -1,4 +1,4 @@
-import os
+﻿import os
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -25,6 +25,18 @@ if "your-domain.vercel.app" in frontend_origin or os.getenv("FLASK_ENV") == "dev
             allowed_origins.append(local_host)
 
 CORS(app, origins=allowed_origins)
+
+@app.after_request
+def add_security_and_cache_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.path.startswith("/static/"):
+        response.headers.setdefault("Cache-Control", "public, max-age=3600")
+    elif request.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
 
 # ══════════════════════════════════════════════════
 #  GLOBAL ERROR HANDLERS (JSON-safe for APIs)
@@ -108,6 +120,7 @@ from routes.detector import detector_bp
 from routes.recommend import recommend_bp
 from routes.pre_audit import pre_audit_bp
 from routes.voice import voice_bp
+from routes.whatsapp import whatsapp_bp
 
 app.register_blueprint(schemes_bp)
 app.register_blueprint(search_bp)
@@ -118,6 +131,7 @@ app.register_blueprint(detector_bp)
 app.register_blueprint(recommend_bp)
 app.register_blueprint(pre_audit_bp)
 app.register_blueprint(voice_bp)
+app.register_blueprint(whatsapp_bp)
 
 if __name__ == "__main__":
     port = int(os.getenv("PORT", 5000))

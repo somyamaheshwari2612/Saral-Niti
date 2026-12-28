@@ -269,6 +269,76 @@ def extract_entities_and_slots(user_text):
                 keywords.append(alias)
                 break
 
+    # 8. Devanagari Hindi slot & domain extraction
+    if any('\u0900' <= ch <= '\u097F' for ch in user_text):
+        hi_slot_map = {
+            'किसान': ('occupation', 'farmer', 'farmer'),
+            'खेती': ('occupation', 'farmer', 'farmer'),
+            'कृषि': ('occupation', 'farmer', 'farmer'),
+            'छात्र': ('occupation', 'student', 'student'),
+            'विद्यार्थी': ('occupation', 'student', 'student'),
+            'पढ़ाई': ('occupation', 'student', 'scholarship'),
+            'छात्रवृत्ति': ('occupation', 'student', 'scholarship'),
+            'बेरोजगार': ('occupation', 'unemployed', 'employment'),
+            'नौकरी': ('occupation', 'unemployed', 'employment'),
+            'रोजगार': ('occupation', 'unemployed', 'employment'),
+        }
+        for hi_word, (slot_k, slot_v, kw) in hi_slot_map.items():
+            if hi_word in user_text:
+                slots.setdefault(slot_k, slot_v)
+                keywords.append(kw)
+                matched_domains.add(kw)
+
+        if any(w in user_text for w in ['महिला', 'औरत', 'बेटी', 'लड़की', 'माता', 'माँ']):
+            slots.setdefault('gender', 'female')
+            keywords.append('women')
+            matched_domains.add('women')
+        if 'विधवा' in user_text:
+            slots['is_widow'] = True
+            slots['marital_status'] = 'widowed'
+            keywords.append('women')
+            matched_domains.add('women')
+        if any(w in user_text for w in ['दिव्यांग', 'विकलांग']):
+            slots['is_differently_abled'] = True
+            keywords.append('disability')
+            matched_domains.add('disability')
+        if any(w in user_text for w in ['गर्भवती', 'मातृ']):
+            slots['is_pregnant'] = True
+            keywords.append('women')
+            matched_domains.add('women')
+        if any(w in user_text for w in ['वृद्ध', 'बुजुर्ग', 'पेंशन']):
+            slots['is_senior'] = True
+            keywords.append('pension')
+            matched_domains.add('pension')
+        if any(w in user_text for w in ['स्वास्थ्य', 'अस्पताल', 'इलाज', 'आयुष्मान', 'बीमा']):
+            keywords.append('health')
+            matched_domains.add('health')
+        if any(w in user_text for w in ['आवास', 'मकान', 'घर']):
+            keywords.append('housing')
+            matched_domains.add('housing')
+        if any(w in user_text for w in ['लोन', 'ऋण', 'कर्ज', 'मुद्रा']):
+            keywords.append('loan')
+            matched_domains.add('loan')
+        if 'फसल' in user_text:
+            keywords.append('farmer')
+            matched_domains.add('farmer')
+
+        hi_states = {
+            'उत्तर प्रदेश': 'Uttar Pradesh', 'यूपी': 'Uttar Pradesh',
+            'मध्य प्रदेश': 'Madhya Pradesh', 'बिहार': 'Bihar',
+            'राजस्थान': 'Rajasthan', 'गुजरात': 'Gujarat',
+            'महाराष्ट्र': 'Maharashtra', 'दिल्ली': 'Delhi',
+            'हरियाणा': 'Haryana', 'पंजाब': 'Punjab',
+            'कर्नाटक': 'Karnataka', 'तमिलनाडु': 'Tamil Nadu',
+            'केरल': 'Kerala', 'पश्चिम बंगाल': 'West Bengal',
+            'ओडिशा': 'Odisha', 'तेलंगाना': 'Telangana',
+            'आंध्र प्रदेश': 'Andhra Pradesh'
+        }
+        for hi_st, en_st in hi_states.items():
+            if hi_st in user_text:
+                slots.setdefault('state', en_st)
+                break
+
     return slots, list(matched_domains), list(set(keywords))
 
 
@@ -346,7 +416,7 @@ def retrieve_grounded_schemes(keywords, slots, raw_message="", limit=4):
         return []
 
 
-def call_gemini_rag(user_message, schemes, slots, history=None):
+def call_gemini_rag(user_message, schemes, slots, history=None, lang="auto"):
     """
     Synthesizes a grounded, empathetic vernacular response using Gemini 3.5 Flash Lite
     with multi-turn conversational memory and SQLite FTS5 grounded context.
@@ -381,6 +451,10 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
             f"Tailor all explanations, pronouns, and eligibility advice specifically for their {slots['target_subject']}."
         )
 
+    lang_note = ""
+    if lang == "hi" or any('\u0900' <= ch <= '\u097F' for ch in user_message):
+        lang_note = "\n9. IMPORTANT: Respond in clear, warm, simple Devanagari Hindi (सरल हिंदी) with bullet points."
+
     system_instructions = (
         "You are 'Saral Niti Sahayak' (सरल नीति सहायक), an empathetic, transparent government welfare scheme assistant for Indian citizens.\n"
         "Guidelines:\n"
@@ -391,7 +465,7 @@ def call_gemini_rag(user_message, schemes, slots, history=None):
         "5. Always cite the official application portal URL.\n"
         "6. Keep responses concise, structured with bullet points, and under 150 words.\n"
         "7. If the citizen asks about DBT payment failures, rejection, or bank issues, explain Aadhaar-NPCI mapper seeding (*99*99*1#) and name matching between Aadhaar and bank passbook."
-        f"{subject_note}\n\n"
+        f"{subject_note}{lang_note}\n\n"
         f"OFFICIAL SCHEMES CONTEXT:\n{context_str}"
     )
 
@@ -499,13 +573,84 @@ def format_scheme_entry(scheme):
     )
 
 
-def fallback_deterministic_reply(user_message, schemes, domains, slots):
+def fallback_deterministic_reply(user_message, schemes, domains, slots, lang="auto"):
     """
     Comprehensive, high-utility rulebook reply engine when Gemini is offline,
     unconfigured, or global rate limit (13 RPM) is reached.
     Delivers grounded, actionable citizen assistance directly from official records.
     """
     msg = user_message.lower().strip()
+    is_hi = (lang == "hi") or any('\u0900' <= ch <= '\u097F' for ch in user_message)
+
+    if is_hi:
+        if any(k in msg for k in ["npci", "bank seeding", "dbt", "pfms", "आधार", "बैंक", "डीबीटी"]):
+            return (
+                "लगभग 68% DBT भुगतान आधार-बैंक NPCI मैपर की समस्या के कारण रुकते हैं:\n"
+                "1. **सीडिंग जांचें:** अपने पंजीकृत मोबाइल से *99*99*1# डायल करें या myaadhaar.uidai.gov.in पर देखें।\n"
+                "2. **नाम मिलान:** आधार कार्ड और बैंक पासबुक में आपका नाम एक जैसा होना चाहिए।\n"
+                "3. **DBT फॉर्म:** यदि लिंक नहीं है, तो अपनी बैंक शाखा में Annexure-I (DBT Mandate) फॉर्म जमा करें।"
+            )
+        if any(k in msg for k in ["फसल बीमा", "pmfby", "fasal bima", "crop insurance", "फसल"]):
+            return (
+                "**प्रधानमंत्री फसल बीमा योजना (PMFBY)** प्राकृतिक आपदाओं से फसल नुकसान पर सुरक्षा देती है:\n\n"
+                "• **कम प्रीमियम:** खरीफ फसल पर मात्र 2%, रबी पर 1.5% और बागवानी फसलों पर 5%।\n"
+                "• **72 घंटे में सूचना:** ओलावृष्टि या जलभराव से नुकसान होने पर 72 घंटे के अंदर Crop Insurance App या टोल-फ्री **14447** पर सूचित करें।\n"
+                "• **आधिकारिक पोर्टल:** https://pmfby.gov.in"
+            )
+        if any(k in msg for k in ["किसान", "pm kisan", "pm-kisan", "kisan", "खेती"]):
+            return (
+                "किसानों के लिए प्रमुख सरकारी योजनाएं:\n"
+                "1. **PM-KISAN:** पात्र किसान परिवारों को ₹6,000 प्रति वर्ष (3 किस्तों में ₹2,000) सीधे बैंक खाते में। (https://pmkisan.gov.in)\n"
+                "2. **प्रधानमंत्री फसल बीमा योजना (PMFBY):** सूखा, बाढ़ या ओलावृष्टि से फसल नुकसान का बीमा।\n"
+                "3. **किसान क्रेडिट कार्ड (KCC):** खेती के लिए कम ब्याज दर पर ऋण सुविधा।"
+            )
+        if any(k in msg for k in ["आयुष्मान", "स्वास्थ्य", "अस्पताल", "इलाज", "ayushman", "health"]):
+            return (
+                "**आयुष्मान भारत (PM-JAY)** के तहत पात्र परिवारों को प्रति वर्ष **₹5 लाख तक का मुफ्त इलाज** सूचीबद्ध अस्पतालों में मिलता है।\n"
+                "• अस्पताल में भर्ती, दवाइयां और जांचें पूरी तरह कैशलेस हैं।\n"
+                "• **आधिकारिक पोर्टल:** https://beneficiary.nha.gov.in"
+            )
+        if any(k in msg for k in ["छात्रवृत्ति", "पढ़ाई", "शिक्षा", "scholarship", "student"]):
+            return (
+                "छात्रों के लिए प्रमुख छात्रवृत्ति योजनाएं:\n"
+                "1. **National Scholarship Portal (NSP):** केंद्रीय और UGC छात्रवृत्तियां\n"
+                "2. **पोस्ट-मैट्रिक छात्रवृत्ति:** SC/ST/OBC और अल्पसंख्यक छात्रों के लिए\n"
+                "3. **PM यशस्वी योजना:** मेधावी छात्रों के लिए वित्तीय सहायता\n"
+                "• **आधिकारिक पोर्टल:** https://scholarships.gov.in"
+            )
+        if any(k in msg for k in ["आवास", "मकान", "घर", "awas", "housing"]):
+            return (
+                "**प्रधानमंत्री आवास योजना (PMAY)** पक्का घर बनाने के लिए आर्थिक सहायता देती है:\n\n"
+                "• **PMAY-ग्रामीण:** मैदानी क्षेत्रों में ₹1,20,000 और पहाड़ी क्षेत्रों में ₹1,30,000 की सहायता + मनरेगा से 90 दिनों की मजदूरी।\n"
+                "• **PMAY-शहरी:** होम लोन ब्याज पर ₹2.67 लाख तक की सब्सिडी।\n"
+                "• **आधिकारिक पोर्टल:** https://pmayg.nic.in"
+            )
+        if any(k in msg for k in ["लोन", "ऋण", "कर्ज", "मुद्रा", "mudra", "loan"]):
+            return (
+                "बिना गारंटी के सरकारी ऋण योजनाएं:\n"
+                "1. **प्रधानमंत्री मुद्रा योजना (PMMY):** छोटे व्यवसाय के लिए ₹50,000 (शिशु), ₹5 लाख (किशोर) और ₹10 लाख (तरुण) तक का लोन।\n"
+                "2. **PM स्वनिधि (स्ट्रीट वेंडर्स):** रेहड़ी-पटरी वालों के लिए ₹10,000 से ₹50,000 तक कार्यशील पूंजी।\n"
+                "• **आधिकारिक पोर्टल:** https://www.mudra.org.in"
+            )
+        if any(k in msg for k in ["महिला", "बेटी", "विधवा", "women", "mahila"]):
+            return (
+                "महिलाओं के लिए प्रमुख कल्याणकारी योजनाएं:\n"
+                "1. **प्रधानमंत्री मातृ वंदना योजना:** गर्भवती महिलाओं को ₹5,000 की आर्थिक सहायता\n"
+                "2. **उज्ज्वला योजना:** ग्रामीण परिवारों को मुफ्त LPG गैस कनेक्शन\n"
+                "3. **बेटी बचाओ बेटी पढ़ाओ / सुकन्या समृद्धि योजना**"
+            )
+        if any(k in msg for k in ["पेंशन", "वृद्धा", "बुजुर्ग", "pension", "elderly"]):
+            return (
+                "वरिष्ठ नागरिकों और पेंशन के लिए प्रमुख योजनाएं:\n"
+                "1. **इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (IGNOAPS)**\n"
+                "2. **अटल पेंशन योजना (APY):** 60 वर्ष के बाद ₹1,000 से ₹5,000 मासिक पेंशन\n"
+                "• **आधिकारिक पोर्टल:** https://nsap.nic.in"
+            )
+        if any(k in msg for k in ["नमस्ते", "नमस्कार", "hello", "hi", "मदद", "help"]):
+            return (
+                "नमस्ते! 🙏 मैं **सरल नीति सहायक** हूँ। आप मुझसे हिंदी, Hinglish या English में सरकारी योजनाओं के बारे में पूछ सकते हैं।\n"
+                "जैसे: 'किसान योजनाएं', 'SC छात्रवृत्ति', 'आयुष्मान भारत कार्ड' या 'PM आवास योजना'।"
+            )
 
     # Priority 1: Direct Specific Keywords (Must preserve exact test matching strings)
     # A. DBT Failures & Bank Seeding
@@ -646,6 +791,112 @@ def fallback_deterministic_reply(user_message, schemes, domains, slots):
     )
 
 
+def generate_grounded_response(raw_message, history=None, active_persona=None, lang="auto"):
+    """
+    Modular core RAG generation function.
+    Can be called directly by the REST API, WhatsApp webhook, or voice handlers.
+    """
+    history = history or []
+    sanitized_history = []
+    if isinstance(history, list):
+        for item in history[-6:]:
+            if isinstance(item, dict):
+                role = item.get("role")
+                content = item.get("content")
+                if role in ("user", "model", "assistant") and isinstance(content, str):
+                    normalized_role = "user" if role == "user" else "model"
+                    sanitized_history.append({
+                        "role": normalized_role,
+                        "content": content.strip()[:500]
+                    })
+
+    persona_slots = {}
+    if isinstance(active_persona, dict):
+        for k in ["gender", "caste", "state", "occupation", "is_disabled", "is_student"]:
+            v = active_persona.get(k)
+            if v and str(v).lower() not in ("all", "any", "other", "none"):
+                persona_slots[k] = v
+        if active_persona.get("label"):
+            persona_slots["target_subject"] = active_persona["label"]
+
+    accumulated_slots = dict(persona_slots)
+    accumulated_keywords = []
+
+    for turn in sanitized_history:
+        if turn["role"] == "user":
+            prev_s, _, prev_k = extract_entities_and_slots(turn["content"])
+            accumulated_slots.update(prev_s)
+            accumulated_keywords.extend(prev_k)
+
+    extracted_slots, domains, keywords = extract_entities_and_slots(raw_message)
+    accumulated_slots.update(extracted_slots)
+    slots = accumulated_slots
+
+    all_keywords = list(set(accumulated_keywords + keywords))
+    retrieved_schemes = retrieve_grounded_schemes(all_keywords or keywords, slots, raw_message=raw_message, limit=3)
+
+    client_ip = "127.0.0.1"
+    try:
+        client_ip = get_client_ip()
+    except Exception:
+        pass
+
+    allowed, retry_after, _ = acquire_rate_limit_slot(
+        endpoint_group="gemini_ai",
+        client_ip=client_ip,
+        global_limit=13,
+        client_limit=5,
+        window_sec=60
+    )
+
+    effective_lang = "hi" if (lang == "hi" or any("\u0900" <= ch <= "\u097F" for ch in raw_message)) else "en"
+    llm_reply = None
+    rate_limited = False
+    if allowed:
+        llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history, lang=effective_lang)
+    else:
+        rate_limited = True
+
+    if not llm_reply:
+        reply = fallback_deterministic_reply(raw_message, retrieved_schemes, domains, slots, lang=effective_lang)
+        if rate_limited:
+            reply = f"*(High AI traffic — serving verified rulebook response)*\n\n" + reply
+    else:
+        reply = llm_reply
+
+    compact_cards = []
+    for s in retrieved_schemes[:3]:
+        compact_cards.append({
+            "id": str(s.get("_id") or s.get("id")),
+            "title": s.get("title"),
+            "category": s.get("category", "general"),
+            "benefits": s.get("benefits", "Government Assistance"),
+            "ministry": s.get("ministry", "Government of India"),
+            "application_url": s.get("application_url", "#")
+        })
+
+    suggested_followups = []
+    if domains:
+        d = list(domains)[0]
+        if d == "farmer":
+            suggested_followups = ["How to register for PM-KISAN?", "Crop damage insurance process", "Documents required for KCC"]
+        elif d in ("scholarship", "student"):
+            suggested_followups = ["NSP scholarship deadline", "Post-matric eligibility criteria", "Free coaching schemes"]
+        elif d == "health":
+            suggested_followups = ["Check Ayushman eligibility", "Empaneled hospitals list", "Maternity benefit amount"]
+        elif d == "loan":
+            suggested_followups = ["Mudra loan interest rate", "Collateral-free business credit", "Street vendor PM SVANidhi"]
+
+    return {
+        "reply": reply,
+        "matched_schemes": compact_cards,
+        "extracted_slots": slots,
+        "domains": list(domains) if domains else [],
+        "suggested_followups": suggested_followups,
+        "engine": "gemini-3.5-flash-lite" if llm_reply else "rulebook_engine",
+        "rate_limited": rate_limited
+    }
+
 @chatbot_bp.route('/api/chatbot', methods=['POST'])
 def chatbot_reply():
     """
@@ -685,6 +936,7 @@ def chatbot_reply():
         # Priority 1: Start with active persona (if supplied from SaralFamilyVault)
         persona_slots = {}
         active_persona = data.get("active_persona") or data.get("persona")
+        lang = data.get("lang", "auto")
         if isinstance(active_persona, dict):
             for k in ["age", "gender", "caste", "state", "occupation", "relationship"]:
                 v = active_persona.get(k)
@@ -724,17 +976,18 @@ def chatbot_reply():
             window_sec=60
         )
 
+        effective_lang = "hi" if (lang == "hi" or any("\u0900" <= ch <= "\u097F" for ch in raw_message)) else "en"
         llm_reply = None
         rate_limited = False
         if allowed:
             # LLM Synthesis with Gemini 3.5 Flash Lite + Multi-Turn Memory
-            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history)
+            llm_reply = call_gemini_rag(raw_message, retrieved_schemes, slots, history=sanitized_history, lang=effective_lang)
         else:
             rate_limited = True
 
         # Step 4: Robust deterministic fallback if Gemini is offline, unconfigured, or rate-limited
         if not llm_reply:
-            reply = fallback_deterministic_reply(raw_message, retrieved_schemes, domains, slots)
+            reply = fallback_deterministic_reply(raw_message, retrieved_schemes, domains, slots, lang=effective_lang)
             if rate_limited:
                 reply = f"*(High AI traffic — serving verified rulebook response)*\n\n" + reply
         else:
