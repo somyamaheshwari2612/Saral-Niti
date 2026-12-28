@@ -1,4 +1,4 @@
-# 📡 Saral Niti — REST API Reference
+# 📡 Saral Niti - REST API Reference
 
 The Saral Niti backend provides high-performance RESTful endpoints for scheme discovery, FTS5 full-text search, multi-dimensional filtering, vernacular chatbot assistance, last-mile pre-flight audits, and AI fraud detection.
 
@@ -351,6 +351,14 @@ Multilingual conversational welfare assistant supporting code-mixed Hinglish, dy
 - **URL:** `/api/chatbot`
 - **Method:** `POST`
 - **Headers:** `Content-Type: application/json`
+- **Optional Body Fields:**
+  - `ui_lang`: active site language (`"en"` | `"hi"` | etc.)
+  - `preferred_lang`: explicit reply language from chat header picker (`"auto"`, `"English"`, `"Hindi"`, `"Hinglish"`, `"Tamil"`, `"Telugu"`, `"Bengali"`, `"Marathi"`, `"Kannada"`, `"Gujarati"`, `"Punjabi"`, `"Malayalam"`)
+- **Behavior Notes:**
+  - Pure greetings (`namaste`, `hi`, `hello`) use `engine: "greeting_fast_path"` with zero scheme cards and do not consume AI quota.
+  - Gibberish / off-topic inputs use `engine: "clarification_guard"` with zero scheme cards.
+  - Standalone queries are cached for 15 minutes in **Upstash Redis** (`saral:chat:*`, shared across Vercel serverless instances) with a bounded in-memory L1 fallback (`engine: "gemini-cache"`, `cache_hit: true`).
+  - Explicit language requests inside the message (e.g. `"tell in Hindi"`) always override `preferred_lang` and `ui_lang`.
 - **Body:**
 ```json
 {
@@ -386,7 +394,7 @@ Multilingual conversational welfare assistant supporting code-mixed Hinglish, dy
 ```json
 {
   "status": "ok",
-  "reply": "Here are verified education loan and student welfare schemes in Uttar Pradesh for you:\n1. Vidya Lakshmi Education Loan Portal — Centralized portal for government-subsidized education loans\n2. UP Post-Matric Scholarship — Tuition reimbursement for UP college students...",
+  "reply": "Here are verified education loan and student welfare schemes in Uttar Pradesh for you:\n1. Vidya Lakshmi Education Loan Portal - Centralized portal for government-subsidized education loans\n2. UP Post-Matric Scholarship - Tuition reimbursement for UP college students...",
   "matched_schemes": [...],
   "extracted_slots": {
     "age": 21,
@@ -417,6 +425,8 @@ Analyzes a URL using Google Gemini (`gemini-3.5-flash-lite`) to identify phishin
 }
 ```
 - **Response:** `200 OK`
+  - Clearly official `.gov.in` / `.nic.in` URLs and high-confidence phishing URLs (e.g. `.xyz` with scheme lures or raw IP) return an instant deterministic verdict (`engine: "deterministic_fast"`, `<5ms`) using exact `urllib.parse` TLD extraction.
+  - Ambiguous URLs are forwarded to Gemini with pre-parsed `Exact Hostname`, `Exact TLD`, and `Exact Protocol` facts locked into the prompt.
 
 ---
 
@@ -428,6 +438,7 @@ Scans uploaded notification text or PDF files (up to 5MB) to verify official aut
 - **Content-Type:** `multipart/form-data`
 - **Form Data:** `file=[PDF or TXT file]`
 - **Response:** `200 OK`
+  - High-confidence scam SMS/WhatsApp forwards (e.g. `"free laptop"`, `"forward to"`, `"processing fee"`, `"send OTP"`, shortened URLs, suspicious TLDs) are flagged instantaneously via deterministic rules (`_fast_text_scam_check`) without needing Gemini.
 
 ---
 

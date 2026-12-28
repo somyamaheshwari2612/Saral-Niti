@@ -142,13 +142,13 @@ function updateOnlineStatus(isOnline) {
   if (!isOnline) {
     banner.classList.remove('online-sync');
     if (bannerText) {
-      bannerText.innerHTML = `<strong>${tFn('offline_banner_text', '📡 Offline Mode Active (Gram Panchayat Cache) — Browsing cached schemes & Welfare Passbook.')}</strong>`;
+      bannerText.innerHTML = `<strong>${tFn('offline_banner_text', '📡 Offline Mode Active (Gram Panchayat Cache) - Browsing cached schemes & Welfare Passbook.')}</strong>`;
     }
     banner.style.display = 'block';
   } else {
     banner.classList.add('online-sync');
     if (bannerText) {
-      bannerText.innerHTML = `<strong>${tFn('offline_banner_reconnected', '🟢 Reconnected to Saral Niti Network — Live scheme sync enabled.')}</strong>`;
+      bannerText.innerHTML = `<strong>${tFn('offline_banner_reconnected', '🟢 Reconnected to Saral Niti Network - Live scheme sync enabled.')}</strong>`;
     }
     banner.style.display = 'block';
     setTimeout(() => {
@@ -191,16 +191,16 @@ let autoScrollObserver = null;
 let isServerBrowsing = true; // True when browsing master DB; False when browsing client-side filter/search array
 
 const CATEGORY_ICONS = {
-  agriculture: '🌾',
-  health: '🏥',
-  education: '📚',
-  housing: '🏠',
-  employment: '💼',
-  women: '👩',
-  financial: '💰',
-  elderly: '👴',
-  youth: '🧑',
-  disability: '♿'
+  agriculture: '<i class="fa-solid fa-seedling"></i>',
+  health: '<i class="fa-solid fa-heart-pulse"></i>',
+  education: '<i class="fa-solid fa-graduation-cap"></i>',
+  housing: '<i class="fa-solid fa-house"></i>',
+  employment: '<i class="fa-solid fa-briefcase"></i>',
+  women: '<i class="fa-solid fa-person-dress"></i>',
+  financial: '<i class="fa-solid fa-indian-rupee-sign"></i>',
+  elderly: '<i class="fa-solid fa-person-cane"></i>',
+  youth: '<i class="fa-solid fa-user-graduate"></i>',
+  disability: '<i class="fa-solid fa-wheelchair"></i>'
 };
 
 function renderSkeletons() {
@@ -255,8 +255,8 @@ function formatCardBenefit(benefits, maxLen = 95) {
     str = parts[0] || str;
   }
 
-  // Strip leading bullet dashes, asterisks, pipes, or numbers (e.g. "- The applicant", "1. Financial")
-  str = str.replace(/^[-*•|\d.)\s]+/, '').trim();
+  // Strip leading bullet dashes, asterisks, pipes, or list markers (e.g. "1. ", "2) ") WITHOUT stripping values like "60 साल"
+  str = str.replace(/^[-*•|\s]+/, '').replace(/^\d+[.)]\s+/, '').trim();
   str = str.replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ');
 
   if (!str) return 'Financial assistance & citizen welfare support';
@@ -268,33 +268,425 @@ function formatCardBenefit(benefits, maxLen = 95) {
   return cut.replace(/[,;:.!?\-–\s]+$/, '') + '...';
 }
 
+const CATEGORY_LABELS_HI = {
+  agriculture: 'खेती-किसानी',
+  health: 'इलाज और अस्पताल',
+  education: 'पढ़ाई और छात्रवृत्ति',
+  housing: 'घर और मकान',
+  employment: 'काम और नौकरी',
+  women: 'महिला और बच्चे',
+  financial: 'लोन और पैसों की मदद',
+  elderly: 'बुज़ुर्ग और पेंशन',
+  youth: 'युवा और हुनर',
+  disability: 'दिव्यांगों के लिए मदद',
+  general: 'सामान्य'
+};
+
+// Pre-translated spoken Hindustani (Saral Bhasha) for flagship & Page-1 schemes
+const FLAGSHIP_SCHEMES_HI = {
+  'pm kisan samman nidhi': {
+    title: 'पीएम किसान सम्मान निधि',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'सभी ज़मीन वाले किसान परिवारों को खेती के खर्च के लिए हर साल ₹6,000 सीधे बैंक खाते में (टैक्स देने वालों को छोड़कर)।',
+    benefits: 'हर साल ₹6,000 सीधे खाते में (₹2,000 × 3 किस्त)'
+  },
+  'pm awas yojana urban': {
+    title: 'पीएम आवास योजना (शहरी)',
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'शहर के जरूरतमंद परिवारों को पक्का घर खरीदने या बनाने के लिए सरकारी मदद।',
+    benefits: 'होम लोन ब्याज पर छूट या घर बनाने की मदद (नियम पोर्टल पर देखें)'
+  },
+  'pradhan mantri awas yojana gramin': {
+    title: 'पीएम आवास योजना (ग्रामीण)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव के बेघर या कच्चे मकान वाले परिवारों को पक्का घर बनाने के लिए पैसों की मदद।',
+    benefits: 'मैदानी इलाकों में ₹1.20 लाख और पहाड़ी इलाकों में ₹1.30 लाख'
+  },
+  'ayushman bharat pm-jay': {
+    title: 'आयुष्मान भारत (PM-JAY)',
+    ministry: 'स्वास्थ्य मंत्रालय',
+    desc: 'ज़रूरतमंद परिवारों और 70+ साल के सभी नागरिकों को ₹5 लाख तक मुफ़्त अस्पताल इलाज।',
+    benefits: 'हर साल ₹5 लाख मुफ़्त इलाज (70+ बुज़ुर्गों को अतिरिक्त ₹5 लाख)'
+  },
+  'pm mudra yojana': {
+    title: 'पीएम मुद्रा योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'छोटी दुकान या बिज़नेस के लिए बिना गारंटी ₹20 लाख तक आसान लोन।',
+    benefits: 'शिशु ₹50,000, किशोर ₹5 लाख, तरुण ₹10 लाख, तरुण प्लस ₹10–₹20 लाख'
+  },
+  'national scholarship portal': {
+    title: 'नेशनल स्कॉलरशिप पोर्टल (NSP)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'स्कूल और कॉलेज के छात्रों के लिए केंद्र और राज्य की सभी छात्रवृत्तियों का एक ही पोर्टल।',
+    benefits: 'हर साल ₹1,000 से ₹20,000+ छात्रवृत्ति सीधे खाते में'
+  },
+  'sukanya samriddhi yojana': {
+    title: 'सुकन्या समृद्धि योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'बेटी की पढ़ाई और भविष्य के लिए सुरक्षित सरकारी बचत खाता - अच्छा ब्याज और टैक्स नहीं।',
+    benefits: 'जमा पैसे और ब्याज पर टैक्स नहीं (80C); ताज़ा ब्याज दर पोर्टल पर देखें'
+  },
+  'atal pension yojana': {
+    title: 'अटल पेंशन योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'मज़दूर और छोटे काम करने वालों के लिए बुढ़ापे में हर महीने पक्की सरकारी पेंशन।',
+    benefits: '60 साल बाद ₹1,000 से ₹5,000 हर महीने पक्की पेंशन'
+  },
+  'stand up india': {
+    title: 'स्टैंड अप इंडिया योजना',
+    ministry: 'वित्त मंत्रालय',
+    desc: 'SC/ST और महिलाओं को नया बिज़नेस शुरू करने के लिए ₹10 लाख से ₹1 करोड़ तक बैंक लोन।',
+    benefits: 'नया बिज़नेस शुरू करने के लिए ₹10 लाख से ₹1 करोड़ बैंक लोन'
+  },
+  'pm ujjwala yojana': {
+    title: 'पीएम उज्ज्वला योजना',
+    ministry: 'पेट्रोलियम और गैस मंत्रालय',
+    desc: 'गरीब परिवार की महिलाओं को धुएं से राहत देने के लिए मुफ़्त रसोई गैस (LPG) कनेक्शन।',
+    benefits: 'मुफ़्त LPG कनेक्शन, पहला सिलेंडर और गैस चूल्हा'
+  },
+  'swachh bharat mission': {
+    title: 'स्वच्छ भारत मिशन',
+    ministry: 'जल शक्ति मंत्रालय',
+    desc: 'गांव के परिवारों को घर में पक्का शौचालय बनाने के लिए पैसों की मदद।',
+    benefits: 'शौचालय बनाने के लिए ₹12,000 सीधे खाते में'
+  },
+  'mahatma gandhi national rural employment guarantee act': {
+    title: 'मनरेगा (100 दिन का पक्का काम)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव में रहने वाले परिवारों को हर साल कम से कम 100 दिन की मज़दूरी वाला पक्का काम।',
+    benefits: 'घर से 5 किमी के अंदर साल में 100 दिन काम और सीधी मज़दूरी खाते में'
+  },
+  'samagra shiksha abhiyan (formerly sarva shiksha abhiyan)': {
+    title: 'समग्र शिक्षा अभियान (पहले सर्व शिक्षा अभियान)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'प्री-स्कूल से कक्षा 12 तक बच्चों को मुफ़्त और अच्छी स्कूल पढ़ाई।',
+    benefits: 'मुफ़्त किताबें, ड्रेस और बेहतर स्कूल सुविधाएं'
+  },
+  'pm poshan (mid day meal scheme)': {
+    title: 'पीएम पोषण (मिड डे मील योजना)',
+    ministry: 'शिक्षा मंत्रालय',
+    desc: 'सरकारी स्कूलों में पढ़ने वाले बच्चों को हर रोज़ मुफ़्त और पौष्टिक दोपहर का खाना।',
+    benefits: 'स्कूल में रोज़ मुफ़्त गरम खाना ताकि पढ़ाई और सेहत दोनों बेहतर हों'
+  },
+  'pradhan mantri fasal bima yojana': {
+    title: 'पीएम फ़सल बीमा योजना',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'बारिश, सूखा, ओला या कीट से फ़सल खराब होने पर किसानों को बीमा का मुआवज़ा।',
+    benefits: 'कम प्रीमियम में फ़सल नुकसान पर पूरा बीमा सहारा'
+  },
+  'pm fasal bima yojana': {
+    title: 'पीएम फ़सल बीमा योजना',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'बारिश, सूखा, ओला या कीट से फ़सल खराब होने पर किसानों को बीमा का मुआवज़ा।',
+    benefits: 'कम प्रीमियम में फ़सल नुकसान पर पूरा बीमा सहारा'
+  },
+  'kisan credit card': {
+    title: 'किसान क्रेडिट कार्ड (KCC)',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'खाद, बीज और खेती के खर्च के लिए किसानों को सस्ते ब्याज पर बैंक से लोन।',
+    benefits: 'कम ब्याज पर खेती के लिए तुरंत क्रेडिट लिमिट'
+  },
+  'janani suraksha yojana': {
+    title: 'जननी सुरक्षा योजना',
+    ministry: 'स्वास्थ्य मंत्रालय',
+    desc: 'गर्भवती महिलाओं को अस्पताल में सुरक्षित डिलीवरी के लिए पैसों की मदद।',
+    benefits: 'सरकारी अस्पताल में सुरक्षित डिलीवरी पर सीधी नकद मदद'
+  },
+  'pradhan mantri matru vandana yojana': {
+    title: 'पीएम मातृ वंदना योजना',
+    ministry: 'महिला और बाल विकास मंत्रालय',
+    desc: 'गर्भवती और नई माताओं को पहले बच्चे और दूसरी बेटी के जन्म पर पैसों की मदद।',
+    benefits: 'पहले बच्चे पर ₹5,000 और दूसरी बेटी होने पर ₹6,000 सीधे खाते में'
+  },
+  'pm matru vandana yojana': {
+    title: 'पीएम मातृ वंदना योजना',
+    ministry: 'महिला और बाल विकास मंत्रालय',
+    desc: 'गर्भवती और नई माताओं को पहले बच्चे और दूसरी बेटी के जन्म पर पैसों की मदद।',
+    benefits: 'पहले बच्चे पर ₹5,000 और दूसरी बेटी होने पर ₹6,000 सीधे खाते में'
+  },
+  'vb–g ram g (formerly mgnrega)': {
+    title: 'वीबी–जी राम जी (पहले मनरेगा)',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: 'गांव के परिवारों को हर साल 125 दिन का पक्का काम (पुराने जॉब कार्ड मान्य रहेंगे)।',
+    benefits: 'घर के पास साल में 125 दिन काम और सीधी मज़दूरी खाते में'
+  },
+  'pm svanidhi': {
+    title: 'पीएम स्वनिधि योजना',
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'रेहड़ी-पटरी वालों को बिना गारंटी लोन (मार्च 2030 तक) और ₹30,000 तक RuPay क्रेडिट कार्ड।',
+    benefits: '₹15,000, ₹25,000 और ₹50,000 लोन + ₹30,000 तक UPI RuPay कार्ड'
+  },
+  'pm svanidhi scheme': {
+    title: 'पीएम स्वनिधि योजना',
+    ministry: 'आवास और शहरी मंत्रालय',
+    desc: 'रेहड़ी-पटरी वालों को बिना गारंटी लोन (मार्च 2030 तक) और ₹30,000 तक RuPay क्रेडिट कार्ड।',
+    benefits: '₹15,000, ₹25,000 और ₹50,000 लोन + ₹30,000 तक UPI RuPay कार्ड'
+  },
+  'skill india mission': {
+    title: 'स्किल इंडिया मिशन',
+    ministry: 'कौशल विकास मंत्रालय',
+    desc: 'युवाओं को काम सीखने और नौकरी पाने के लिए मुफ़्त ट्रेनिंग और सर्टिफ़िकेट।',
+    benefits: 'मुफ़्त हुनर ट्रेनिंग, सर्टिफ़िकेट और रोज़गार में मदद'
+  },
+  'pradhan mantri kaushal vikas yojana': {
+    title: 'पीएम कौशल विकास योजना',
+    ministry: 'कौशल विकास मंत्रालय',
+    desc: 'युवाओं को काम सीखने और नौकरी पाने के लिए मुफ़्त ट्रेनिंग और सर्टिफ़िकेट।',
+    benefits: 'मुफ़्त स्किल ट्रेनिंग और सरकारी सर्टिफ़िकेट'
+  },
+  'rashtriya vayoshri yojana': {
+    title: 'राष्ट्रीय वयोश्री योजना',
+    ministry: 'सामाजिक न्याय मंत्रालय',
+    desc: 'ज़रूरतमंद बुज़ुर्गों को चलने-सुनने और देखने के मुफ़्त सहायक उपकरण।',
+    benefits: 'चश्मा, छड़ी, व्हीलचेयर और सुनने की मशीन मुफ़्त'
+  },
+  'indira gandhi national old age pension': {
+    title: 'इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: '60 साल से ऊपर के ज़रूरतमंद (BPL) बुज़ुर्गों को हर महीने सरकारी पेंशन।',
+    benefits: 'केंद्र से ₹200–₹500 + राज्य की ओर से अतिरिक्त पेंशन (राज्य के हिसाब से)'
+  },
+  'indira gandhi national widow pension scheme': {
+    title: 'इंदिरा गांधी राष्ट्रीय विधवा पेंशन योजना',
+    ministry: 'ग्रामीण विकास मंत्रालय',
+    desc: '40–79 साल की ज़रूरतमंद (BPL) विधवा महिलाओं को हर महीने पेंशन।',
+    benefits: 'हर महीने सीधी बैंक खाते में विधवा पेंशन'
+  },
+  'pm kisan maan dhan yojana': {
+    title: 'पीएम किसान मानधन योजना',
+    ministry: 'खेती और किसान मंत्रालय',
+    desc: 'छोटे और कम ज़मीन वाले किसानों के लिए 60 साल के बाद हर महीने पक्की पेंशन।',
+    benefits: '60 साल बाद ₹3,000 हर महीने पक्की पेंशन'
+  }
+};
+
+function getLocalizedSchemeFields(s, isHi) {
+  if (!isHi || !s) {
+    return {
+      title: s?.title || '',
+      ministry: s?.ministry || '',
+      desc: s?.description || '',
+      benefits: s?.benefits || ''
+    };
+  }
+  const key = String(s.title || '').trim().toLowerCase();
+  const hi = FLAGSHIP_SCHEMES_HI[key];
+  return {
+    title: s.title_hi || hi?.title || s.title || '',
+    ministry: s.ministry_hi || hi?.ministry || s.ministry || '',
+    desc: s.description_hi || hi?.desc || s.description || '',
+    benefits: s.benefits_hi || hi?.benefits || s.benefits || ''
+  };
+}
+
+// ══════════════════════════════════════════════════
+//  STANDALONE CITIZEN PASSBOOK (Saved Schemes + Document Checklist)
+// ══════════════════════════════════════════════════
+const SAVED_SCHEMES_KEY = 'saral_saved_schemes';
+
+function getSavedSchemes() {
+  try {
+    const raw = localStorage.getItem(SAVED_SCHEMES_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveSavedSchemes(list) {
+  try {
+    localStorage.setItem(SAVED_SCHEMES_KEY, JSON.stringify(list));
+  } catch (e) {}
+  updatePassbookCountBadge();
+}
+
+function isSchemeSaved(id) {
+  const target = String(id || '');
+  return getSavedSchemes().some(s => String(s.id || s._id) === target);
+}
+
+function toggleSaveSchemeByIndex(idx, btnEl, event) {
+  if (event) {
+    event.stopPropagation();
+    event.preventDefault();
+  }
+  const s = currentSchemesList[idx];
+  if (!s) return;
+  const key = String(s.id || s._id || s.title);
+  let list = getSavedSchemes();
+  const exists = list.findIndex(item => String(item.id || item._id || item.title) === key);
+  if (exists >= 0) {
+    list.splice(exists, 1);
+    if (btnEl) {
+      btnEl.classList.remove('saved');
+      btnEl.innerHTML = '<i class="fa-regular fa-bookmark"></i>';
+      btnEl.title = 'Save to Passbook';
+    }
+  } else {
+    list.unshift({
+      id: s.id || s._id,
+      title: s.title,
+      category: s.category,
+      ministry: s.ministry,
+      benefits: s.benefits,
+      application_url: s.application_url,
+      documents_required: s.documents_required || s.documents || []
+    });
+    if (btnEl) {
+      btnEl.classList.add('saved');
+      btnEl.innerHTML = '<i class="fa-solid fa-bookmark"></i>';
+      btnEl.title = 'Saved in Passbook';
+    }
+  }
+  saveSavedSchemes(list);
+}
+
+function updatePassbookCountBadge() {
+  const badge = document.getElementById('passbookCountBadge');
+  if (!badge) return;
+  const count = getSavedSchemes().length;
+  badge.textContent = String(count);
+  badge.style.display = count > 0 ? 'inline-flex' : 'none';
+}
+
+function openPassbookDrawer() {
+  const overlay = document.getElementById('passbookOverlay');
+  if (!overlay) return;
+  renderPassbookDrawer();
+  overlay.style.display = 'flex';
+  document.body.style.overflow = 'hidden';
+  const chatWidget = document.getElementById('chatbot-widget');
+  if (chatWidget) chatWidget.style.visibility = 'hidden';
+}
+
+function closePassbookDrawer(event) {
+  if (event && event.target && event.target.id !== 'passbookOverlay') return;
+  const overlay = document.getElementById('passbookOverlay');
+  if (overlay) overlay.style.display = 'none';
+  document.body.style.overflow = '';
+  const chatWidget = document.getElementById('chatbot-widget');
+  if (chatWidget) chatWidget.style.visibility = '';
+}
+
+function removeSavedScheme(idx) {
+  const list = getSavedSchemes();
+  list.splice(idx, 1);
+  saveSavedSchemes(list);
+  renderPassbookDrawer();
+  // Refresh card bookmark icons in view
+  const grid = document.getElementById('schemesGrid');
+  if (grid && currentSchemesList.length > 0) {
+    const count = document.querySelectorAll('#schemesGrid .scheme-card').length;
+    const visible = currentSchemesList.slice(0, Math.max(count, Math.min(PAGE_SIZE, currentSchemesList.length)));
+    grid.innerHTML = visible.map((s, i) => formatSchemeCardHTML(s, i)).join('');
+    if (typeof setupAutoScrollObserver === 'function') setupAutoScrollObserver();
+  }
+}
+
+function renderPassbookDrawer() {
+  const savedEl = document.getElementById('passbookSavedList');
+  const docsEl = document.getElementById('passbookDocsList');
+  if (!savedEl || !docsEl) return;
+
+  const list = getSavedSchemes();
+  updatePassbookCountBadge();
+  const printBtn = document.getElementById('passbookPrintBtn');
+  if (printBtn) printBtn.disabled = list.length === 0;
+
+  if (list.length === 0) {
+    savedEl.innerHTML = `<div class="passbook-empty">No saved schemes yet. Tap the bookmark icon on any scheme card to build your personal Citizen Passbook.</div>`;
+    docsEl.innerHTML = `<li class="passbook-empty">Save one or more schemes to generate your combined document checklist.</li>`;
+    return;
+  }
+
+  savedEl.innerHTML = list.map((s, idx) => `
+    <div class="passbook-item">
+      <div class="passbook-item-info">
+        <div class="passbook-item-title">${escapeHtml(s.title || '')}</div>
+        <div class="passbook-item-meta">${escapeHtml(s.ministry || s.category || '')}</div>
+      </div>
+      <div class="passbook-item-actions">
+        <a href="${sanitizeUrl(s.application_url)}" target="_blank" rel="noopener noreferrer" class="passbook-item-link" title="Open Official Portal"><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        <button type="button" class="passbook-item-remove" onclick="removeSavedScheme(${idx})" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+      </div>
+    </div>
+  `).join('');
+
+  const docSet = new Set();
+  list.forEach(s => {
+    const docs = Array.isArray(s.documents_required) ? s.documents_required : [];
+    docs.forEach(d => {
+      const clean = String(d || '').trim();
+      if (clean) docSet.add(clean);
+    });
+  });
+
+  if (docSet.size === 0) {
+    docSet.add('Aadhaar Card (with active mobile number)');
+    docSet.add('Bank Passbook (NPCI DBT linked)');
+    docSet.add('Passport-size photograph');
+  }
+
+  docsEl.innerHTML = Array.from(docSet).map(doc => `
+    <li class="passbook-doc-item">
+      <label><input type="checkbox"> <span>${escapeHtml(doc)}</span></label>
+    </li>
+  `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', updatePassbookCountBadge);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePassbookDrawer();
+});
+
 function formatSchemeCardHTML(s, idx) {
   const icon = CATEGORY_ICONS[s.category] || '🏛';
+  const rawCatKey = String(s.category || 'general').toLowerCase();
   const safeCat = escapeHtml(s.category || 'general');
-  const safeTitle = escapeHtml(s.title || '');
-  const shortDesc = formatCardSnippet(s.description, 110);
-  const safeDesc = escapeHtml(shortDesc);
-  const shortBenefit = formatCardBenefit(s.benefits, 95);
-  const safeBenefits = escapeHtml(shortBenefit);
-  const safeMinistry = escapeHtml(s.ministry || '');
-  const safeUrl = sanitizeUrl(s.application_url);
   const isHi = (typeof currentLang !== 'undefined' && currentLang === 'hi');
-  const applyLabel = isHi ? 'आवेदन करें' : 'Apply';
-  const activeDotTitle = isHi ? 'सक्रिय योजना' : 'Active Scheme';
+  const loc = getLocalizedSchemeFields(s, isHi);
+  const safeTitle = escapeHtml(loc.title);
+  const shortDesc = formatCardSnippet(loc.desc, 110);
+  const safeDesc = escapeHtml(shortDesc);
+  const shortBenefit = formatCardBenefit(loc.benefits, 95);
+  const safeBenefits = escapeHtml(shortBenefit);
+  const safeMinistry = escapeHtml(loc.ministry);
+  const safeUrl = sanitizeUrl(s.application_url);
+  const catLabel = isHi ? (CATEGORY_LABELS_HI[rawCatKey] || safeCat) : safeCat;
+  const rawTitleLower = String(s.title || '').toLowerCase();
+  const isNoFormProgram = (
+    rawTitleLower.includes('samagra shiksha') ||
+    rawTitleLower.includes('pm poshan') ||
+    rawTitleLower.includes('jal jeevan mission') ||
+    rawTitleLower.includes('national health mission') ||
+    rawTitleLower.includes('poshan abhiyaan') ||
+    rawTitleLower.includes('one nation one ration card')
+  );
+  const applyLabel = isNoFormProgram
+    ? (isHi ? 'जानकारी देखें' : 'View Details')
+    : (isHi ? 'फ़ॉर्म भरें' : 'Apply');
+  const activeDotTitle = isHi ? 'चल रही योजना' : 'Active Scheme';
+  const saved = isSchemeSaved(s.id || s._id || s.title);
 
   return `
     <div class="scheme-card fade-in-card" data-index="${idx}" tabindex="0" role="button" aria-label="View details for ${safeTitle}">
       <div>
         <div class="card-top">
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span class="category-badge cat-${safeCat}">${icon} ${safeCat}</span>
-            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सरल सारांश' : 'Simple Summary'}</span>
+            <span class="category-badge cat-${safeCat}">${icon} ${catLabel}</span>
+            <span class="card-saral-badge" title="3 Golden Questions in Simple Words"><i class="fa-solid fa-wand-magic-sparkles"></i> ${isHi ? 'सीधी बात' : 'In Short'}</span>
           </div>
-          <div class="active-dot" title="${activeDotTitle}"></div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button type="button" class="card-bookmark-btn ${saved ? 'saved' : ''}" onclick="toggleSaveSchemeByIndex(${idx}, this, event)" aria-label="Save to Citizen Passbook" title="${saved ? 'Saved in Passbook' : 'Save to Passbook'}">
+              <i class="fa-${saved ? 'solid' : 'regular'} fa-bookmark"></i>
+            </button>
+            <div class="active-dot" title="${activeDotTitle}"></div>
+          </div>
         </div>
         <div class="card-title">${safeTitle}</div>
-        <div class="card-desc" title="${escapeHtml(s.description || '')}">${safeDesc}</div>
-        <div class="card-benefit" title="${escapeHtml(s.benefits || '')}">
+        <div class="card-desc" title="${escapeHtml(loc.desc || '')}">${safeDesc}</div>
+        <div class="card-benefit" title="${escapeHtml(loc.benefits || '')}">
           <i class="fa-solid fa-gift" style="margin-right:4px;"></i> ${safeBenefits}
         </div>
       </div>
@@ -478,7 +870,7 @@ function loadNextBatch() {
   }
 }
 
-function setupAutoScrollObserver() { return; // Disabled infinite auto-scroll trap
+function setupAutoScrollObserver() {
   if (autoScrollObserver) {
     autoScrollObserver.disconnect();
   }
@@ -491,10 +883,10 @@ function setupAutoScrollObserver() { return; // Disabled infinite auto-scroll tr
 
   if (!hasMore) return;
 
-  // Seamless trigger on the 20th scheme of the currently rendered batch
-  // When 24 cards are rendered, card at index 19 is the 20th scheme (cards.length - 5 = 19).
-  // When 48 cards are rendered, card at index 43 is the 20th scheme of the second batch (cards.length - 5 = 43).
-  const targetIndex = Math.max(0, cards.length - 5);
+  // Seamless trigger on the 18th scheme of the currently rendered 24-card batch
+  // When 24 cards are rendered, index 17 is the 18th scheme (cards.length - 7 = 17).
+  // When 48 cards are rendered, index 41 is the 18th scheme of the second batch (cards.length - 7 = 41).
+  const targetIndex = Math.max(0, cards.length - 7);
   const targetCard = cards[targetIndex];
 
   if (!targetCard) return;
@@ -526,9 +918,9 @@ function updateScrollStatus() {
 
   if (count) {
     if (isHi) {
-      count.innerHTML = `प्रदर्शित: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> प्रमाणित योजनाएं`;
+      count.innerHTML = `दिखाई जा रहीं: <strong>${displayedCount}</strong> / कुल <strong>${total.toLocaleString('en-IN')}</strong> योजनाएं`;
     } else {
-      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> verified schemes`;
+      count.innerHTML = `Showing <strong>${displayedCount}</strong> of <strong>${total.toLocaleString('en-IN')}</strong> schemes`;
     }
   }
 
@@ -556,6 +948,35 @@ function updateScrollStatus() {
     if (btnSpan) {
       btnSpan.textContent = isHi ? 'और योजनाएं देखें' : 'Load More Schemes';
     }
+  }
+
+  // Re-arm seamless infinite scroll trigger on the 18th scheme of the latest batch
+  if (hasMore) {
+    setupAutoScrollObserver();
+  }
+}
+
+function handleQuickStateFilter(stateVal) {
+  const drawerState = document.getElementById('filterState');
+  if (drawerState) drawerState.value = stateVal;
+  if (typeof applyMultiDimFilters === 'function') {
+    applyMultiDimFilters();
+  } else if (typeof executeAdvancedFilter === 'function') {
+    executeAdvancedFilter();
+  } else {
+    const url = stateVal
+      ? `${SCHEMES_API}/api/filter?state=${encodeURIComponent(stateVal)}&limit=100`
+      : `${SCHEMES_API}/api/schemes?page=1&limit=${PAGE_SIZE}`;
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (stateVal) {
+          renderSchemes(data.schemes || []);
+        } else {
+          loadSchemes(1, false);
+        }
+      })
+      .catch(() => {});
   }
 }
 
@@ -592,9 +1013,23 @@ if (schemesGridEl) {
 // ══════════════════════════════════════════════════
 //  SEARCH
 // ══════════════════════════════════════════════════
+let activeSearchQuery = '';
+
+function clearActiveSearch() {
+  activeSearchQuery = '';
+  const input = document.getElementById('searchInput');
+  if (input) input.value = '';
+  loadSchemes(1, false);
+}
+
 async function handleSearch() {
   const q = document.getElementById('searchInput').value.trim();
-  if (!q) { loadSchemes(1, false); return; }
+  if (!q) {
+    activeSearchQuery = '';
+    loadSchemes(1, false);
+    return;
+  }
+  activeSearchQuery = q;
   renderSkeletons();
   try {
     const res = await fetch(`${SCHEMES_API}/api/search?q=${encodeURIComponent(q)}`);
@@ -605,6 +1040,12 @@ async function handleSearch() {
     }
     const schemes = data.schemes || [];
     renderSchemes(schemes);
+    const count = document.getElementById('resultsCount');
+    if (count && schemes.length > 0) {
+      count.insertAdjacentHTML('beforeend',
+        ` <button type="button" onclick="clearActiveSearch()" aria-label="Clear search query" style="margin-left:8px;padding:2px 9px;border-radius:9999px;border:1px solid #FED7AA;background:#FFF7ED;color:#C2410C;font-size:12px;font-weight:600;cursor:pointer;">"${escapeHtml(q)}" ×</button>`
+      );
+    }
     saveSchemesToOfflineCache(schemes);
   } catch {
     fallbackOfflineSearch(q);
@@ -1476,8 +1917,16 @@ function openModal(s) {
   const eligEl = document.getElementById('modalEligibility');
   const tagsEl = document.getElementById('modalTags');
 
-  if (catEl) catEl.textContent = icon + ' ' + (s.category || '').toUpperCase();
+  if (catEl) catEl.innerHTML = icon + ' ' + escapeHtml((s.category || '').toUpperCase());
   if (titleEl) titleEl.textContent = s.title || '';
+  const reportEl = document.getElementById('modalReportOutdatedLink');
+  if (reportEl) {
+    const issueTitle = encodeURIComponent(`Outdated info: ${s.title || 'Scheme'}`);
+    const issueBody = encodeURIComponent(
+      `**Scheme:** ${s.title || ''}\n**ID:** ${s.id || s._id || ''}\n**Listed URL:** ${s.application_url || ''}\n\n**What needs updating?**\n`
+    );
+    reportEl.href = `https://github.com/somyamaheshwari2612/Saral-Niti/issues/new?title=${issueTitle}&body=${issueBody}`;
+  }
   if (minEl) minEl.textContent = (s.ministry || '') + (s.launched_year ? ' • Launched ' + s.launched_year : '');
 
   // Render 3 Golden Questions (Saral Bhasha Citizen View)
@@ -1822,7 +2271,7 @@ function closeModalOnOverlay(e) {
 }
 
 // ══════════════════════════════════════════════════
-//  URL DETECTOR — OPEN / CLOSE
+//  URL DETECTOR - OPEN / CLOSE
 // ══════════════════════════════════════════════════
 function openDetector() {
   const overlay = document.getElementById('detOverlay');
@@ -1865,7 +2314,7 @@ function closeDetectorOnOverlay(e) {
 }
 
 // ══════════════════════════════════════════════════
-//  URL DETECTOR — TABS
+//  URL DETECTOR - TABS
 // ══════════════════════════════════════════════════
 function switchDetectorTab(tab) {
   ['url', 'file'].forEach(t => {
@@ -2018,6 +2467,10 @@ function classifyResult(text, verdict) {
 //  PERSONALIZATION / ELIGIBILITY CHECKER
 // ══════════════════════════════════════════════════
 let currentEligRecommendations = [];
+let currentEligRenderedCount = 0;
+const ELIG_PAGE_SIZE = 24;
+let lastEligTargetTag = null;
+let lastEligTargetTagHtml = '';
 
 function openEligibilityModal() {
   const overlay = document.getElementById('eligibilityOverlay');
@@ -2282,7 +2735,7 @@ async function handleEligibilitySubmit(e) {
     resultsWrap.style.display = 'block';
     const personaPrefix = data.persona_label ? ` for ${escapeHtml(data.persona_label)}` : (data.target_subject && data.target_subject !== 'Myself' ? ` for ${escapeHtml(data.target_subject)}` : '');
     resultsTitle.textContent = `Found ${currentEligRecommendations.length} Matching Schemes${personaPrefix}`;
-    resultsSub.textContent = `Evaluated against ${data.total_evaluated} official welfare initiatives.`;
+    resultsSub.textContent = `Pre-filtered to ${data.total_evaluated} candidate schemes matching your state, age, gender & income.`;
 
     if (currentEligRecommendations.length === 0) {
       resultsList.innerHTML = `
@@ -2303,7 +2756,35 @@ async function handleEligibilitySubmit(e) {
       persona_label: data.persona_label || activePersona?.label || 'Myself'
     };
 
-    resultsList.innerHTML = currentEligRecommendations.map((rec, idx) => {
+    lastEligTargetTag = targetTag;
+    lastEligTargetTagHtml = targetTagHtml;
+    currentEligRenderedCount = 0;
+    resultsList.innerHTML = '';
+    renderEligBatch(false);
+    resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (err) {
+    alert('Network error while connecting to recommendation engine.');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> <span>Find Eligible Schemes</span>`;
+  }
+}
+
+function renderEligBatch(append = false) {
+  const resultsList = document.getElementById('eligResultsList');
+  if (!resultsList) return;
+  const existingBtn = document.getElementById('eligLoadMoreBtn');
+  if (existingBtn) existingBtn.remove();
+
+  const targetTag = lastEligTargetTag;
+  const targetTagHtml = lastEligTargetTagHtml;
+  const start = append ? currentEligRenderedCount : 0;
+  const end = Math.min(start + ELIG_PAGE_SIZE, currentEligRecommendations.length);
+  const batch = currentEligRecommendations.slice(start, end);
+
+  const batchHtml = batch.map((rec, offset) => {
+      const idx = start + offset;
       const s = rec.scheme;
       s._target_persona = targetTag;
       const isEligible = rec.status === 'eligible';
@@ -2390,13 +2871,23 @@ async function handleEligibilitySubmit(e) {
       `;
     }).join('');
 
-    resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (append) {
+    resultsList.insertAdjacentHTML('beforeend', batchHtml);
+  } else {
+    resultsList.innerHTML = batchHtml;
+  }
+  currentEligRenderedCount = end;
 
-  } catch (err) {
-    alert('Network error while connecting to recommendation engine.');
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = `<i class="fa-solid fa-magnifying-glass"></i> <span>Find Eligible Schemes</span>`;
+  if (currentEligRenderedCount < currentEligRecommendations.length) {
+    const remaining = currentEligRecommendations.length - currentEligRenderedCount;
+    const nextCount = Math.min(ELIG_PAGE_SIZE, remaining);
+    const loadMoreHtml = `
+      <div id="eligLoadMoreBtn" style="text-align:center;padding:16px 0;">
+        <button type="button" class="elig-load-more-btn" onclick="renderEligBatch(true)" style="padding:10px 22px;border-radius:9999px;border:1.5px solid var(--saffron,#FF6B00);background:var(--saffron-pale,#FFF4ED);color:#C2410C;font-weight:700;cursor:pointer;">
+          Show ${nextCount} More (${remaining} remaining)
+        </button>
+      </div>`;
+    resultsList.insertAdjacentHTML('beforeend', loadMoreHtml);
   }
 }
 
@@ -2590,7 +3081,7 @@ function generateCitizenPassbookHTML(persona, profile, recommendations) {
         <div class="pb-emblem-wrap">
           <div class="pb-ashoka-flag">🇮🇳</div>
           <div class="pb-header-titles">
-            <h1 class="pb-title">सरल नीति — नागरिक कल्याण पासबुक</h1>
+            <h1 class="pb-title">सरल नीति - नागरिक कल्याण पासबुक</h1>
             <h2 class="pb-subtitle">SARAL NITI • CITIZEN WELFARE ENTITLEMENT DOSSIER</h2>
             <div class="pb-desc">Accredited Eligibility Record & Verified Document Checklist for CSC & Jan Seva Kendra Submission</div>
           </div>
@@ -3133,7 +3624,7 @@ function generateHouseholdPassbookHTML(data) {
         <div class="pb-emblem-wrap">
           <div class="pb-ashoka-flag">🇮🇳</div>
           <div class="pb-header-titles">
-            <h1 class="pb-title">सरल नीति — संपूर्ण परिवार कल्याण पासबुक</h1>
+            <h1 class="pb-title">सरल नीति - संपूर्ण परिवार कल्याण पासबुक</h1>
             <h2 class="pb-subtitle">SARAL NITI • CONSOLIDATED HOUSEHOLD WELFARE PASSBOOK</h2>
             <div class="pb-desc">Multi-Member Family Welfare Entitlement Dossier for Jan Seva Kendra / CSC Submission</div>
           </div>
@@ -3252,12 +3743,12 @@ const SEARCH_PLACEHOLDERS = {
     "Search for housing & Awas Yojana..."
   ],
   hi: [
-    "योजना का नाम, फ़ायदा या अपना राज्य खोजें (जैसे: किसान, छात्रवृत्ति, आवास)...",
-    "किसान एवं खेती-किसानी योजनाएं खोजें...",
+    "योजना का नाम या अपनी ज़रूरत लिखें...",
+    "किसान और खेती से जुड़ी योजना खोजें...",
     "इलाज, अस्पताल और आयुष्मान योजना खोजें...",
-    "छात्रवृत्ति और पढ़ाई योजना खोजें...",
-    "महिला कल्याण और लाडली योजना खोजें...",
-    "आवास और पक्का मकान योजना खोजें..."
+    "पढ़ाई और छात्रवृत्ति योजना खोजें...",
+    "महिलाओं और बच्चों की योजना खोजें...",
+    "घर और आवास योजना खोजें..."
   ]
 };
 
@@ -3280,6 +3771,12 @@ setInterval(() => {
 window.addEventListener('saralLanguageChange', (e) => {
   updateSearchPlaceholder();
   updateScrollStatus();
+  const quickStateOpt0 = document.querySelector('#quickStateSelect option[value=""]');
+  if (quickStateOpt0) {
+    quickStateOpt0.textContent = (e.detail && e.detail.lang === 'hi')
+      ? 'पूरा भारत (केंद्र और राज्य)'
+      : 'All States & Central';
+  }
   const offlineBanner = document.getElementById('offlineBanner');
   if (offlineBanner && offlineBanner.style.display !== 'none') {
     updateOnlineStatus(navigator.onLine);
@@ -3291,6 +3788,9 @@ window.addEventListener('saralLanguageChange', (e) => {
       const countToRender = Math.max(currentRendered, Math.min(PAGE_SIZE, currentSchemesList.length));
       const visible = currentSchemesList.slice(0, countToRender);
       grid.innerHTML = visible.map((s, idx) => formatSchemeCardHTML(s, idx)).join('');
+      if (typeof setupAutoScrollObserver === 'function') {
+        setupAutoScrollObserver();
+      }
     }
   }
   if (currentModalScheme) {

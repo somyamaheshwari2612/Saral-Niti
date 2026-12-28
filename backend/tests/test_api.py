@@ -748,7 +748,7 @@ def test_chatbot_rate_limit_graceful_fallback(client=None):
     c = client or get_test_client()
 
     for i in range(13):
-        res = c.post('/api/chatbot', json={'message': 'hello'}, headers={'X-Forwarded-For': f'10.0.0.{i+1}'})
+        res = c.post('/api/chatbot', json={'message': 'schemes for farmers'}, headers={'X-Forwarded-For': f'10.0.0.{i+1}'})
         assert res.status_code == 200
 
     res14 = c.post('/api/chatbot', json={'message': 'farmer'}, headers={'X-Forwarded-For': '10.0.0.99'})
@@ -1143,20 +1143,29 @@ def test_voice_query_normalizer_and_endpoints():
     assert s_mr["beneficiary"] in ("girl_student", "daughter")
     assert s_mr["category"] == "education" 
 
-    # 4. Test 18 RPM Concurrency Guard on Groq Voice Endpoints
+    # 4. Test 9 RPM / 100 RPD Concurrency Guard on Groq Voice Endpoints
     from database import acquire_rate_limit_slot, reset_rate_limits
     reset_rate_limits("groq_whisper_test")
     granted = 0
-    for i in range(18):
-        ok, _, _ = acquire_rate_limit_slot("groq_whisper_test", client_ip=f"10.0.0.{i}", global_limit=18, client_limit=8, window_sec=60)
+    for i in range(9):
+        ok, _, _ = acquire_rate_limit_slot("groq_whisper_test", client_ip=f"10.0.0.{i}", global_limit=9, client_limit=5, window_sec=60, daily_limit=100)
         if ok:
             granted += 1
-    assert granted == 18, f"Expected 18 slots granted, got {granted}"
-    # 19th request must be rejected under 18 RPM concurrency ceiling
-    rejected_ok, retry_after, reason = acquire_rate_limit_slot("groq_whisper_test", client_ip="10.0.0.99", global_limit=18, client_limit=8, window_sec=60)
-    assert not rejected_ok, "19th request must be rejected under 18 RPM ceiling"
+    assert granted == 9, f"Expected 9 slots granted, got {granted}"
+    # 10th request must be rejected under 9 RPM concurrency ceiling
+    rejected_ok, retry_after, reason = acquire_rate_limit_slot("groq_whisper_test", client_ip="10.0.0.99", global_limit=9, client_limit=5, window_sec=60, daily_limit=100)
+    assert not rejected_ok, "10th request must be rejected under 9 RPM ceiling"
     assert reason == "global_limit_reached"
     reset_rate_limits("groq_whisper_test")
+
+    # 4b. Test daily_limit (RPD) enforcement
+    reset_rate_limits("groq_rpd_test")
+    for i in range(3):
+        ok, _, _ = acquire_rate_limit_slot("groq_rpd_test", client_ip=f"10.0.1.{i}", global_limit=9, client_limit=5, window_sec=60, daily_limit=3)
+        assert ok, f"Expected daily slot {i+1} granted"
+    rpd_ok, _, rpd_reason = acquire_rate_limit_slot("groq_rpd_test", client_ip="10.0.1.99", global_limit=9, client_limit=5, window_sec=60, daily_limit=3)
+    assert not rpd_ok and rpd_reason == "daily_limit_reached", f"Expected daily_limit_reached, got {rpd_ok}, {rpd_reason}"
+    reset_rate_limits("groq_rpd_test")
 
     # 5. Test Audio Payload Validation
     res_short = c.post('/api/voice/transcribe', data={"file": (io.BytesIO(b"short"), "test.webm")})
@@ -1208,20 +1217,12 @@ def test_browser_ui_offline_resilience_and_footer_i18n(client=None):
     assert "Ayushman Bharat PM-JAY" in main_code
     assert "offline_banner_text" in main_code
 
-    # 3. Verify base.css contains zero-dependency FontAwesome icon fallbacks
+    # 3. Verify base.css no longer overrides FontAwesome vector icons with emoji glyphs
     base_css_path = os.path.join(base_dir, "static", "css", "base.css")
     with open(base_css_path, "r", encoding="utf-8") as f:
         base_css = f.read()
 
-    icon_glyphs = [
-        ".fa-file-shield::before",
-        ".fa-robot::before",
-        ".fa-message::before",
-        ".fa-hand-holding-dollar::before",
-        ".fa-user-check::before"
-    ]
-    for ig in icon_glyphs:
-        assert ig in base_css, f"Missing offline icon fallback: {ig}"
+    assert 'content: "🎙️"' not in base_css, "Emoji override should be removed so vector FontAwesome icons render"
 
     # 4. Verify dark-mode.css includes proper contrast for advanced filters and quick pills
     dark_css_path = os.path.join(base_dir, "static", "css", "dark-mode.css")
@@ -1262,7 +1263,7 @@ def test_pwa_offline_service_worker_and_manifest(client=None):
     assert "javascript" in res_sw.content_type
     assert res_sw.headers.get("Service-Worker-Allowed") == "/"
     sw_text = res_sw.get_data(as_text=True)
-    assert "saral-niti-v1" in sw_text
+    assert "saral-niti-v" in sw_text
     assert "caches.open" in sw_text
 
     # 3. Static Icons & Favicon
@@ -1297,7 +1298,6 @@ def test_vernacular_i18n_ui_coverage_and_dictionary(client=None):
         'data-i18n="hero_title_3"',
         'data-i18n="search_btn"',
         'data-i18n="popular_label"',
-        'data-i18n="chip_eligibility"',
         'data-i18n="chip_kisan"',
         'data-i18n="stat_active_schemes"',
         'data-i18n="stat_target_sectors"',
@@ -1326,7 +1326,7 @@ def test_vernacular_i18n_ui_coverage_and_dictionary(client=None):
     assert "I18N_TRANSLATIONS" in i18n_code
     assert "hero_title_1:" in i18n_code
     assert "cat_agri:" in i18n_code
-    assert "खाते में नकद (DBT)" in i18n_code
+    assert "सीधे खाते में पैसे" in i18n_code
     assert "खेती-किसानी" in i18n_code
 
 

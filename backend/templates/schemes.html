@@ -14,37 +14,37 @@
   <div class="filters-scroll-wrap">
     <div class="filters">
       <button class="filter-btn active" data-category="all" onclick="filterByCategory('all', this)">
-        <span data-i18n="cat_all">✨ All Categories</span>
+        <i class="fa-solid fa-grip"></i> <span data-i18n="cat_all">All Categories</span>
       </button>
       <button class="filter-btn" data-category="agriculture" onclick="filterByCategory('agriculture', this)">
-        <span data-i18n="cat_agri">🌾 Agriculture</span>
+        <i class="fa-solid fa-seedling"></i> <span data-i18n="cat_agri">Agriculture</span>
       </button>
       <button class="filter-btn" data-category="health" onclick="filterByCategory('health', this)">
-        <span data-i18n="cat_health">🏥 Healthcare</span>
+        <i class="fa-solid fa-heart-pulse"></i> <span data-i18n="cat_health">Healthcare</span>
       </button>
       <button class="filter-btn" data-category="education" onclick="filterByCategory('education', this)">
-        <span data-i18n="cat_edu">📚 Education</span>
+        <i class="fa-solid fa-graduation-cap"></i> <span data-i18n="cat_edu">Education</span>
       </button>
       <button class="filter-btn" data-category="housing" onclick="filterByCategory('housing', this)">
-        <span data-i18n="cat_housing">🏠 Housing</span>
+        <i class="fa-solid fa-house"></i> <span data-i18n="cat_housing">Housing</span>
       </button>
       <button class="filter-btn" data-category="employment" onclick="filterByCategory('employment', this)">
-        <span data-i18n="cat_employment">💼 Employment</span>
+        <i class="fa-solid fa-briefcase"></i> <span data-i18n="cat_employment">Employment</span>
       </button>
       <button class="filter-btn" data-category="women" onclick="filterByCategory('women', this)">
-        <span data-i18n="cat_women">👩 Women & Child</span>
+        <i class="fa-solid fa-person-dress"></i> <span data-i18n="cat_women">Women & Child</span>
       </button>
       <button class="filter-btn" data-category="financial" onclick="filterByCategory('financial', this)">
-        <span data-i18n="cat_financial">💰 Financial Aid</span>
+        <i class="fa-solid fa-indian-rupee-sign"></i> <span data-i18n="cat_financial">Financial Aid</span>
       </button>
       <button class="filter-btn" data-category="elderly" onclick="filterByCategory('elderly', this)">
-        <span data-i18n="cat_elderly">👴 Senior Citizens</span>
+        <i class="fa-solid fa-person-cane"></i> <span data-i18n="cat_elderly">Senior Citizens</span>
       </button>
       <button class="filter-btn" data-category="youth" onclick="filterByCategory('youth', this)">
-        <span data-i18n="cat_youth">🧑 Youth & Skill</span>
+        <i class="fa-solid fa-user-graduate"></i> <span data-i18n="cat_youth">Youth & Skill</span>
       </button>
       <button class="filter-btn" data-category="disability" onclick="filterByCategory('disability', this)">
-        <span data-i18n="cat_disability">♿ Divyangjan</span>
+        <i class="fa-solid fa-wheelchair"></i> <span data-i18n="cat_disability">Divyangjan</span>
       </button>
     </div>
   </div>
@@ -57,6 +57,47 @@
         <span data-i18n="btn_adv_filters">Advanced Filters</span>
         <span class="filter-count-badge" id="advFilterCountBadge" style="display:none;">0</span>
       </button>
+
+      <!-- Visible Above-the-Fold State Filter (All 28 States + 8 UTs) -->
+      <select id="quickStateSelect" class="quick-state-select" aria-label="Filter by State or UT" onchange="handleQuickStateFilter(this.value)">
+        <option value="">All States &amp; Central</option>
+        <option value="Andhra Pradesh">Andhra Pradesh</option>
+        <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+        <option value="Assam">Assam</option>
+        <option value="Bihar">Bihar</option>
+        <option value="Chhattisgarh">Chhattisgarh</option>
+        <option value="Goa">Goa</option>
+        <option value="Gujarat">Gujarat</option>
+        <option value="Haryana">Haryana</option>
+        <option value="Himachal Pradesh">Himachal Pradesh</option>
+        <option value="Jharkhand">Jharkhand</option>
+        <option value="Karnataka">Karnataka</option>
+        <option value="Kerala">Kerala</option>
+        <option value="Madhya Pradesh">Madhya Pradesh</option>
+        <option value="Maharashtra">Maharashtra</option>
+        <option value="Manipur">Manipur</option>
+        <option value="Meghalaya">Meghalaya</option>
+        <option value="Mizoram">Mizoram</option>
+        <option value="Nagaland">Nagaland</option>
+        <option value="Odisha">Odisha</option>
+        <option value="Punjab">Punjab</option>
+        <option value="Rajasthan">Rajasthan</option>
+        <option value="Sikkim">Sikkim</option>
+        <option value="Tamil Nadu">Tamil Nadu</option>
+        <option value="Telangana">Telangana</option>
+        <option value="Tripura">Tripura</option>
+        <option value="Uttar Pradesh">Uttar Pradesh</option>
+        <option value="Uttarakhand">Uttarakhand</option>
+        <option value="West Bengal">West Bengal</option>
+        <option value="Andaman and Nicobar Islands">Andaman &amp; Nicobar Islands</option>
+        <option value="Chandigarh">Chandigarh</option>
+        <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra &amp; Nagar Haveli and Daman &amp; Diu</option>
+        <option value="Delhi">Delhi (NCT)</option>
+        <option value="Jammu and Kashmir">Jammu &amp; Kashmir</option>
+        <option value="Ladakh">Ladakh</option>
+        <option value="Lakshadweep">Lakshadweep</option>
+        <option value="Puducherry">Puducherry</option>
+      </select>
 
       <!-- Quick Benefit Filter Pills -->
       <div class="quick-benefit-pills">
@@ -81,8 +122,8 @@
   <div class="adv-filter-drawer" id="advFilterDrawer" style="display: none;">
     <div class="adv-filter-header">
       <div class="adv-filter-title-wrap">
-        <h3 class="adv-filter-title"><i class="fa-solid fa-sliders"></i> Multi-Dimensional Scheme Filters</h3>
-        <p class="adv-filter-subtitle">Combine demographic, geographic, financial, and enterprise criteria for precise matching</p>
+        <h3 class="adv-filter-title"><i class="fa-solid fa-sliders"></i> <span data-i18n="adv_drawer_title">More Filters</span></h3>
+        <p class="adv-filter-subtitle" data-i18n="adv_drawer_sub">Narrow schemes by age, state, income, education, work, or business type</p>
       </div>
       <button class="drawer-close-btn" onclick="toggleAdvancedFilterDrawer()" aria-label="Close filters">✕</button>
     </div>
@@ -93,7 +134,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-user-check"></i>
-            <h4>1. Demographic & Identity</h4>
+            <h4 data-i18n="adv_card_1">1. Age, Gender & Category</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -165,13 +206,13 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-map-location-dot"></i>
-            <h4>2. Geographic & Domicile</h4>
+            <h4 data-i18n="adv_card_2">2. State & Area</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
               <label for="filterState">State / Union Territory</label>
               <select id="filterState" name="state">
-                <option value="">All India (Central + State)</option>
+                <option value="">All States &amp; Central</option>
                 <option value="Andhra Pradesh">Andhra Pradesh</option>
                 <option value="Arunachal Pradesh">Arunachal Pradesh</option>
                 <option value="Assam">Assam</option>
@@ -242,7 +283,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-coins"></i>
-            <h4>3. Socio-Economic & Financial</h4>
+            <h4 data-i18n="adv_card_3">3. Income & Ration Card</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -293,7 +334,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-graduation-cap"></i>
-            <h4>4. Education & Occupation</h4>
+            <h4 data-i18n="adv_card_4">4. Study & Work</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -342,7 +383,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-gift"></i>
-            <h4>5. Benefit Type ("What I Need")</h4>
+            <h4 data-i18n="adv_card_5">5. Type of Help Needed</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">
@@ -364,7 +405,7 @@
         <div class="filter-card">
           <div class="filter-card-header">
             <i class="fa-solid fa-briefcase"></i>
-            <h4>6. Enterprise & Business</h4>
+            <h4 data-i18n="adv_card_6">6. Shop & Business</h4>
           </div>
           <div class="filter-fields">
             <div class="form-group-compact">

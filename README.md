@@ -13,7 +13,7 @@
 [![Render](https://img.shields.io/badge/Render-46E3B7?style=flat-square&logo=render&logoColor=white)](https://render.com/)
 [![Gemini](https://img.shields.io/badge/Google%20Gemini-4285F4?style=flat-square&logo=google&logoColor=white)](https://aistudio.google.com/)
 
-Built with ❤️ by a team of 4 — GLA University, Mathura
+Built with ❤️ by a team of 4 - GLA University, Mathura
 
 ---
 
@@ -35,14 +35,16 @@ Built with ❤️ by a team of 4 — GLA University, Mathura
 
 ## 📖 About the Project
 
-India provides thousands of central and state government welfare schemes — yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
+India provides thousands of central and state government welfare schemes - yet millions of eligible citizens miss out on critical benefits because official portals can be fragmented and complex to navigate.
 
 **Saral Niti** (Hindi for *"Simple Policy"*) solves this challenge by providing:
-- A searchable database of **4,847+ deduplicated, verified schemes** across all 36 States & Union Territories
-- A **Multi-Dimensional Filter Engine** spanning demographics, geography, socio-economic standing, education, trades, benefit types, and MSME sectors
-- A **Voice-Enabled Vernacular RAG Chatbot** supporting speech recognition, speech synthesis, code-mixed Hinglish queries, and verified official citations
-- A rules-first **Personalized Eligibility Calculator** explaining exactly why a citizen qualifies or which criteria remain unmet
-- An AI-powered **Scam & Fraud Detector** analyzing suspicious URLs and documents via Google Gemini
+- A searchable database of **4,808 active catalogued schemes** (deduplicated from 4,847; 2,930 text fields cleaned) across all 28 States & 8 Union Territories
+- An above-the-fold **State/UT & Multi-Dimensional Filter Engine** spanning demographics, geography, socio-economic standing, education, trades, benefit types, and small businesses
+- A **Multilingual Voice-Enabled Chatbot** with a **12-language reply picker**, safe Markdown rendering, garbage/off-topic guards, BM25 SQLite FTS5 grounding, and a bounded TTL response cache
+- An **8-Language Site UI Selector** (`English`, `हिन्दी`, `मराठी`, `বাংলা`, `தமிழ்`, `తెలుగు`, `ગુજરાતી`, `ಕನ್ನಡ`) with spoken Hindustani & plain-English copy
+- A standalone **Citizen Passbook Drawer** with card bookmarks and auto-deduplicated document checklists (plus the multi-member Family Welfare Passbook)
+- A rules-first **Check If You Qualify** calculator with strict ration-card & reserved-category exclusions and 24-card pagination
+- A **Scam Checker** combining instant (`<5ms`) deterministic URL/SMS rules with Google Gemini fallback
 
 ---
 
@@ -50,18 +52,18 @@ India provides thousands of central and state government welfare schemes — yet
 
 | Feature | Description |
 |---|---|
-| 🔍 **High-Speed Scheme Explorer** | Sub-millisecond keyword search (SQLite FTS5) with seamless 24-batch infinite scrolling (auto-loads at 20th scheme) |
-| 🎛️ **Multi-Dimensional Filters** | Interactive 6-card drawer filtering age, social categories (SC/ST/OBC/Minority/DNT), vulnerabilities, location, ration card, education, and trades |
-| 🎙️ **Voice-First Vernacular Chatbot** | Browser-native Speech-to-Text and Text-to-Speech in Hindi/English, code-mixed NLU, and SQLite FTS5 RAG grounding |
-| 🎯 **Personalized Eligibility Calculator** | Multi-factor questionnaire assessing citizen profile with transparent reasons and zero hallucinations |
+| 🔍 **High-Speed Scheme Explorer** | Sub-millisecond keyword search (SQLite FTS5) with seamless 24-batch infinite scrolling (auto-loads at 18th scheme, re-arms on language switch) |
+| 🎛️ **State & Multi-Dimensional Filters** | Visible all-India (28 States + 8 UTs) dropdown plus 6-card drawer filtering age, social categories, vulnerabilities, ration card, education, and trades |
+| 🌐 **8-Language UI & Plain Copy** | Site selector for EN, HI, MR, BN, TA, TE, GU, KN with spoken Hindustani & plain-English copy and 27 pre-translated Page-1 Hindi flagship cards |
+| 🎙️ **Multilingual Voice Chatbot** | 12-language reply picker, safe Markdown renderer, scroll-to-top-of-reply, Indic-aware TTS, garbage/off-topic guards, BM25 FTS5 RAG & **Upstash Redis cross-instance 15-min TTL cache** (L1 in-memory fallback) |
+| 🎯 **Check If You Qualify Calculator** | Multi-factor questionnaire with strict ration-card & reserved-category exclusions, transparent reasons, and 24-card pagination |
 | 🛡️ **Last-Mile Pre-Flight Audit** | Proactive diagnostic engine preventing departmental failure traps (Aadhaar-NPCI bank mapping, passbook spelling discrepancies, expired certificates, statutory tax exclusions) |
-| 🛡️ **Scam & Fake Scheme Detector** | URL and PDF/document validator powered by Google Gemini (`gemini-3.5-flash-lite`) |
-| 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with 18 RPM concurrency guard & anti-hallucination query normalizer |
-| 👨‍👩‍👧‍👦 **Household Persona Vault & Matrix** | Multi-member parallel discovery (`SaralFamilyVault`) calculating combined annual DBT cash support, health cover, and consolidated master document checklists |
-| 📑 **Citizen Welfare Passbook** | Official CSC & Jan Seva Kendra format A4 printable dossiers with QR reference codes, verification checklists, and anti-bribery advisories |
-| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js`), App Shell caching, and rural Gram Panchayat offline mode for scheme browsing & Citizen Passbooks |
+| 🛡️ **Scam & Fake Scheme Checker** | Instant (`<5ms`) deterministic URL (exact TLD validation) & SMS/WhatsApp hoax rules plus Gemini (`gemini-3.5-flash-lite`) fallback for ambiguous inputs |
+| 🎙️ **Voice-First Vernacular STT** | 3-tier cascading Speech-to-Text (`whisper-large-v3-turbo` → `whisper-large-v3` → Web Speech API) with individual **9 RPM / 100 RPD** guards per Groq model & anti-hallucination query normalizer |
+| 📑 **Citizen Passbook & Family Vault** | Standalone slide-over **Passbook** drawer (bookmark schemes on cards, consolidated printable document checklist) plus multi-member **Family Welfare Passbook** |
+| 📲 **PWA Offline Mode & Service Worker** | Installable mobile web app (`manifest.json` & `sw.js v2.6`), network-first with offline cache fallback, 12 embedded starter schemes & `localStorage` cache (up to 350 schemes) |
 | 🌙 **Theme & Accessibility** | Dark mode with persistent session state and zero flash of unstyled content (FOUC) |
-| 🚀 **Decoupled Deployment** | Pure static client ready for **Vercel**; lightweight Python REST backend ready for **Render** |
+| 🚀 **All-in-One Vercel Deployment** | Static frontend + Flask Python serverless API (`/api/index.py`) on a single Vercel domain with read-only SQLite FTS5 & Upstash Redis rate limiting (Render blueprint still included as legacy option) |
 
 ---
 
@@ -98,46 +100,44 @@ Saral Niti consolidates all civic and governmental datasets into a unified direc
 ## 🛠️ Tech Stack
 
 * **Frontend**: HTML5, Modular CSS3, Vanilla JavaScript (ES6+), Web Speech API (`SpeechRecognition` & `speechSynthesis`)
-* **Backend**: Python 3.11+, Flask, Flask-CORS, Gunicorn, Requests, PDFPlumber
-* **Database & Search**: SQLite3 with FTS5 Full-Text Search (zero cloud DB dependencies, sub-millisecond queries)
-* **AI & Grounding**: Google Gemini REST API (`gemini-3.5-flash-lite`)
-* **Hosting**:
-  * **Frontend**: Vercel (`frontend/vercel.json`)
-  * **Backend**: Render (`render.yaml`)
+* **Backend**: Python 3.11+, Flask, Flask-CORS, Requests, PDFPlumber (Gunicorn optional for Render)
+* **Database & Search**: SQLite3 with FTS5 Full-Text Search (17.2 MB, opened read-only `?mode=ro` on Vercel, sub-millisecond queries)
+* **Rate Limiting**: Upstash Redis REST API (free tier: 500k commands/mo, global RPM/RPD across serverless instances) with local SQLite fallback for dev & unit tests
+* **AI & Grounding**: Google Gemini REST API (`gemini-3.5-flash-lite` with automatic `gemini-3.1-flash-lite` fallback on `429`/`503`; **13 RPM / 500 RPD**) + Groq Whisper STT (individual **9 RPM / 100 RPD** per model; Cloudflare Workers AI noted as backup)
+* **Hosting**: **Vercel** all-in-one (`vercel.json` + `api/index.py` + `frontend/`) - <1s cold starts, zero CORS split. Legacy Render config (`render.yaml`) remains in repo.
 
 ---
 
 ## 🌐 Architecture & Deployment
 
-Saral Niti is cleanly decoupled into two independent deployment units:
+Saral Niti runs **all-in-one on Vercel** so the static frontend and Flask `/api/*` endpoints share one domain (zero CORS setup and <1s cold starts instead of Render's ~50s sleep):
 
 ```
-+------------------------------------+          +------------------------------------+
-|         FRONTEND (Vercel)          |          |          BACKEND (Render)          |
-|  - Static HTML, CSS, Vanilla JS    |  HTTPS   |  - Flask REST API                  |
-|  - Web Speech ASR & TTS            | -------> |  - SQLite FTS5 Engine (4,847 rows) |
-|  - vercel.json rewrite routing     |          |  - Gemini 3.5 Flash Lite RAG       |
-+------------------------------------+          +------------------------------------+
++----------------------------------------------------------------------+
+|                          VERCEL (Single Domain)                      |
+|  - /           -> Static frontend/ (HTML, CSS, JS, PWA sw.js)        |
+|  - /api/*      -> api/index.py (Flask WSGI Python Serverless)        |
+|  - Search DB   -> /tmp/schemes.db (auto-seeded from data/schemes.json) |
+|  - Rate Limits -> Upstash Redis REST API (global RPM / RPD caps)     |
++----------------------------------------------------------------------+
 ```
 
-### Deploy Frontend on Vercel
-1. In Vercel, import the repository and select **`frontend`** as the Root Directory.
-2. Under Environment Variables (or in `frontend/index.html` `<meta name="backend-api" content="...">`), specify your Render backend URL:
-   ```
-   SARAL_API_BASE=https://your-backend.onrender.com
-   ```
-3. Deploy! Vercel handles global edge CDN delivery and routing via `vercel.json`.
+### Deploy All-in-One on Vercel (Recommended)
+1. Import the repository into Vercel with **Root Directory = `.` (repo root)** so `vercel.json`, `api/index.py`, `backend/`, `frontend/`, and `data/schemes.json` are all included.
+2. Create a free Redis database at **[Upstash Console](https://console.upstash.com/)** (no credit card required; 500k commands/mo free).
+3. Add these **Environment Variables** in **Vercel → Project Settings → Environment Variables**:
+   * `GEMINI_API_KEY`: Primary Google Gemini API key
+   * `GEMINI_API_KEY_SP`: *(Optional)* Secondary Gemini key for Household Synthesis (if omitted, shares `GEMINI_API_KEY`'s 13 RPM / 500 RPD bucket)
+   * `GEMINI_MODEL`: `gemini-3.5-flash-lite` *(auto-falls back to `gemini-3.1-flash-lite` on `429`/`503`)*
+   * `GROQ_API_KEY`: Groq API key for Whisper STT *(individual 9 RPM / 100 RPD per model)*
+   * `UPSTASH_REDIS_REST_URL`: Your Upstash Redis REST URL
+   * `UPSTASH_REDIS_REST_TOKEN`: Your Upstash Redis REST token
+4. Deploy! Vercel serves `frontend/` via its global edge CDN and routes `/api/*` to `api/index.py`.
 
-### Deploy Backend on Render
-1. In Render, select **New > Blueprint** and link your repository (or create a Web Service using `render.yaml`).
-2. Set Root Directory to **`backend`**.
-3. Environment variables:
-   * `PYTHON_VERSION`: `3.11.9`
-   * `GEMINI_MODEL`: `gemini-3.5-flash-lite`
-   * `GEMINI_API_KEY`: Primary Google Gemini API Key
-   * `GEMINI_API_KEY_SP`: Secondary Gemini Key for Household AI Synthesis (load isolation)
-   * `GROQ_API_KEY`: Groq API Key for Whisper Speech-to-Text (4,000 queries/day)
-4. Render runs `pip install -r requirements.txt && python scripts/seed_db.py` to auto-seed SQLite FTS5 in ~0.25 seconds, then launches via `gunicorn app:app`.
+> **Rate-Limit Edge Case:** If Upstash Redis is ever unreachable or exhausted, `acquire_rate_limit_slot()` **fails closed** cleanly so Gemini/Groq remain protected and the app falls back to its offline rulebook chatbot & browser Web Speech API. If Upstash env vars are omitted on Vercel, rate limits fall back to per-instance `/tmp/saral_niti_rate_limits.db`.
+
+### Legacy Option: Render Backend (`render.yaml`)
+The existing `render.yaml` Blueprint is kept if you ever prefer a persistent server. Set Root Directory to **`backend`** and configure the same env vars above (Upstash Redis is optional on a single-instance Render server).
 
 ---
 
@@ -161,12 +161,14 @@ Saral-Niti/
 │   │   ├── voice.py           # 3-tier cascading Whisper STT & query normalizer
 │   │   └── schemes.py         # Scheme lookup and search endpoints
 │   ├── scripts/
+│   │   ├── audit_and_clean_dataset.py # Full-dataset dedup, pipe/entity cleanup & jargon audit
 │   │   ├── build_frontend.py  # Synchronizes standalone frontend distribution
+│   │   ├── hygiene_batch_b.py # Idempotent dataset hygiene (closed/renamed/jargon cleanup)
 │   │   └── seed_db.py         # Fast database seeder
 │   ├── static/                # Monolithic assets (CSS, JS)
 │   ├── templates/             # Jinja2 templates (Schemes explorer, Modals)
 │   ├── tests/
-│   │   └── test_api.py        # Comprehensive test suite (44 unit tests, 100% passing)
+│   │   └── test_api.py        # Comprehensive test suite (49 unit tests, 100% passing)
 │   ├── app.py                 # Flask REST application entry point
 │   ├── database.py            # SQLite FTS5 thread-local database manager
 │   └── requirements.txt       # Production dependencies (pure Flask, no MongoDB)
@@ -255,7 +257,7 @@ The automated test suite runs completely offline without external cloud dependen
 python backend/tests/test_api.py
 ```
 
-All **37 unit tests** verify API routes, input sanitization, multi-dimensional filters, Hinglish NLU, last-mile pre-verification diagnostics, and eligibility evaluation.
+All **49 unit tests** verify API routes, input sanitization, multi-dimensional filters, Hinglish & regional code-mixed NLU, plain-language simplifier, PWA manifest/SW, offline UI resilience, last-mile pre-verification diagnostics, and eligibility evaluation.
 
 ---
 
@@ -274,7 +276,7 @@ All **37 unit tests** verify API routes, input sanitization, multi-dimensional f
 
 ## 📄 License
 
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
 
 ---
 

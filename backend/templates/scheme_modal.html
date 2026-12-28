@@ -113,11 +113,11 @@
       <!-- LAST-MILE PRE-FLIGHT AUDIT & VERIFICATION -->
       <div class="modal-section pre-audit-section" id="modalPreAuditSection">
         <div class="modal-section-title">
-          <i class="fa-solid fa-shield-halved"></i> Last-Mile Pre-Flight Audit (आवेदन पूर्व विभागीय जांच)
+          <i class="fa-solid fa-shield-halved"></i> <span data-i18n="pre_audit_title">Quick Rejection Check</span>
           <span class="pre-audit-badge" id="modalAuditRiskBadge">DBT APBS Check</span>
         </div>
         <p class="pre-audit-intro">
-          Prevent last-mile departmental rejections caused by unmapped NPCI bank accounts, spelling mismatches, expired certificates, or statutory tax disqualifications before submitting your application.
+          <span data-i18n="pre_audit_intro">Check common mistakes (unlinked Aadhaar bank account, name spelling mismatch, expired certificates) before submitting your form so it doesn't get rejected.</span>
         </p>
 
         <!-- Departmental Failure Traps -->
@@ -127,7 +127,7 @@
         <div class="pre-audit-widget">
           <div class="widget-header">
             <div>
-              <h4 class="widget-heading"><i class="fa-solid fa-clipboard-check"></i> Self-Check Application Readiness</h4>
+              <h4 class="widget-heading"><i class="fa-solid fa-clipboard-check"></i> <span data-i18n="pre_audit_self_check">Quick Check Before You Apply</span></h4>
               <p class="widget-sub">Run an automated diagnostic against departmental validation rules</p>
             </div>
             <span class="widget-pill" id="widgetPillStatus">Pre-Verification Engine</span>
@@ -194,9 +194,14 @@
       </div>
 
       <!-- TRUST & DISCLAIMER -->
-      <div class="modal-disclaimer-box">
-        <i class="fa-solid fa-circle-exclamation"></i>
-        <span data-i18n="modal_disclaimer"><strong>Citizen Advisory:</strong> Informational only. Official terms, deadlines, and benefits must be verified on the official portal before applying. Saral Niti does not charge fees or guarantee approvals.</span>
+      <div class="modal-disclaimer-box" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:8px;flex:1;min-width:220px;">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span data-i18n="modal_disclaimer"><strong>Citizen Advisory:</strong> Informational only. Official terms, deadlines, and benefits must be verified on the official portal before applying. Saral Niti does not charge fees or guarantee approvals.</span>
+        </div>
+        <a id="modalReportOutdatedLink" href="https://github.com/somyamaheshwari2612/Saral-Niti/issues/new" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;color:#C2410C;text-decoration:underline;white-space:nowrap;">
+          <i class="fa-solid fa-flag"></i> <span data-i18n="modal_report_outdated">Report Outdated Info</span>
+        </a>
       </div>
     </div>
 

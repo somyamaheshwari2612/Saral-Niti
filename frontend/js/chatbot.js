@@ -1,5 +1,5 @@
 // backend/static/js/chatbot.js
-// Saral Niti — Production-Grade Vernacular Voice & RAG Chatbot
+// Saral Niti - Production-Grade Vernacular Voice & RAG Chatbot
 // Features: Code-Mixed NLU, Web Speech Recognition & Synthesis, Inline Scheme Cards & Follow-ups
 
 const CHAT_BACKEND_URL = (typeof window !== 'undefined' && (
@@ -31,6 +31,62 @@ function sanitizeChatUrl(url) {
   return '#';
 }
 
+function formatChatBenefit(raw) {
+  if (!raw) return 'Government welfare support';
+  let str = String(raw).trim();
+  if (str.includes('|')) {
+    str = str.split('|').map(p => p.trim()).filter(Boolean)[0] || str;
+  } else if (str.includes('\n')) {
+    str = str.split('\n').map(p => p.trim()).filter(Boolean)[0] || str;
+  }
+  str = str.replace(/^[-*•|\d.)\s]+/, '').replace(/\s{2,}/g, ' ').trim();
+  if (!str) return 'Government welfare support';
+  if (str.length > 120) {
+    const cut = str.slice(0, 120);
+    const sp = cut.lastIndexOf(' ');
+    str = (sp > 60 ? cut.slice(0, sp) : cut).replace(/[,;:.!?\-–\s]+$/, '') + '...';
+  }
+  return str;
+}
+
+function renderChatMarkdown(rawText) {
+  if (!rawText) return '';
+  // 1. Escape HTML first (strict XSS protection)
+  let html = escapeChatHtml(String(rawText));
+
+  // 2. Markdown links: [label](https://...)
+  html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_, label, url) => {
+    const safeHref = sanitizeChatUrl(url);
+    return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="chat-inline-link">${label}</a>`;
+  });
+
+  // 3. Bare URLs not already inside an href or tag
+  html = html.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (match, prefix, url) => {
+    const trimmed = url.replace(/[.,;!?]+$/, '');
+    const trailing = url.slice(trimmed.length);
+    const safeHref = sanitizeChatUrl(trimmed);
+    return `${prefix}<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="chat-inline-link">${trimmed}</a>${trailing}`;
+  });
+
+  // 4. Inline code: `code`
+  html = html.replace(/`([^`\n]+)`/g, '<code class="chat-inline-code">$1</code>');
+
+  // 5. Bold: **text** or __text__
+  html = html.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/__([^_\n]+)__/g, '<strong>$1</strong>');
+
+  // 6. Italic: *text* (avoid touching list bullets or USSD codes like *99*99*1#)
+  html = html.replace(/(^|[\s(])\*([^*\s][^*\n]*?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
+
+  // 7. Convert leading markdown bullets (* item / - item) to clean bullet dot
+  html = html.replace(/^[ \t]*[*-][ \t]+/gm, '• ');
+
+  // 8. Strip any stray markdown heading hashes (### Heading)
+  html = html.replace(/^[ \t]*#{1,4}[ \t]+(.+)$/gm, '<strong>$1</strong>');
+
+  return html;
+}
+
 function initChatbot() {
   if (document.getElementById('chatbot-widget')) return;
 
@@ -50,21 +106,38 @@ function initChatbot() {
       <div class="chat-header">
         <div class="chat-header-info">
           <div class="chat-avatar">
-            <span>🇮🇳</span>
+            <i class="fa-solid fa-landmark" style="font-size:16px;"></i>
           </div>
           <div>
             <div class="chat-title">Saral Niti Sahayak</div>
             <div class="chat-status">
               <span class="status-dot"></span>
-              <span>Online • Voice & Scheme RAG</span>
+              <span>Online • Voice &amp; Scheme Helper</span>
             </div>
           </div>
         </div>
         <div class="chat-header-actions">
+<<<<<<< HEAD
           <button class="copilot-toggle-btn" id="chatCopilotBtn" type="button" onclick="toggleCopilotMode()" title="Guided Quick-Tap Co-Pilot (Zero Typing)">
             <i class="fa-solid fa-compass"></i> <span>Co-Pilot</span>
           </button>
           <span class="chat-lang-tag" title="Voice & Text supports Hindi, English & Hinglish"><i class="fa-solid fa-language"></i> Hi/En</span>
+=======
+          <select id="chatLangSelect" class="chat-lang-select" onchange="setChatPreferredLang(this.value)" aria-label="Chatbot reply language" title="Choose reply language">
+            <option value="auto">Auto</option>
+            <option value="English">English</option>
+            <option value="Hindi">हिन्दी</option>
+            <option value="Hinglish">Hinglish</option>
+            <option value="Tamil">தமிழ்</option>
+            <option value="Telugu">తెలుగు</option>
+            <option value="Bengali">বাংলা</option>
+            <option value="Marathi">मराठी</option>
+            <option value="Kannada">ಕನ್ನಡ</option>
+            <option value="Gujarati">ગુજરાતી</option>
+            <option value="Punjabi">ਪੰਜਾਬੀ</option>
+            <option value="Malayalam">മലയാളം</option>
+          </select>
+>>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
           <button class="chat-header-reset" id="chatResetBtn" onclick="resetChatConversation()" aria-label="New chat" title="Start new conversation">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
@@ -105,7 +178,7 @@ function initChatbot() {
             </button>
           </div>
           <div class="bot-msg">
-            Namaste! 🙏 I am your <strong>Saral Niti Sahayak</strong>. 
+            Namaste! I am your <strong>Saral Niti Sahayak</strong>.
             You can type or speak in <strong>Hindi, Hinglish, or English</strong>.
             Ask me about any central or state government scheme, eligibility, or benefits!
           </div>
@@ -113,10 +186,10 @@ function initChatbot() {
         
         <!-- INITIAL QUICK PROMPTS -->
         <div class="chat-quick-tags" id="chatQuickTags">
-          <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')">🌾 PM-KISAN Farmer Support</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')">🏥 Ayushman ₹5 Lakh Health Cover</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')">📚 Scholarships for Students</button>
-          <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')">🏠 PM Awas Housing Scheme</button>
+          <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')"><i class="fa-solid fa-seedling"></i> PM-KISAN Farmer Support</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')"><i class="fa-solid fa-heart-pulse"></i> Ayushman ₹5 Lakh Health Cover</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')"><i class="fa-solid fa-graduation-cap"></i> Scholarships for Students</button>
+          <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')"><i class="fa-solid fa-house"></i> PM Awas Housing Scheme</button>
         </div>
       </div>
 
@@ -128,7 +201,8 @@ function initChatbot() {
         <input 
           id="chat-input" 
           type="text" 
-          placeholder="Type or tap mic to speak in Hindi/English..."
+          aria-label="Ask about a government scheme"
+          placeholder="Ask in Hindi, English or Hinglish..."
           onkeypress="handleKey(event)"
           autocomplete="off"
         />
@@ -141,6 +215,14 @@ function initChatbot() {
 
   document.body.insertAdjacentHTML('beforeend', chatHTML);
   injectChatStyles();
+  const sel = document.getElementById('chatLangSelect');
+  if (sel) {
+    try { sel.value = localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) {}
+  }
+}
+
+function setChatPreferredLang(val) {
+  try { localStorage.setItem('saral_chat_lang', val || 'auto'); } catch (e) {}
 }
 
 function injectChatStyles() {
@@ -287,14 +369,43 @@ function injectChatStyles() {
       display: none;
       flex-direction: column;
       width: 380px;
-      height: 520px;
+      height: min(520px, calc(100vh - 110px));
+      max-height: calc(100vh - 110px);
       background: #FFFFFF;
       border-radius: 20px;
       box-shadow: 0 16px 40px rgba(11, 19, 43, 0.22);
       border: 1px solid rgba(226, 232, 240, 0.9);
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       overflow: hidden;
       animation: chatSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chat-inline-link {
+      color: #EA580C;
+      font-weight: 600;
+      text-decoration: underline;
+      word-break: break-all;
+    }
+    .chat-inline-link:hover {
+      color: #C2410C;
+    }
+    .chat-inline-code {
+      background: #F1F5F9;
+      color: #0F172A;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    html.dark-mode .chat-inline-code {
+      background: #1E293B;
+      color: #FDBA74;
+    }
+    html.dark-mode .chat-inline-link {
+      color: #FB923C;
+    }
+    .saral-chat-widget.chat-is-open .chat-fab {
+      display: none;
     }
     
     @keyframes chatSlideUp {
@@ -450,6 +561,23 @@ function injectChatStyles() {
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    .chat-lang-select {
+      background: rgba(255, 255, 255, 0.14);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      outline: none;
+      max-width: 82px;
+    }
+    .chat-lang-select option {
+      background: #0F172A;
+      color: #F8FAFC;
     }
 
     .chat-lang-tag {
@@ -739,6 +867,7 @@ function injectChatStyles() {
 }
 
 function toggleChat() {
+  const widget = document.getElementById('chatbot-widget');
   const box = document.getElementById('chat-box');
   const openIcon = document.querySelector('.chat-open-icon');
   const closeIcon = document.querySelector('.chat-close-icon');
@@ -746,6 +875,7 @@ function toggleChat() {
   const isHidden = box.style.display === 'none' || !box.style.display;
 
   box.style.display = isHidden ? 'flex' : 'none';
+  if (widget) widget.classList.toggle('chat-is-open', isHidden);
   if (openIcon && closeIcon) {
     openIcon.style.display = isHidden ? 'none' : 'block';
     closeIcon.style.display = isHidden ? 'block' : 'none';
@@ -785,7 +915,7 @@ function initSpeechRecognition() {
     const micBtn = document.getElementById('chatMicBtn');
     const input = document.getElementById('chat-input');
     if (micBtn) micBtn.classList.add('recording');
-    if (input) input.placeholder = '🎙️ Listening... (Aap bol sakte hain)';
+    if (input) input.placeholder = 'Listening... (Aap bol sakte hain)';
   };
 
   rec.onresult = (event) => {
@@ -887,7 +1017,7 @@ async function startChatMediaRecorder() {
     const micBtn = document.getElementById('chatMicBtn');
     const input = document.getElementById('chat-input');
     if (micBtn) micBtn.classList.add('recording');
-    if (input) input.placeholder = '🎙️ Listening... (Tap mic when done)';
+    if (input) input.placeholder = 'Listening... (Tap mic when done)';
   } catch (err) {
     console.error('Failed to start chat voice recording:', err);
     stopChatMediaRecorder(false);
@@ -929,6 +1059,108 @@ function speakFromElement(btn) {
   speakMessage(btn, msgEl.textContent);
 }
 
+function detectSpeechLang(text) {
+  const s = String(text || '');
+  if (/[\u0B80-\u0BFF]/.test(s)) return { lang: 'ta-IN', prefix: 'ta', name: 'Tamil' };
+  if (/[\u0C00-\u0C7F]/.test(s)) return { lang: 'te-IN', prefix: 'te', name: 'Telugu' };
+  if (/[\u0980-\u09FF]/.test(s)) return { lang: 'bn-IN', prefix: 'bn', name: 'Bengali' };
+  if (/[\u0A80-\u0AFF]/.test(s)) return { lang: 'gu-IN', prefix: 'gu', name: 'Gujarati' };
+  if (/[\u0C80-\u0CFF]/.test(s)) return { lang: 'kn-IN', prefix: 'kn', name: 'Kannada' };
+  if (/[\u0D00-\u0D7F]/.test(s)) return { lang: 'ml-IN', prefix: 'ml', name: 'Malayalam' };
+  if (/[\u0A00-\u0A7F]/.test(s)) return { lang: 'pa-IN', prefix: 'pa', name: 'Punjabi' };
+  if (/[\u0B00-\u0B7F]/.test(s)) return { lang: 'or-IN', prefix: 'or', name: 'Odia' };
+  if (/[\u0600-\u06FF]/.test(s)) return { lang: 'ur-IN', prefix: 'ur', name: 'Urdu' };
+  if (/[\u0900-\u097F]/.test(s)) return { lang: 'hi-IN', prefix: 'hi', name: 'Hindi' };
+  return { lang: 'en-IN', prefix: 'en', name: 'English' };
+}
+
+function pickWarmVoice(langInfo) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  if (!voices.length) return null;
+
+  const prefix = langInfo.prefix;
+  const isHindi = prefix === 'hi';
+  const isEnglish = prefix === 'en';
+
+  const preferred = isHindi
+    ? [
+        /google.*हिन्दी|google.*hindi/i,
+        /microsoft.*swara.*natural/i,
+        /microsoft.*madhur.*natural/i,
+        /microsoft.*heera/i,
+        /microsoft.*kalpana/i,
+        /lekha/i
+      ]
+    : isEnglish
+    ? [
+        /microsoft.*neerja.*natural/i,
+        /microsoft.*prabhat.*natural/i,
+        /google.*english.*india/i,
+        /microsoft.*heera/i,
+        /microsoft.*ravi/i,
+        /veena|rishi/i
+      ]
+    : [
+        new RegExp(`google.*${langInfo.name}`, 'i'),
+        new RegExp(`microsoft.*natural.*${langInfo.name}|${langInfo.lang}`, 'i')
+      ];
+
+  for (const pat of preferred) {
+    const match = voices.find(v => pat.test(v.name));
+    if (match) return match;
+  }
+
+  return voices.find(v => (v.lang || '').toLowerCase().startsWith(langInfo.lang.toLowerCase()))
+    || voices.find(v => (v.lang || '').toLowerCase().startsWith(prefix))
+    || null;
+}
+
+if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+  try { window.speechSynthesis.getVoices(); } catch (e) {}
+  try { window.speechSynthesis.onvoiceschanged = () => { try { window.speechSynthesis.getVoices(); } catch (e) {} }; } catch (e) {}
+}
+
+function cleanTextForSpeech(rawText, langInfo) {
+  const isIndic = langInfo && langInfo.prefix !== 'en';
+  const rupeeWord = (langInfo && langInfo.prefix === 'hi') ? ' रुपये' : ' rupees';
+
+  return String(rawText || '')
+    // Remove commas inside formatted numbers FIRST (6,000 -> 6000, 1,20,000 -> 120000)
+    .replace(/(\d),(\d)/g, '$1$2')
+    .replace(/(\d),(\d)/g, '$1$2')
+    // Replace markdown/unicode bullets & separators with natural speech pauses (never say "times")
+    .replace(/^[ \t]*[•·▪▸►◦‣⁃*\-– - ×]\s+/gm, '. ')
+    .replace(/[•·▪▸►◦‣⁃×]/g, ', ')
+    // Speak rupee amounts naturally in the matching language
+    .replace(/₹\s*(\d+(?:\.\d+)?)/g, `$1${rupeeWord}`)
+    .replace(/\bRs\.?\s*(\d+(?:\.\d+)?)/gi, `$1${rupeeWord}`)
+    // Remove markdown syntax, links, and emojis
+    .replace(/[#*_~`|]/g, '')
+    .replace(/https?:\/\/\S+/g, '')
+    .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}]/gu, '')
+    // Help Hindi TTS pronounce 'वर्ष' naturally
+    .replace(/वर्ष/g, isIndic ? 'साल' : 'years')
+    // Convert newlines into gentle pauses
+    .replace(/\n+/g, '. ')
+    .replace(/\s*([.,!?])\s*/g, '$1 ')
+    .replace(/\.{2,}/g, '.')
+    .replace(/,\s*\./g, '.')
+    .replace(/^\s*[.,;:]+\s*/, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+function scrollChatToMessageTop(container, el) {
+  if (!container || !el) return;
+  requestAnimationFrame(() => {
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const targetTop = Math.max(0, container.scrollTop + (eRect.top - cRect.top) - 8);
+    container.scrollTo({ top: targetTop, behavior: 'smooth' });
+  });
+}
+
 function speakMessage(btn, rawText) {
   if (!('speechSynthesis' in window)) {
     alert('Text-to-speech audio is not supported by your browser.');
@@ -947,18 +1179,30 @@ function speakMessage(btn, rawText) {
     }
   }
 
-  // Clean markdown syntax, links, and emojis for smooth voice synthesis
-  const cleanText = rawText
-    .replace(/[#*_~`]/g, '')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/[\u{1F600}-\u{1F64F}\u{1F300}-\u{1F5FF}\u{1F680}-\u{1F6FF}\u{1F1E0}-\u{1F1FF}]/gu, '')
-    .trim();
+  const langInfo = detectSpeechLang(rawText);
+  const cleanText = cleanTextForSpeech(rawText, langInfo);
+  if (!cleanText) return;
+
+  const warmVoice = pickWarmVoice(langInfo);
+  // Honestly inform user when their OS/browser has no voice pack for an Indic language (e.g. Tamil)
+  // instead of silently passing Tamil script to an English voice that skips all Tamil letters!
+  if (langInfo.prefix !== 'en' && !warmVoice) {
+    const msgWrap = btn.closest('.bot-msg-wrap');
+    if (msgWrap && !msgWrap.querySelector('.tts-missing-note')) {
+      const note = document.createElement('div');
+      note.className = 'tts-missing-note';
+      note.style.cssText = 'font-size:11px;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:6px 10px;margin-top:4px;';
+      note.textContent = `No ${langInfo.name} voice is installed on this browser/device, so it cannot read ${langInfo.name} text aloud.`;
+      msgWrap.appendChild(note);
+    }
+    return;
+  }
 
   const utterance = new SpeechSynthesisUtterance(cleanText);
-  // Detect if text contains Hindi Devanagari script
-  const isHindi = /[\u0900-\u097F]/.test(cleanText);
-  utterance.lang = isHindi ? 'hi-IN' : 'en-IN';
-  utterance.rate = 0.95;
+  utterance.lang = langInfo.lang;
+  if (warmVoice) utterance.voice = warmVoice;
+  utterance.rate = langInfo.prefix === 'en' ? 0.94 : 0.92;
+  utterance.pitch = 1.02;
 
   btn.setAttribute('data-speaking', 'true');
   btn.classList.add('speaking');
@@ -1002,6 +1246,10 @@ async function sendMessage() {
 
     const historyPayload = chatHistory.slice(-6);
 
+    const uiLang = (typeof currentLang !== 'undefined' && currentLang === 'hi') ? 'hi' : 'en';
+    let preferredLang = 'auto';
+    try { preferredLang = localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) {}
+
     const response = await fetch(`${CHAT_BACKEND_URL}/api/chatbot`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1009,7 +1257,12 @@ async function sendMessage() {
         message,
         history: historyPayload,
         active_persona: activePersona,
+<<<<<<< HEAD
         lang: (typeof currentLang !== 'undefined' ? currentLang : (localStorage.getItem('saral_language') || 'en'))
+=======
+        ui_lang: uiLang,
+        preferred_lang: preferredLang
+>>>>>>> 31682242a0ecad5344cfb93d811f6ffa1f2384d7
       })
     });
     const data = await response.json();
@@ -1073,10 +1326,10 @@ function appendBotSimpleMessage(text) {
         <i class="fa-solid fa-volume-high"></i>
       </button>
     </div>
-    <div class="bot-msg">${escapeChatHtml(text)}</div>
+    <div class="bot-msg">${renderChatMarkdown(text)}</div>
   `;
   container.appendChild(wrap);
-  container.scrollTop = container.scrollHeight;
+  scrollChatToMessageTop(container, wrap);
 }
 
 function appendBotResponse(data) {
@@ -1094,7 +1347,7 @@ function appendBotResponse(data) {
     cardsHtml = schemes.map(s => {
       const safeTitle = escapeChatHtml(s.title || '');
       const safeCat = escapeChatHtml(s.category || 'general');
-      const safeBenefit = escapeChatHtml(s.benefits || 'Government welfare support');
+      const safeBenefit = escapeChatHtml(formatChatBenefit(s.benefits));
       const safeUrl = sanitizeChatUrl(s.application_url);
 
       return `
@@ -1130,13 +1383,13 @@ function appendBotResponse(data) {
         <i class="fa-solid fa-volume-high"></i>
       </button>
     </div>
-    <div class="bot-msg">${escapeChatHtml(replyText)}</div>
+    <div class="bot-msg">${renderChatMarkdown(replyText)}</div>
     ${cardsHtml}
     ${followupsHtml}
   `;
 
   container.appendChild(wrap);
-  container.scrollTop = container.scrollHeight;
+  scrollChatToMessageTop(container, wrap);
 }
 
 // Auto-init chatbot when page loads
@@ -1194,14 +1447,14 @@ function resetChatConversation() {
         </button>
       </div>
       <div class="bot-msg">
-        Namaste! 🙏 Started a fresh conversation. Ask me about any central or state government scheme, eligibility, or benefits!
+        Namaste! Started a fresh conversation. Ask me about any central or state government scheme, eligibility, or benefits!
       </div>
     </div>
     <div class="chat-quick-tags" id="chatQuickTags">
-      <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')">🌾 PM-KISAN Farmer Support</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')">🏥 Ayushman ₹5 Lakh Health Cover</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')">📚 Scholarships for Students</button>
-      <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')">🏠 PM Awas Housing Scheme</button>
+      <button class="quick-chip" onclick="sendQuickMessage('PM-KISAN eligibility for farmers')"><i class="fa-solid fa-seedling"></i> PM-KISAN Farmer Support</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Ayushman Bharat free health card')"><i class="fa-solid fa-heart-pulse"></i> Ayushman ₹5 Lakh Health Cover</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Post-matric scholarships for SC ST OBC students')"><i class="fa-solid fa-graduation-cap"></i> Scholarships for Students</button>
+      <button class="quick-chip" onclick="sendQuickMessage('Kutcha makan ke liye PM Awas Yojana')"><i class="fa-solid fa-house"></i> PM Awas Housing Scheme</button>
     </div>
   `;
   const input = document.getElementById('chat-input');

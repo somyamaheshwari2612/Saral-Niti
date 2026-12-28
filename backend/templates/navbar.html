@@ -27,28 +27,36 @@
           <span data-i18n="nav_eligibility">Check Eligibility</span>
         </button>
       </li>
-      <li><a href="#Contact" class="nav-link" data-i18n="nav_about">About</a></li>
       <li>
-        <button class="nav-detector-btn" onclick="openDetector()">
+        <button class="nav-detector-btn" onclick="openDetector()" type="button">
           <i class="fa-solid fa-shield-halved"></i>
           <span data-i18n="nav_scam">Scam Detector</span>
-          <span class="ai-pill">AI</span>
         </button>
       </li>
       <li>
-        <button class="nav-lang-btn" onclick="toggleLanguage()" id="langToggleBtn" type="button" title="Switch Language / भाषा बदलें">
-          <i class="fa-solid fa-language"></i>
-          <span id="langToggleText">हिन्दी</span>
+        <button class="nav-passbook-btn" onclick="openPassbookDrawer()" type="button" title="Saved Schemes & Document Checklist">
+          <i class="fa-solid fa-bookmark"></i>
+          <span data-i18n="nav_passbook">Passbook</span>
+          <span class="passbook-count-badge" id="passbookCountBadge" style="display:none;">0</span>
         </button>
       </li>
       <li>
-        <button id="pwaInstallBtn" class="nav-pwa-btn" style="display:none;" onclick="triggerPWAInstall()" title="Install Saral Niti App on your phone/desktop">
-          <i class="fa-solid fa-mobile-screen-button"></i>
-          <span data-i18n="nav_install">Install App</span>
-        </button>
+        <div class="nav-lang-wrap" title="Switch Site Language / भाषा बदलें">
+          <i class="fa-solid fa-globe" style="font-size:12px;opacity:0.8;"></i>
+          <select id="siteLangSelect" class="nav-lang-select" onchange="setLanguage(this.value)" aria-label="Select site language">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mr">मराठी (बीटा)</option>
+            <option value="bn">বাংলা (বিটা)</option>
+            <option value="ta">தமிழ் (பீட்டா)</option>
+            <option value="te">తెలుగు (బీటా)</option>
+            <option value="gu">ગુજરાતી (બીટા)</option>
+            <option value="kn">ಕನ್ನಡ (ಬೀಟಾ)</option>
+          </select>
+        </div>
       </li>
       <li>
-        <div class="dark-toggle" onclick="toggleDarkMode()" title="Toggle Dark/Light Mode">
+        <div class="dark-toggle" onclick="toggleDarkMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDarkMode();}" role="button" tabindex="0" aria-label="Toggle Dark or Light Mode" title="Toggle Dark/Light Mode">
           <i class="fa-solid fa-moon" id="darkIcon"></i>
           <div class="toggle-switch">
             <div class="toggle-ball"></div>

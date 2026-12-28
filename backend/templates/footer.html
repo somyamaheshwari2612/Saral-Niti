@@ -18,6 +18,10 @@
           <i class="fa-brands fa-github"></i>
           <span data-i18n="footer_github">View on GitHub</span>
         </a>
+        <button id="pwaInstallBtn" class="nav-pwa-btn" style="display:none;margin-top:10px;" onclick="triggerPWAInstall()" type="button" title="Install Saral Niti App on your phone/desktop">
+          <i class="fa-solid fa-mobile-screen-button"></i>
+          <span data-i18n="nav_install">Install App</span>
+        </button>
       </div>
    
       <!-- Quick Navigation -->
@@ -26,9 +30,9 @@
         <ul>
           <li><a href="#base" data-i18n="footer_link_home">Home Portal</a></li>
           <li><a href="#schemes" data-i18n="footer_link_browse">Browse All Schemes</a></li>
-          <li><a href="#" onclick="openEligibilityModal(); return false;" data-i18n="footer_link_eligibility">Check Eligibility</a></li>
-          <li><a href="#" onclick="openDetector(); return false;" data-i18n="footer_link_scam">AI Scam Verifier</a></li>
-          <li><a href="javascript:void(0)" onclick="toggleChat()" data-i18n="footer_link_chat">Chat with Assistant</a></li>
+          <li><button type="button" class="footer-action-link" onclick="openEligibilityModal()" data-i18n="footer_link_eligibility" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Check Eligibility</button></li>
+          <li><button type="button" class="footer-action-link" onclick="openDetector()" data-i18n="footer_link_scam" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">AI Scam Verifier</button></li>
+          <li><button type="button" class="footer-action-link" onclick="if(typeof initChatbot==='function')initChatbot();if(typeof toggleChat==='function')toggleChat();" data-i18n="footer_link_chat" style="background:none;border:none;color:inherit;font:inherit;cursor:pointer;padding:0;text-align:left;">Chat with Assistant</button></li>
         </ul>
       </div>
    
@@ -79,7 +83,7 @@
    
     <!-- Bottom Bar -->
     <div class="footer-bottom">
-      <span data-i18n="footer_made_with">© 2026 Saral Niti — Made with ❤️ for the Citizens of India 🇮🇳</span>
+      <span data-i18n="footer_made_with">© 2026 Saral Niti - Made with ❤️ for the Citizens of India 🇮🇳</span>
       <div class="footer-bottom-links">
         <a href="#base" data-i18n="footer_back_top">Back to Top ↑</a>
       </div>

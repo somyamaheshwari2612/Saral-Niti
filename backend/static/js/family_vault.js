@@ -1,5 +1,5 @@
 // backend/static/js/family_vault.js
-// Saral Niti — Client-Side Household Persona Vault (Saral Parivar)
+// Saral Niti - Client-Side Household Persona Vault (Saral Parivar)
 // Zero-Knowledge, Zero-PII-Server-Storage, DPDP-Compliant Household Roster Manager
 // Enables multi-member scheme discovery for self and family members (parents, children, grandparents).
 

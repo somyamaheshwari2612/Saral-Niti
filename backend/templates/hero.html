@@ -3,7 +3,7 @@
   <div class="hero-container">
     <div class="hero-badge">
       <span class="badge-dot"></span>
-      <span data-i18n="hero_badge">Government Scheme Center • Direct Benefits in Your Bank Account</span>
+      <span data-i18n="hero_badge">Govt Scheme Guide • In Simple Words</span>
     </div>
 
     <h1 class="hero-headline">
@@ -12,7 +12,7 @@
     </h1>
 
     <p class="hero-subtitle" data-i18n="hero_sub">
-      Explore verified welfare schemes across farming, healthcare, education, and jobs — in simple language with zero paperwork confusion.
+      Explore public welfare schemes across farming, healthcare, education, and jobs - in simple language with zero paperwork confusion.
     </p>
 
     <!-- SEARCH BAR -->
@@ -22,6 +22,7 @@
         <input 
           type="text" 
           id="searchInput" 
+          aria-label="Search government schemes"
           data-i18n-placeholder="search_placeholder" placeholder="Search schemes by keyword, benefit, or state (e.g. Kisan, Scholarship, PM Awas)..."
           autocomplete="off"
         />
@@ -50,15 +51,11 @@
 
       <!-- TRENDING CHIPS -->
       <div class="trending-searches">
-        <span class="trending-label"><i class="fa-solid fa-fire"></i> <span data-i18n="popular_label">Popular:</span></span>
-        <button class="trend-chip trend-chip-highlight" onclick="openEligibilityModal()">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> <strong data-i18n="chip_eligibility">Check Eligibility</strong>
-        </button>
-        <button class="trend-chip" onclick="quickSearch('farmer')"><span data-i18n="chip_kisan">🌾 PM Kisan</span></button>
-        <button class="trend-chip" onclick="quickSearch('ayushman')"><span data-i18n="chip_ayushman">🏥 Ayushman Bharat</span></button>
-        <button class="trend-chip" onclick="quickSearch('scholarship')"><span data-i18n="chip_scholarships">📚 Scholarships</span></button>
-        <button class="trend-chip" onclick="quickSearch('women')"><span data-i18n="chip_women">👩 Women Welfare</span></button>
-        <button class="trend-chip" onclick="quickSearch('housing')"><span data-i18n="chip_housing">🏠 Awas Yojana</span></button>
+        <span class="trending-label"><i class="fa-solid fa-fire"></i> <span data-i18n="popular_label">Most Searched:</span></span>
+        <button class="trend-chip" onclick="quickSearch('farmer')"><i class="fa-solid fa-seedling"></i> <span data-i18n="chip_kisan">PM Kisan</span></button>
+        <button class="trend-chip" onclick="quickSearch('ayushman')"><i class="fa-solid fa-heart-pulse"></i> <span data-i18n="chip_ayushman">Ayushman Bharat</span></button>
+        <button class="trend-chip" onclick="quickSearch('scholarship')"><i class="fa-solid fa-graduation-cap"></i> <span data-i18n="chip_scholarships">Scholarships</span></button>
+        <button class="trend-chip" onclick="quickSearch('housing')"><i class="fa-solid fa-house"></i> <span data-i18n="chip_housing">Awas Yojana</span></button>
       </div>
     </div>
 
@@ -90,19 +87,22 @@
         </div>
         <div>
           <div class="stat-number">100%</div>
-          <div class="stat-title" data-i18n="stat_official_free">Official & Free</div>
+          <div class="stat-title" data-i18n="stat_official_free">Free &amp; Ad-Free</div>
         </div>
       </div>
 
       <div class="stat-card">
         <div class="stat-icon-wrap purple">
-          <i class="fa-solid fa-robot"></i>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
         </div>
         <div>
-          <div class="stat-number">AI</div>
-          <div class="stat-title" data-i18n="stat_ai_fraud">Safe & Verified</div>
+          <div class="stat-number">.gov.in</div>
+          <div class="stat-title" data-i18n="stat_ai_fraud">Direct Portal Links</div>
         </div>
       </div>
     </div>
+    <p class="hero-independent-note" data-i18n="hero_independent_note" style="margin-top:16px;font-size:12px;color:#94A3B8;text-align:center;">
+      Independent civic discovery tool curated from public data. Always confirm final eligibility on the linked .gov.in portal.
+    </p>
   </div>
 </section>
