@@ -151,6 +151,9 @@ function initChatbot() {
         <button class="chat-persona-add-btn" type="button" onclick="openAddFamilyMemberModal()" title="Add Family Member">
           <i class="fa-solid fa-plus"></i> Add
         </button>
+        <button class="chat-persona-add-btn" id="chatOfflineVoiceBtn" type="button" onclick="downloadOfflineVoicePack()" title="Download on-device TinyASR voice pack (no API limits)" style="margin-left:auto; display:none;">
+          <i class="fa-solid fa-download"></i> Offline
+        </button>
       </div>
 
       <!-- ACCESSIBILITY CO-PILOT QUICK-TAP SLOT BAR -->
@@ -215,10 +218,64 @@ function initChatbot() {
   if (sel) {
     try { sel.value = localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) {}
   }
+  refreshOfflineVoiceButton();
 }
 
 function setChatPreferredLang(val) {
   try { localStorage.setItem('saral_chat_lang', val || 'auto'); } catch (e) {}
+  refreshOfflineVoiceButton();
+}
+
+function getSelectedChatLang() {
+  const sel = document.getElementById('chatLangSelect');
+  if (sel && sel.value) return sel.value;
+  try { return localStorage.getItem('saral_chat_lang') || 'auto'; } catch (e) { return 'auto'; }
+}
+
+async function refreshOfflineVoiceButton() {
+  const btn = document.getElementById('chatOfflineVoiceBtn');
+  if (!btn || !window.SaralTinyASR || !window.SaralTinyASR.isSupported()) return;
+  btn.style.display = 'inline-flex';
+  const lang = getSelectedChatLang();
+  const info = window.SaralTinyASR.getPackInfo(lang);
+  const cached = await window.SaralTinyASR.isPackCached(lang);
+  if (cached) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Offline';
+    btn.title = `On-device TinyASR ready (${info.label}) — zero API limits`;
+    btn.style.borderColor = '#16a34a';
+    btn.style.color = '#16a34a';
+  } else {
+    btn.disabled = false;
+    btn.innerHTML = `<i class="fa-solid fa-download"></i> ~${Math.round(info.mb)}MB`;
+    btn.title = `Download offline voice pack for ${info.label} (uses Whisper fallback until downloaded)`;
+    btn.style.borderColor = '';
+    btn.style.color = '';
+  }
+}
+
+async function downloadOfflineVoicePack() {
+  const btn = document.getElementById('chatOfflineVoiceBtn');
+  if (!window.SaralTinyASR || !window.SaralTinyASR.isSupported()) return;
+  const lang = getSelectedChatLang();
+  if (await window.SaralTinyASR.isPackCached(lang)) return;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 0%';
+  }
+  try {
+    await window.SaralTinyASR.downloadPack(lang, (pct) => {
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${pct}%`;
+    });
+  } catch (err) {
+    console.warn('TinyASR pack download failed:', err);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Retry';
+    }
+    return;
+  }
+  refreshOfflineVoiceButton();
 }
 
 function injectChatStyles() {
@@ -943,6 +1000,26 @@ let chatAudioChunks = [];
 let isChatAudioRecording = false;
 
 async function toggleVoiceInput() {
+  // Prefer on-device TinyASR whenever the selected language pack is downloaded
+  const selectedLang = getSelectedChatLang();
+  const useTinyASR =
+    window.SaralTinyASR &&
+    window.SaralTinyASR.isSupported() &&
+    (await window.SaralTinyASR.isPackCached(selectedLang));
+
+  if (useTinyASR) {
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      if (isChatAudioRecording) {
+        stopChatMediaRecorder();
+      } else {
+        startChatMediaRecorder(true);
+      }
+    } else {
+      alert('Voice input requires microphone access. Please allow microphone permissions.');
+    }
+    return;
+  }
+
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition) {
     if (!recognition) {
@@ -967,14 +1044,14 @@ async function toggleVoiceInput() {
     if (isChatAudioRecording) {
       stopChatMediaRecorder();
     } else {
-      startChatMediaRecorder();
+      startChatMediaRecorder(false);
     }
   } else {
     alert('Voice input requires microphone access. Please allow microphone permissions.');
   }
 }
 
-async function startChatMediaRecorder() {
+async function startChatMediaRecorder(preferTinyASR = false) {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     chatAudioChunks = [];
@@ -989,22 +1066,40 @@ async function startChatMediaRecorder() {
       stream.getTracks().forEach(t => t.stop());
       if (chatAudioChunks.length > 0) {
         const audioBlob = new Blob(chatAudioChunks, { type: chatMediaRecorder.mimeType || 'audio/webm' });
-        const formData = new FormData();
-        formData.append('file', audioBlob, 'chat_voice.webm');
         const input = document.getElementById('chat-input');
-        if (input) input.placeholder = 'Transcribing voice with Whisper...';
-        try {
-          const res = await fetch('/api/voice/transcribe', { method: 'POST', body: formData });
-          const data = await res.json();
-          if (data && data.raw_transcript) {
-            if (input) input.value = data.raw_transcript;
-            sendMessage();
+        let transcript = null;
+
+        // Tier 1 (Zero-cost, Offline): TinyASR on-device WASM when pack is cached
+        if (preferTinyASR && window.SaralTinyASR) {
+          if (input) input.placeholder = 'Transcribing offline with TinyASR...';
+          try {
+            transcript = await window.SaralTinyASR.transcribeBlob(audioBlob, getSelectedChatLang());
+          } catch (tinyErr) {
+            console.warn('TinyASR failed, falling back to Groq Whisper:', tinyErr);
           }
-        } catch (err) {
-          console.error('Chat voice error:', err);
-        } finally {
-          stopChatMediaRecorder(false);
         }
+
+        // Tier 2 (Fallback): Groq Whisper API (untouched, rate-limited with Upstash Redis)
+        if (!transcript) {
+          const formData = new FormData();
+          formData.append('file', audioBlob, 'chat_voice.webm');
+          if (input) input.placeholder = 'Transcribing voice with Whisper...';
+          try {
+            const res = await fetch('/api/voice/transcribe', { method: 'POST', body: formData });
+            const data = await res.json();
+            if (data && data.raw_transcript) {
+              transcript = data.raw_transcript;
+            }
+          } catch (err) {
+            console.error('Chat voice error:', err);
+          }
+        }
+
+        if (transcript) {
+          if (input) input.value = transcript;
+          sendMessage();
+        }
+        stopChatMediaRecorder(false);
       }
     };
 
